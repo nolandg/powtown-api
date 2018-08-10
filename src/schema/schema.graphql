@@ -1,0 +1,15 @@
+# import Query.*, Mutation.* from "../../node_modules/graphql-authentication/schema.graphql"
+# import Post from "../generated/prisma.graphql"
+# import Tag from "../generated/prisma.graphql"
+
+type Query {
+  posts(first:Int, where:PostWhereInput): [Post!]!
+  tags(where:PostWhereInput): [Tag!]!
+  postsConnection(where: PostWhereInput, orderBy: PostOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): PostConnection!
+}
+
+type Mutation {
+  createPost(title: String!, content: String!, tags: TagCreateManyInput): Post!
+  createTag(label: String!, description: String): Tag!
+  deleteTag(where: TagWhereUniqueInput): Tag!
+}
