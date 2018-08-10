@@ -12,7 +12,22 @@ type User {
   deletedAt: DateTime
   lastLogin: DateTime
   joinedAt: DateTime!
-  isSuper: Boolean! @default(value: "false")
+  roles: [Role!]!
+}
+
+type Role {
+  id: ID! @unique
+  name: String! @unique
+  title: String! @unique
+  description: String
+  permissions: [Permission!]!
+}
+
+type Permission {
+  id: ID! @unique
+  name: String! @unique
+  title: String! @unique
+  description: String
 }
 
 type Tag {

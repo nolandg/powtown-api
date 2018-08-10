@@ -1,22 +1,34 @@
 const { authQueries, authMutations } = require('graphql-authentication');
+const { forwardTo } = require('prisma-binding');
+
 
 const resolvers = {
   Query: {
     ...authQueries,
-    postsConnection: async (root, args, context, info) => await context.db.query.postsConnection({}, info),
-    posts: async (root, args, context, info) => await context.db.query.posts({}, info),
-    tags: async (root, args, context, info) => await context.db.query.tags({}, info),
+    postsConnection: forwardTo('db'),
+    posts: forwardTo('db'),
+    users: forwardTo('db'),
+    user: forwardTo('db'),
+    tags: forwardTo('db'),
+    roles: forwardTo('db'),
+    role: forwardTo('db'),
+    permission: forwardTo('db'),
+    permissions: forwardTo('db'),
   },
   Mutation: {
     ...authMutations,
 
-    createTag: async (root, args, context, info) => await context.db.mutation.createTag({ data: args }, info),
-
-    deleteTag: async (root, args, context, info) => await context.db.mutation.createTag({ data: args }, info),
+    createTag: forwardTo('db'),
+    deleteTag: forwardTo('db'),
+    createRole: forwardTo('db'),
+    deleteRole: forwardTo('db'),
+    createPermission: forwardTo('db'),
+    deletePermission: forwardTo('db'),
+    updateRole: forwardTo('db'),
 
     createPost: async (root, args, context, info) => {
       const userId = context.userId;
-      return await context.db.mutation.createPost(
+      return context.db.mutation.createPost(
         {
           data: {
             ...args,
