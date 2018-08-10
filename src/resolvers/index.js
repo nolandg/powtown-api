@@ -1,10 +1,6 @@
 const qatch = require('await-to-js').default;
 
-const {
-  authQueries,
-  authMutations,
-  getUserId,
-} = require('graphql-authentication');
+const { authQueries, authMutations, getUserId } = require('graphql-authentication');
 
 const resolvers = {
   Query: {
@@ -31,7 +27,7 @@ const resolvers = {
     },
 
     createPost: async (root, args, context, info) => {
-      const userId = getUserId(context);
+      const userId = context.userId;
       return await context.db.mutation.createPost(
         {
           data: {

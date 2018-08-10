@@ -1,10 +1,8 @@
 const { GraphQLServer } = require('graphql-yoga');
 const { Prisma } = require('prisma-binding');
 const Email = require('email-templates');
-const { graphqlAuthenticationConfig } = require('graphql-authentication');
-const {
-  GraphqlAuthenticationPrismaAdapter,
-} = require('graphql-authentication-prisma');
+const { graphqlAuthenticationConfig, getUserId } = require('graphql-authentication');
+const { GraphqlAuthenticationPrismaAdapter } = require('graphql-authentication-prisma');
 const { permissions } = require('./permissions');
 const { resolvers } = require('./resolvers');
 
@@ -15,6 +13,11 @@ const mailer = new Email({
     from: 'me@example.com',
   },
 });
+
+const safelyGetUserId = (req) => {
+  try { return getUserId({req}) }
+  catch(error) { return null; }
+}
 
 const server = new GraphQLServer({
   typeDefs: 'src/schema/schema.graphql',
@@ -35,6 +38,7 @@ const server = new GraphQLServer({
       mailer,
       mailAppUrl: 'http://example.com',
     }),
+    userId: safelyGetUserId(req),
   }),
 });
 server.start(() => console.log('Server is running on localhost:4000'));

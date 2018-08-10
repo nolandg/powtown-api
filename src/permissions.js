@@ -5,7 +5,7 @@ const isAuthenticated = rule()(isAuthResolver);
 
 const permissions = shield({
   Mutation: {
-    createPost: isAuthenticated,
+    createTag: isAuthenticated,
   },
 });
 
