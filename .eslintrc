@@ -1,5 +1,4 @@
 {
-  # extends: 'react-app',
   extends: 'eslint-config-airbnb',
   parser: "babel-eslint",
   rules: {
