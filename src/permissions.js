@@ -1,37 +1,47 @@
-const { rule, shield } = require('graphql-shield');
+const { rule, shield, deny } = require('graphql-shield');
 const qatch = require('await-to-js').default;
 const { getUserId: getUserIdFromGqlAuth } = require('graphql-authentication');
+const _ = require('lodash');
 
 const convertPascalCaseToUnderscores = string => string.replace(/[A-Z]/g, c => `_${c.toLowerCase()}`).replace(/^_/g, '');
 
-const getFlattenedPerms = (user) => {
-  const flattenedPerms = [];
-  user.roles.forEach((role) => {
-    role.permissions.forEach((permission) => {
-      if(!flattenedPerms.find(p => p.id === permission.id)) flattenedPerms.push(permission);
-    });
-  });
+const getPermsForRole = (role) => {
+  let perms = role.permissions;
+  if(role.roles && role.roles.length) {
+    role.roles.forEach((r) => { perms = [...perms, ...getPermsForRole(r)]; });
+  }
+  return perms;
+};
 
-  return flattenedPerms;
+const getFlattenedPerms = (user) => {
+  let perms = [];
+  user.roles.forEach((r) => { perms = [...perms, ...getPermsForRole(r)]; });
+  _.uniqBy(perms, 'id');
+  return perms;
 };
 
 // ownership can be 'own' or 'any'
 const userCanDo = (user, operation, ownership = 'own', type) => {
   type = convertPascalCaseToUnderscores(type);
-  const perm = `${operation}-${ownership}-${type}`;
+  const perm = operation !== 'create'
+    ? `${operation}-${ownership}-${type}`
+    : `${operation}-${type}`;
   return user.hasPerm(perm) || user.hasRole('super-user');
 };
 
 const attachUserMethods = (user) => {
   const permissions = getFlattenedPerms(user);
 
-  user.hasPerm = function (perm) { return permissions.find(p => p.name === perm); };
-  user.hasRole = function (role) { return this.roles.find(r => r.name === role); };
+  user.hasPerm = function (perm) {
+    return !!permissions.find(p => p.name === perm);
+  };
+  user.hasRole = function (role) { return !!this.roles.find(r => r.name === role); };
   user.canDoOnAny = function (operation, type) { return userCanDo(this, operation, 'any', type); };
   user.canDoOnOwn = function (operation, type) { return userCanDo(this, operation, 'own', type); };
   user.isOwner = function (doc, type) {
-    if(!doc || !doc.user) return false;
+    if(!doc) return false;
     if(type === 'User') return doc.id === this.id; // Special case for User as owner is doc id
+    if(!doc.user) return false;
     return doc.user.id === this.id;
   };
   user.canDo = function (operation, type, doc) {
@@ -42,16 +52,12 @@ const attachUserMethods = (user) => {
   };
 };
 
-const createAnnonUser = () => ({
-  id: '0',
-  name: 'anonymous',
-  isAuthenticated: false,
-  isAnnon: true,
-  roles: ['annon'],
-});
-
 const getUserId = async (request, graphqlAuthentication) => {
-  try { return await getUserIdFromGqlAuth({ request, graphqlAuthentication }); } catch(error) { return ''; }
+  try {
+    return await getUserIdFromGqlAuth({ request, graphqlAuthentication });
+  } catch(error) {
+    return '';
+  }
 };
 
 const getUser = async (request, db, graphqlAuthentication) => {
@@ -70,36 +76,49 @@ const getUser = async (request, db, graphqlAuthentication) => {
       }
     }
   `;
-  const variables = { where: { id: userId } };
-  const [error, data] = await qatch(db.request(query, variables));
+  let variables = userId ? { where: { id: userId } } : { where: { email: 'fake-email-to-select-annon-user' } };
+  let [error, data] = await qatch(db.request(query, variables));
 
   let user = null;
 
-  if(error || !data || !data.user) {
-    if(error) console.error('Error getting user for context: ', error);
-    user = createAnnonUser();
-  }else{
-    user = data.user;
-    user.isAnnon = false;
-    user.isAuthenticated = true;
+  if(error) {
+    throw new Error('Error getting user for context: ', error);
+  } else if(!userId && (!data || !data.user)) {
+    // we already tried to get annon user and failed
+    throw new Error('Error getting annon user for context: ', error);
+  } else if(!data || !data.user) {
+    // Failed to get user doc for a supplied user id, try to get annon user
+    variables = { where: { email: 'fake-email-to-select-annon-user' } };
+    [error, data] = await qatch(db.request(query, variables));
+    if(error || !data || !data.user) throw new Error('Error getting annon user for context: ', error);
   }
+
+  user = data.user;
+  user.isAnnon = false;
+  user.isAuthenticated = true;
 
   attachUserMethods(user);
   user = Object.freeze(user);
   return user;
 };
 
-const defaultTypeAccessRule = () => rule()(async (parent, args, { user }, info) => {
-  if(!user) return false;
+const getPathTopKey = (path) => {
+  const getPrevKey = item => (item.prev ? getPrevKey(item.prev) : item.key);
+  return getPrevKey(path);
+};
 
-  const type = info.parentType.name.toLowerCase();
-  const mutationFirstLowerWord = info.path.prev.key.match(/[a-z]+/g);
-  const operation = mutationFirstLowerWord.length > 0 ? mutationFirstLowerWord[0] : 'unknown_operation';
+const defaultTypeAccessRule = rule()(async (parent, args, { user }, info) => {
+  const mutationName = getPathTopKey(info.path);
+  const type = mutationName.match(/[A-Z].*/g)[0];
+  const operation = mutationName.match(/[a-z]+/g)[0];
 
-  return user.canDo(operation, type);
+  return user.canDo(operation, type, parent);
 });
 
 const permissions = shield({
+  // Mutation: {
+  //   createPost: defaultTypeAccessRule,
+  // },
   Post: defaultTypeAccessRule,
 });
 

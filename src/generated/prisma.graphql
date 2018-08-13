@@ -1,5 +1,5 @@
 # source: http://localhost:4466/graphql-authentication
-# timestamp: Sat Aug 11 2018 22:25:00 GMT-0700 (Pacific Daylight Time)
+# timestamp: Mon Aug 13 2018 00:47:30 GMT-0700 (Pacific Daylight Time)
 
 type AggregatePermission {
   count: Int!
@@ -36,35 +36,35 @@ scalar Long
 
 type Mutation {
   createPost(data: PostCreateInput!): Post!
-  createRole(data: RoleCreateInput!): Role!
+  createUser(data: UserCreateInput!): User!
   createTag(data: TagCreateInput!): Tag!
   createPermission(data: PermissionCreateInput!): Permission!
-  createUser(data: UserCreateInput!): User!
+  createRole(data: RoleCreateInput!): Role!
   updatePost(data: PostUpdateInput!, where: PostWhereUniqueInput!): Post
-  updateRole(data: RoleUpdateInput!, where: RoleWhereUniqueInput!): Role
+  updateUser(data: UserUpdateInput!, where: UserWhereUniqueInput!): User
   updateTag(data: TagUpdateInput!, where: TagWhereUniqueInput!): Tag
   updatePermission(data: PermissionUpdateInput!, where: PermissionWhereUniqueInput!): Permission
-  updateUser(data: UserUpdateInput!, where: UserWhereUniqueInput!): User
+  updateRole(data: RoleUpdateInput!, where: RoleWhereUniqueInput!): Role
   deletePost(where: PostWhereUniqueInput!): Post
-  deleteRole(where: RoleWhereUniqueInput!): Role
+  deleteUser(where: UserWhereUniqueInput!): User
   deleteTag(where: TagWhereUniqueInput!): Tag
   deletePermission(where: PermissionWhereUniqueInput!): Permission
-  deleteUser(where: UserWhereUniqueInput!): User
+  deleteRole(where: RoleWhereUniqueInput!): Role
   upsertPost(where: PostWhereUniqueInput!, create: PostCreateInput!, update: PostUpdateInput!): Post!
-  upsertRole(where: RoleWhereUniqueInput!, create: RoleCreateInput!, update: RoleUpdateInput!): Role!
+  upsertUser(where: UserWhereUniqueInput!, create: UserCreateInput!, update: UserUpdateInput!): User!
   upsertTag(where: TagWhereUniqueInput!, create: TagCreateInput!, update: TagUpdateInput!): Tag!
   upsertPermission(where: PermissionWhereUniqueInput!, create: PermissionCreateInput!, update: PermissionUpdateInput!): Permission!
-  upsertUser(where: UserWhereUniqueInput!, create: UserCreateInput!, update: UserUpdateInput!): User!
+  upsertRole(where: RoleWhereUniqueInput!, create: RoleCreateInput!, update: RoleUpdateInput!): Role!
   updateManyPosts(data: PostUpdateInput!, where: PostWhereInput): BatchPayload!
-  updateManyRoles(data: RoleUpdateInput!, where: RoleWhereInput): BatchPayload!
+  updateManyUsers(data: UserUpdateInput!, where: UserWhereInput): BatchPayload!
   updateManyTags(data: TagUpdateInput!, where: TagWhereInput): BatchPayload!
   updateManyPermissions(data: PermissionUpdateInput!, where: PermissionWhereInput): BatchPayload!
-  updateManyUsers(data: UserUpdateInput!, where: UserWhereInput): BatchPayload!
+  updateManyRoles(data: RoleUpdateInput!, where: RoleWhereInput): BatchPayload!
   deleteManyPosts(where: PostWhereInput): BatchPayload!
-  deleteManyRoles(where: RoleWhereInput): BatchPayload!
+  deleteManyUsers(where: UserWhereInput): BatchPayload!
   deleteManyTags(where: TagWhereInput): BatchPayload!
   deleteManyPermissions(where: PermissionWhereInput): BatchPayload!
-  deleteManyUsers(where: UserWhereInput): BatchPayload!
+  deleteManyRoles(where: RoleWhereInput): BatchPayload!
 }
 
 enum MutationType {
@@ -735,20 +735,20 @@ input PostWhereUniqueInput {
 
 type Query {
   posts(where: PostWhereInput, orderBy: PostOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Post]!
-  roles(where: RoleWhereInput, orderBy: RoleOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Role]!
+  users(where: UserWhereInput, orderBy: UserOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [User]!
   tags(where: TagWhereInput, orderBy: TagOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Tag]!
   permissions(where: PermissionWhereInput, orderBy: PermissionOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Permission]!
-  users(where: UserWhereInput, orderBy: UserOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [User]!
+  roles(where: RoleWhereInput, orderBy: RoleOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Role]!
   post(where: PostWhereUniqueInput!): Post
-  role(where: RoleWhereUniqueInput!): Role
+  user(where: UserWhereUniqueInput!): User
   tag(where: TagWhereUniqueInput!): Tag
   permission(where: PermissionWhereUniqueInput!): Permission
-  user(where: UserWhereUniqueInput!): User
+  role(where: RoleWhereUniqueInput!): Role
   postsConnection(where: PostWhereInput, orderBy: PostOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): PostConnection!
-  rolesConnection(where: RoleWhereInput, orderBy: RoleOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): RoleConnection!
+  usersConnection(where: UserWhereInput, orderBy: UserOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): UserConnection!
   tagsConnection(where: TagWhereInput, orderBy: TagOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): TagConnection!
   permissionsConnection(where: PermissionWhereInput, orderBy: PermissionOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): PermissionConnection!
-  usersConnection(where: UserWhereInput, orderBy: UserOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): UserConnection!
+  rolesConnection(where: RoleWhereInput, orderBy: RoleOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): RoleConnection!
 
   """Fetches an object given its ID"""
   node(
@@ -762,6 +762,7 @@ type Role implements Node {
   name: String!
   title: String!
   description: String
+  roles(where: RoleWhereInput, orderBy: RoleOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Role!]
   permissions(where: PermissionWhereInput, orderBy: PermissionOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Permission!]
 }
 
@@ -779,6 +780,7 @@ input RoleCreateInput {
   name: String!
   title: String!
   description: String
+  roles: RoleCreateManyInput
   permissions: PermissionCreateManyInput
 }
 
@@ -861,6 +863,7 @@ input RoleUpdateDataInput {
   name: String
   title: String
   description: String
+  roles: RoleUpdateManyInput
   permissions: PermissionUpdateManyInput
 }
 
@@ -868,6 +871,7 @@ input RoleUpdateInput {
   name: String
   title: String
   description: String
+  roles: RoleUpdateManyInput
   permissions: PermissionUpdateManyInput
 }
 
@@ -1060,6 +1064,9 @@ input RoleWhereInput {
 
   """All values not ending with the given string."""
   description_not_ends_with: String
+  roles_every: RoleWhereInput
+  roles_some: RoleWhereInput
+  roles_none: RoleWhereInput
   permissions_every: PermissionWhereInput
   permissions_some: PermissionWhereInput
   permissions_none: PermissionWhereInput
@@ -1073,10 +1080,10 @@ input RoleWhereUniqueInput {
 
 type Subscription {
   post(where: PostSubscriptionWhereInput): PostSubscriptionPayload
-  role(where: RoleSubscriptionWhereInput): RoleSubscriptionPayload
+  user(where: UserSubscriptionWhereInput): UserSubscriptionPayload
   tag(where: TagSubscriptionWhereInput): TagSubscriptionPayload
   permission(where: PermissionSubscriptionWhereInput): PermissionSubscriptionPayload
-  user(where: UserSubscriptionWhereInput): UserSubscriptionPayload
+  role(where: RoleSubscriptionWhereInput): RoleSubscriptionPayload
 }
 
 type Tag implements Node {

@@ -41,23 +41,38 @@ mutation{
   adminPostsRole: createRole(data: {
     name: "admin-posts",
     title: "Administer Posts",
-    permissions:
-      { connect: [
-        { name: "create-post" }
-        { name: "update-any-post" }
-        { name: "delete-any-post" }
-      ]}
+    roles: { connect: [
+      { name: "annon" }
+    ]}
+    permissions: { connect: [
+      { name: "create-post" }
+      { name: "update-any-post" }
+      { name: "delete-any-post" }
+    ]}
   }){id}
   # admin-tags
   adminTagsRole: createRole(data: {
     name: "admin-tags",
     title: "Administer Tags",
+    roles: { connect: [
+      { name: "annon" }
+    ]}
     permissions:
       { connect: [
         { name: "create-tag" }
         { name: "update-any-tag" }
         { name: "delete-any-tag" }
       ]}
+  }){id}
+  # admin
+  adminRole: createRole(data: {
+    name: "admin",
+    title: "Administer",
+    roles: { connect: [
+      { name: "annon" }
+      { name: "admin-posts" }
+      { name: "admin-tags" }
+    ]}
   }){id}
 
   ##### Users #####
@@ -73,6 +88,17 @@ mutation{
     }
   }){id}
 
+  # Annon
+  annon: createUser(data: {
+    name: "anonymous"
+    email: "fake-email-to-select-annon-user"
+    password: "you should never log in the annon user"
+    joinedAt: "2018-08-10T21:01:14.409Z"
+    roles: {
+      connect: [ {name: "annon"} ]
+    }
+  }){id}
+
   # Test Admin
   testAdmin: createUser(data: {
     name: "Test Admin"
@@ -80,7 +106,7 @@ mutation{
     password: "$2y$12$zrR5ZKf43o0dp/Z.cVJZkeUv5xAS3ArftQp0rk24te1GRQFLMwGmm" # testadmin9875
     joinedAt: "2018-08-10T21:01:14.409Z"
     roles: {
-      connect: [ {name: "admin-posts"} ]
+      connect: [ {name: "admin"} ]
     }
   }){id}
 

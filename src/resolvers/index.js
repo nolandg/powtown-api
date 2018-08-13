@@ -1,21 +1,17 @@
 const { authQueries, authMutations } = require('graphql-authentication');
 const { forwardTo } = require('prisma-binding');
 
-const forwardToConnectUser = (root, args, { user, db }, info) => {
-  db.mutation.createPost(
-    {
-      data: {
-        ...args.data,
-        user: {
-          connect: {
-            id: user.id,
-          },
-        },
+const forwardToConnectUser = async (root, args, { user, db }, info) => db.mutation.createPost(
+  {
+    data: {
+      ...args.data,
+      user: {
+        connect: { id: user.id },
       },
     },
-    info,
-  );
-};
+  },
+  info,
+);
 
 const resolvers = {
   Query: {
