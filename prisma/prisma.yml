@@ -6,3 +6,6 @@ hooks:
     - echo "Finished depoloyment"
     - graphql get-schema --project db
     - graphql codegen
+
+seed:
+  import: seed.graphql

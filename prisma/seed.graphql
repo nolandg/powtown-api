@@ -1,0 +1,94 @@
+mutation{
+
+  ##### Posts #####
+
+  # Tags
+  law: createTag(data: {label: "law"}){id}
+  event: createTag(data: {label: "event"}){id}
+  news: createTag(data: {label: "news"}){id}
+
+  ##### Permissions #####
+
+  # Posts
+  createPost: createPermission(data: {name: "create-post", title: "Create Post"}){id}
+  viewPost: createPermission(data: {name: "view-any-post", title: "View Posts"}){id}
+  viewOwnPost: createPermission(data: {name: "view-own-post", title: "View Own Posts"}){id}
+  updatePost: createPermission(data: {name: "update-any-post", title: "Edit Posts"}){id}
+  updateOwnPost: createPermission(data: {name: "update-own-post", title: "Edit Own Posts"}){id}
+  deletePost: createPermission(data: {name: "delete-any-post", title: "Delete Posts"}){id}
+  deleteOwnPost: createPermission(data: {name: "delete-own-post", title: "Delete Own Posts"}){id}
+
+  # Tags
+  createTag: createPermission(data: {name: "create-tag", title: "Create Tags"}){id}
+  viewTag: createPermission(data: {name: "view-any-tag", title: "View Tags"}){id}
+  updateTag: createPermission(data: {name: "update-any-tag", title: "Edit Tags"}){id}
+  deleteTag: createPermission(data: {name: "delete-any-tag", title: "Delete Tags"}){id}
+
+  #--- Roles ---
+  # super-user
+  superUserRole: createRole(data: {name: "super-user", title: "Super User"}){id}
+  # annon
+  annonRole: createRole(data: {
+    name: "annon",
+    title: "Anonymous",
+    permissions:
+      { connect: [
+        { name: "view-any-post" }
+        { name: "view-any-tag" }
+      ]}
+  }){id}
+  # admin-posts
+  adminPostsRole: createRole(data: {
+    name: "admin-posts",
+    title: "Administer Posts",
+    permissions:
+      { connect: [
+        { name: "create-post" }
+        { name: "update-any-post" }
+        { name: "delete-any-post" }
+      ]}
+  }){id}
+  # admin-tags
+  adminTagsRole: createRole(data: {
+    name: "admin-tags",
+    title: "Administer Tags",
+    permissions:
+      { connect: [
+        { name: "create-tag" }
+        { name: "update-any-tag" }
+        { name: "delete-any-tag" }
+      ]}
+  }){id}
+
+  ##### Users #####
+
+  # Root
+  root: createUser(data: {
+    name: "root"
+    email: "noland.germain@gmail.com"
+    password: "$2a$10$p9veEEd/arOtO9tB2pqnDeeCySu0K9eItOgFzAw2BAeNV8NZ8gEwK" #ptgd9
+    joinedAt: "2018-08-10T21:01:14.409Z"
+    roles: {
+      connect: [ {name: "super-user"} ]
+    }
+  }){id}
+
+  # Test Admin
+  testAdmin: createUser(data: {
+    name: "Test Admin"
+    email: "test.admin@example.com"
+    password: "$2y$12$zrR5ZKf43o0dp/Z.cVJZkeUv5xAS3ArftQp0rk24te1GRQFLMwGmm" # testadmin9875
+    joinedAt: "2018-08-10T21:01:14.409Z"
+    roles: {
+      connect: [ {name: "admin-posts"} ]
+    }
+  }){id}
+
+  # Authenticated
+  testUser: createUser(data: {
+    name: "Test User"
+    email: "test.user@example.com"
+    password: "$2y$12$DhHI2sofoKkNteaWYzlXEu/u1nkX4ZhOxUoMztaIp2GfbwO9G4NOS" # testuser9875
+    joinedAt: "2018-08-10T21:01:14.409Z"
+  }){id}
+}

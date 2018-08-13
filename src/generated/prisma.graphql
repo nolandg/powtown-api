@@ -1,5 +1,5 @@
 # source: http://localhost:4466/graphql-authentication
-# timestamp: Thu Aug 09 2018 23:56:28 GMT-0700 (Pacific Daylight Time)
+# timestamp: Sat Aug 11 2018 22:25:00 GMT-0700 (Pacific Daylight Time)
 
 type AggregatePermission {
   count: Int!
@@ -97,6 +97,7 @@ type PageInfo {
 type Permission implements Node {
   id: ID!
   name: String!
+  title: String!
   description: String
 }
 
@@ -112,6 +113,7 @@ type PermissionConnection {
 
 input PermissionCreateInput {
   name: String!
+  title: String!
   description: String
 }
 
@@ -134,6 +136,8 @@ enum PermissionOrderByInput {
   id_DESC
   name_ASC
   name_DESC
+  title_ASC
+  title_DESC
   description_ASC
   description_DESC
   updatedAt_ASC
@@ -145,6 +149,7 @@ enum PermissionOrderByInput {
 type PermissionPreviousValues {
   id: ID!
   name: String!
+  title: String!
   description: String
 }
 
@@ -189,11 +194,13 @@ input PermissionSubscriptionWhereInput {
 
 input PermissionUpdateDataInput {
   name: String
+  title: String
   description: String
 }
 
 input PermissionUpdateInput {
   name: String
+  title: String
   description: String
 }
 
@@ -306,6 +313,46 @@ input PermissionWhereInput {
 
   """All values not ending with the given string."""
   name_not_ends_with: String
+  title: String
+
+  """All values that are not equal to given value."""
+  title_not: String
+
+  """All values that are contained in given list."""
+  title_in: [String!]
+
+  """All values that are not contained in given list."""
+  title_not_in: [String!]
+
+  """All values less than the given value."""
+  title_lt: String
+
+  """All values less than or equal the given value."""
+  title_lte: String
+
+  """All values greater than the given value."""
+  title_gt: String
+
+  """All values greater than or equal the given value."""
+  title_gte: String
+
+  """All values containing the given string."""
+  title_contains: String
+
+  """All values not containing the given string."""
+  title_not_contains: String
+
+  """All values starting with the given string."""
+  title_starts_with: String
+
+  """All values not starting with the given string."""
+  title_not_starts_with: String
+
+  """All values ending with the given string."""
+  title_ends_with: String
+
+  """All values not ending with the given string."""
+  title_not_ends_with: String
   description: String
 
   """All values that are not equal to given value."""
@@ -351,12 +398,14 @@ input PermissionWhereInput {
 input PermissionWhereUniqueInput {
   id: ID
   name: String
+  title: String
 }
 
 type Post implements Node {
   id: ID!
   title: String!
-  content: String!
+  body: String!
+  htmlBody: String
   createdAt: DateTime!
   updatedAt: DateTime!
   tags(where: TagWhereInput, orderBy: TagOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Tag!]
@@ -375,7 +424,8 @@ type PostConnection {
 
 input PostCreateInput {
   title: String!
-  content: String!
+  body: String!
+  htmlBody: String
   tags: TagCreateManyInput
   user: UserCreateOneInput!
 }
@@ -394,8 +444,10 @@ enum PostOrderByInput {
   id_DESC
   title_ASC
   title_DESC
-  content_ASC
-  content_DESC
+  body_ASC
+  body_DESC
+  htmlBody_ASC
+  htmlBody_DESC
   createdAt_ASC
   createdAt_DESC
   updatedAt_ASC
@@ -405,7 +457,8 @@ enum PostOrderByInput {
 type PostPreviousValues {
   id: ID!
   title: String!
-  content: String!
+  body: String!
+  htmlBody: String
   createdAt: DateTime!
   updatedAt: DateTime!
 }
@@ -451,7 +504,8 @@ input PostSubscriptionWhereInput {
 
 input PostUpdateInput {
   title: String
-  content: String
+  body: String
+  htmlBody: String
   tags: TagUpdateManyInput
   user: UserUpdateOneInput
 }
@@ -545,46 +599,86 @@ input PostWhereInput {
 
   """All values not ending with the given string."""
   title_not_ends_with: String
-  content: String
+  body: String
 
   """All values that are not equal to given value."""
-  content_not: String
+  body_not: String
 
   """All values that are contained in given list."""
-  content_in: [String!]
+  body_in: [String!]
 
   """All values that are not contained in given list."""
-  content_not_in: [String!]
+  body_not_in: [String!]
 
   """All values less than the given value."""
-  content_lt: String
+  body_lt: String
 
   """All values less than or equal the given value."""
-  content_lte: String
+  body_lte: String
 
   """All values greater than the given value."""
-  content_gt: String
+  body_gt: String
 
   """All values greater than or equal the given value."""
-  content_gte: String
+  body_gte: String
 
   """All values containing the given string."""
-  content_contains: String
+  body_contains: String
 
   """All values not containing the given string."""
-  content_not_contains: String
+  body_not_contains: String
 
   """All values starting with the given string."""
-  content_starts_with: String
+  body_starts_with: String
 
   """All values not starting with the given string."""
-  content_not_starts_with: String
+  body_not_starts_with: String
 
   """All values ending with the given string."""
-  content_ends_with: String
+  body_ends_with: String
 
   """All values not ending with the given string."""
-  content_not_ends_with: String
+  body_not_ends_with: String
+  htmlBody: String
+
+  """All values that are not equal to given value."""
+  htmlBody_not: String
+
+  """All values that are contained in given list."""
+  htmlBody_in: [String!]
+
+  """All values that are not contained in given list."""
+  htmlBody_not_in: [String!]
+
+  """All values less than the given value."""
+  htmlBody_lt: String
+
+  """All values less than or equal the given value."""
+  htmlBody_lte: String
+
+  """All values greater than the given value."""
+  htmlBody_gt: String
+
+  """All values greater than or equal the given value."""
+  htmlBody_gte: String
+
+  """All values containing the given string."""
+  htmlBody_contains: String
+
+  """All values not containing the given string."""
+  htmlBody_not_contains: String
+
+  """All values starting with the given string."""
+  htmlBody_starts_with: String
+
+  """All values not starting with the given string."""
+  htmlBody_not_starts_with: String
+
+  """All values ending with the given string."""
+  htmlBody_ends_with: String
+
+  """All values not ending with the given string."""
+  htmlBody_not_ends_with: String
   createdAt: DateTime
 
   """All values that are not equal to given value."""
@@ -666,6 +760,7 @@ type Query {
 type Role implements Node {
   id: ID!
   name: String!
+  title: String!
   description: String
   permissions(where: PermissionWhereInput, orderBy: PermissionOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Permission!]
 }
@@ -682,6 +777,7 @@ type RoleConnection {
 
 input RoleCreateInput {
   name: String!
+  title: String!
   description: String
   permissions: PermissionCreateManyInput
 }
@@ -705,6 +801,8 @@ enum RoleOrderByInput {
   id_DESC
   name_ASC
   name_DESC
+  title_ASC
+  title_DESC
   description_ASC
   description_DESC
   updatedAt_ASC
@@ -716,6 +814,7 @@ enum RoleOrderByInput {
 type RolePreviousValues {
   id: ID!
   name: String!
+  title: String!
   description: String
 }
 
@@ -760,12 +859,14 @@ input RoleSubscriptionWhereInput {
 
 input RoleUpdateDataInput {
   name: String
+  title: String
   description: String
   permissions: PermissionUpdateManyInput
 }
 
 input RoleUpdateInput {
   name: String
+  title: String
   description: String
   permissions: PermissionUpdateManyInput
 }
@@ -879,6 +980,46 @@ input RoleWhereInput {
 
   """All values not ending with the given string."""
   name_not_ends_with: String
+  title: String
+
+  """All values that are not equal to given value."""
+  title_not: String
+
+  """All values that are contained in given list."""
+  title_in: [String!]
+
+  """All values that are not contained in given list."""
+  title_not_in: [String!]
+
+  """All values less than the given value."""
+  title_lt: String
+
+  """All values less than or equal the given value."""
+  title_lte: String
+
+  """All values greater than the given value."""
+  title_gt: String
+
+  """All values greater than or equal the given value."""
+  title_gte: String
+
+  """All values containing the given string."""
+  title_contains: String
+
+  """All values not containing the given string."""
+  title_not_contains: String
+
+  """All values starting with the given string."""
+  title_starts_with: String
+
+  """All values not starting with the given string."""
+  title_not_starts_with: String
+
+  """All values ending with the given string."""
+  title_ends_with: String
+
+  """All values not ending with the given string."""
+  title_not_ends_with: String
   description: String
 
   """All values that are not equal to given value."""
@@ -927,6 +1068,7 @@ input RoleWhereInput {
 input RoleWhereUniqueInput {
   id: ID
   name: String
+  title: String
 }
 
 type Subscription {

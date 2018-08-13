@@ -20,8 +20,14 @@ type Query {
   usersConnection(where: UserWhereInput, orderBy: UserOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): UserConnection!
 }
 
+input PostCreateInputWithoutUser {
+  title: String!
+  body: String!
+  tags: TagCreateManyInput
+}
+
 type Mutation {
-  createPost(data: PostCreateInput!): Post!
+  createPost(data: PostCreateInputWithoutUser!): Post!
   createRole(data: RoleCreateInput!): Role!
   createTag(data: TagCreateInput!): Tag!
   createPermission(data: PermissionCreateInput!): Permission!

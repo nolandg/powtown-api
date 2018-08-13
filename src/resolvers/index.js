@@ -1,6 +1,21 @@
 const { authQueries, authMutations } = require('graphql-authentication');
 const { forwardTo } = require('prisma-binding');
 
+const forwardToConnectUser = (root, args, { user, db }, info) => {
+  db.mutation.createPost(
+    {
+      data: {
+        ...args.data,
+        user: {
+          connect: {
+            id: user.id,
+          },
+        },
+      },
+    },
+    info,
+  );
+};
 
 const resolvers = {
   Query: {
@@ -25,23 +40,9 @@ const resolvers = {
     createPermission: forwardTo('db'),
     deletePermission: forwardTo('db'),
     updateRole: forwardTo('db'),
+    updatePost: forwardTo('db'),
 
-    createPost: async (root, args, context, info) => {
-      const userId = context.userId;
-      return context.db.mutation.createPost(
-        {
-          data: {
-            ...args,
-            user: {
-              connect: {
-                id: userId,
-              },
-            },
-          },
-        },
-        info,
-      );
-    },
+    createPost: forwardToConnectUser,
   },
 };
 

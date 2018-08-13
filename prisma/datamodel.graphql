@@ -39,7 +39,8 @@ type Tag {
 type Post {
   id: ID! @unique
   title: String!
-  content: String!
+  body: String!
+  htmlBody: String
   createdAt: DateTime!
   updatedAt: DateTime!
   tags: [Tag!]!
