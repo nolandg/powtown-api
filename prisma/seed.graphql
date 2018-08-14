@@ -91,7 +91,7 @@ mutation{
   # Annon
   annon: createUser(data: {
     name: "anonymous"
-    email: "fake-email-to-select-annon-user"
+    email: "anonymous"
     password: "you should never log in the annon user"
     joinedAt: "2018-08-10T21:01:14.409Z"
     roles: {

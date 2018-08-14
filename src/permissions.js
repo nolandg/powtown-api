@@ -1,22 +1,22 @@
-const { rule, shield, deny } = require('graphql-shield');
+const { rule, shield } = require('graphql-shield');
 const qatch = require('await-to-js').default;
 const { getUserId: getUserIdFromGqlAuth } = require('graphql-authentication');
 const _ = require('lodash');
 
 const convertPascalCaseToUnderscores = string => string.replace(/[A-Z]/g, c => `_${c.toLowerCase()}`).replace(/^_/g, '');
 
-const getPermsForRole = (role) => {
+const extractPermsFromRole = (role) => {
   let perms = role.permissions;
   if(role.roles && role.roles.length) {
-    role.roles.forEach((r) => { perms = [...perms, ...getPermsForRole(r)]; });
+    role.roles.forEach((r) => { perms = [...perms, ...extractPermsFromRole(r)]; });
   }
   return perms;
 };
 
 const getFlattenedPerms = (user) => {
   let perms = [];
-  user.roles.forEach((r) => { perms = [...perms, ...getPermsForRole(r)]; });
-  _.uniqBy(perms, 'id');
+  user.roles.forEach((r) => { perms = [...perms, ...extractPermsFromRole(r)]; });
+  perms = _.uniqBy(perms, 'id');
   return perms;
 };
 
@@ -67,7 +67,29 @@ const getUser = async (request, db, graphqlAuthentication) => {
       user(where: $where) {
         id
         name
+        # Roles can contain roles so get to a few layers or recursion
         roles {
+          id
+          roles {
+            id
+            roles {
+              id
+              roles {
+                permissions {
+                  id
+                  name
+                }
+              }
+              permissions {
+                id
+                name
+              }
+            }
+            permissions {
+              id
+              name
+            }
+          }
           permissions {
             id
             name
@@ -76,7 +98,7 @@ const getUser = async (request, db, graphqlAuthentication) => {
       }
     }
   `;
-  let variables = userId ? { where: { id: userId } } : { where: { email: 'fake-email-to-select-annon-user' } };
+  let variables = userId ? { where: { id: userId } } : { where: { email: 'anonymous' } };
   let [error, data] = await qatch(db.request(query, variables));
 
   let user = null;
@@ -85,10 +107,10 @@ const getUser = async (request, db, graphqlAuthentication) => {
     throw new Error('Error getting user for context: ', error);
   } else if(!userId && (!data || !data.user)) {
     // we already tried to get annon user and failed
-    throw new Error('Error getting annon user for context: ', error);
+    throw new Error('Error getting annon user for context', error);
   } else if(!data || !data.user) {
     // Failed to get user doc for a supplied user id, try to get annon user
-    variables = { where: { email: 'fake-email-to-select-annon-user' } };
+    variables = { where: { email: 'anonymous' } };
     [error, data] = await qatch(db.request(query, variables));
     if(error || !data || !data.user) throw new Error('Error getting annon user for context: ', error);
   }
@@ -108,11 +130,20 @@ const getPathTopKey = (path) => {
 };
 
 const defaultTypeAccessRule = rule()(async (parent, args, { user }, info) => {
-  const mutationName = getPathTopKey(info.path);
-  const type = mutationName.match(/[A-Z].*/g)[0];
-  const operation = mutationName.match(/[a-z]+/g)[0];
+  const gqlOperation = info.operation.operation;
+  const type = info.parentType.name;
 
-  return user.canDo(operation, type, parent);
+  if(gqlOperation === 'mutation') {
+    const mutationName = getPathTopKey(info.path);
+    const operation = mutationName.match(/[a-z]+/g)[0];
+    return user.canDo(operation, type, parent);
+  }if(gqlOperation === 'query') {
+    return user.canDo('view', type, parent);
+  }
+
+  const msg = 'Unknown GraphQl Operation';
+  console.error(msg);
+  throw Error(msg);
 });
 
 const permissions = shield({
