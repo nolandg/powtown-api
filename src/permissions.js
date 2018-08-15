@@ -147,9 +147,11 @@ const defaultTypeAccessRule = rule()(async (parent, args, { user }, info) => {
 });
 
 const permissions = shield({
-  // Mutation: {
-  //   createPost: defaultTypeAccessRule,
-  // },
+  Mutation: {
+    createPost: defaultTypeAccessRule,
+    updatePost: defaultTypeAccessRule,
+    deletePost: defaultTypeAccessRule,
+  },
   Post: defaultTypeAccessRule,
 });
 

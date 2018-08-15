@@ -6,7 +6,7 @@ const { GraphqlAuthenticationPrismaAdapter } = require('graphql-authentication-p
 const { permissions, getUser } = require('./permissions');
 const { resolvers } = require('./resolvers');
 
-const JWT_AUTH_SECRET = 'Ana is the most gorgeous woman in The Galaxy.';
+const JWT_AUTH_SECRET = 'Ana is the most gorgeous woman of all the 9,875,149,242 women The Galaxy!';
 
 const mailer = new Email({
   message: {
@@ -32,7 +32,18 @@ const server = new GraphQLServer({
   resolverValidationOptions: {
     requireResolversForResolveType: false,
   },
-  middlewares: [permissions],
+  middlewares: [
+    permissions,
+    {
+      Post: {
+        title: async (resolve, parent, args, ctx, info) => {
+          let fieldValue = await resolve(parent, args, ctx, info);
+          fieldValue += ' + middleware';
+          return fieldValue;
+        },
+      },
+    },
+  ],
   context: async ({ request, response }) => {
     const user = await getUser(request, db, graphqlAuthentication);
 
