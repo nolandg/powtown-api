@@ -124,35 +124,20 @@ const getUser = async (request, db, graphqlAuthentication) => {
   return user;
 };
 
-const getPathTopKey = (path) => {
-  const getPrevKey = item => (item.prev ? getPrevKey(item.prev) : item.key);
-  return getPrevKey(path);
-};
-
-const defaultTypeAccessRule = rule()(async (parent, args, { user }, info) => {
-  const gqlOperation = info.operation.operation;
-  const type = info.parentType.name;
-
-  if(gqlOperation === 'mutation') {
-    const mutationName = getPathTopKey(info.path);
-    const operation = mutationName.match(/[a-z]+/g)[0];
-    return user.canDo(operation, type, parent);
-  }if(gqlOperation === 'query') {
-    return user.canDo('view', type, parent);
-  }
-
-  const msg = 'Unknown GraphQl Operation';
-  console.error(msg);
-  throw Error(msg);
+const defaultTypeAccessRule = (type, operation) => rule()(async (parent, args, context, info) => {
+  const doc = await context.db.query[type.toLowerCase()]({ where: args.where });
+  return context.user.canDo(operation, type, doc);
 });
 
 const permissions = shield({
-  Mutation: {
-    createPost: defaultTypeAccessRule,
-    updatePost: defaultTypeAccessRule,
-    deletePost: defaultTypeAccessRule,
+  Query: {
+    posts: defaultTypeAccessRule('Post', 'view'),
   },
-  Post: defaultTypeAccessRule,
+  Mutation: {
+    createPost: defaultTypeAccessRule('Post', 'create'),
+    updatePost: defaultTypeAccessRule('Post', 'update'),
+    deletePost: defaultTypeAccessRule('Post', 'delete'),
+  },
 });
 
 module.exports = {
