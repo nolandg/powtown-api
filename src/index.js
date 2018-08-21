@@ -1,8 +1,12 @@
-const { GraphQLServer } = require('graphql-yoga');
+const { applyMiddleware } = require('graphql-middleware');
+const { ApolloServer } = require('apollo-server');
+const { importSchema } = require('graphql-import');
+const path = require('path');
 const { Prisma } = require('prisma-binding');
 const Email = require('email-templates');
 const { graphqlAuthenticationConfig } = require('graphql-authentication');
 const { GraphqlAuthenticationPrismaAdapter } = require('graphql-authentication-prisma');
+
 const { generatePermissionsMiddleware, getUser } = require('./permissions');
 const { resolvers } = require('./resolvers');
 
@@ -26,24 +30,27 @@ const graphqlAuthentication = graphqlAuthenticationConfig({
   mailAppUrl: 'http://example.com',
 });
 
-const server = new GraphQLServer({
-  typeDefs: 'src/schema/schema.graphql',
+const schema = importSchema(path.resolve('src/schema/schema.graphql'));
+const middlewares = [
+  generatePermissionsMiddleware(),
+  {
+    Post: {
+      title: async (resolve, parent, args, ctx, info) => {
+        let fieldValue = await resolve(parent, args, ctx, info);
+        fieldValue += ' + middleware';
+        return fieldValue;
+      },
+    },
+  },
+];
+const schemaWithMiddleware = applyMiddleware(schema, middlewares);
+
+const server = new ApolloServer({
+  schemaWithMiddleware,
   resolvers,
   resolverValidationOptions: {
     requireResolversForResolveType: false,
   },
-  middlewares: [
-    generatePermissionsMiddleware(),
-    {
-      Post: {
-        title: async (resolve, parent, args, ctx, info) => {
-          let fieldValue = await resolve(parent, args, ctx, info);
-          fieldValue += ' + middleware';
-          return fieldValue;
-        },
-      },
-    },
-  ],
   context: async ({ request, response }) => {
     const user = await getUser(request, db, graphqlAuthentication);
 
@@ -56,4 +63,7 @@ const server = new GraphQLServer({
     };
   },
 });
-server.start(() => console.log('Server is running on localhost:4000'));
+
+server.listen({ port: 4000 }).then(({ url }) => {
+  console.log(`Server ready at ${url}`);
+});
