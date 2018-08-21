@@ -1,4 +1,5 @@
 const { applyMiddleware } = require('graphql-middleware');
+const { makeExecutableSchema } = require('graphql-tools');
 const { ApolloServer } = require('apollo-server');
 const { importSchema } = require('graphql-import');
 const path = require('path');
@@ -30,28 +31,27 @@ const graphqlAuthentication = graphqlAuthenticationConfig({
   mailAppUrl: 'http://example.com',
 });
 
-const schema = importSchema(path.resolve('src/schema/schema.graphql'));
-const middlewares = [
-  generatePermissionsMiddleware(),
-  {
-    Post: {
-      title: async (resolve, parent, args, ctx, info) => {
-        let fieldValue = await resolve(parent, args, ctx, info);
-        fieldValue += ' + middleware';
-        return fieldValue;
-      },
+const typeDefs = importSchema(path.resolve('src/schema/schema.graphql'));
+const schema = makeExecutableSchema({ typeDefs, resolvers });
+const permissionsMiddleware = generatePermissionsMiddleware();
+const testMiddleware = {
+  Post: {
+    title: async (resolve, parent, args, ctx, info) => {
+      let fieldValue = await resolve(parent, args, ctx, info);
+      fieldValue += ' + middleware';
+      return fieldValue;
     },
   },
-];
-const schemaWithMiddleware = applyMiddleware(schema, middlewares);
+};
+const schemaWithMiddleware = applyMiddleware(schema, permissionsMiddleware, testMiddleware);
 
 const server = new ApolloServer({
-  schemaWithMiddleware,
+  schema: schemaWithMiddleware,
   resolvers,
   resolverValidationOptions: {
     requireResolversForResolveType: false,
   },
-  context: async ({ request, response }) => {
+  context: async ({ req: request, res: response }) => {
     const user = await getUser(request, db, graphqlAuthentication);
 
     return {
