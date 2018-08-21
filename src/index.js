@@ -3,7 +3,7 @@ const { Prisma } = require('prisma-binding');
 const Email = require('email-templates');
 const { graphqlAuthenticationConfig } = require('graphql-authentication');
 const { GraphqlAuthenticationPrismaAdapter } = require('graphql-authentication-prisma');
-const { permissions, getUser } = require('./permissions');
+const { generatePermissionsMiddleware, getUser } = require('./permissions');
 const { resolvers } = require('./resolvers');
 
 const JWT_AUTH_SECRET = 'Ana is the most gorgeous woman of all the 9,875,149,242 women The Galaxy!';
@@ -33,7 +33,7 @@ const server = new GraphQLServer({
     requireResolversForResolveType: false,
   },
   middlewares: [
-    permissions,
+    generatePermissionsMiddleware(),
     {
       Post: {
         title: async (resolve, parent, args, ctx, info) => {

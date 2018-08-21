@@ -1,9 +1,9 @@
-const { rule, shield } = require('graphql-shield');
 const qatch = require('await-to-js').default;
 const { getUserId: getUserIdFromGqlAuth } = require('graphql-authentication');
 const _ = require('lodash');
+const { userQuery } = require('./userQuery');
 
-const convertPascalCaseToUnderscores = string => string.replace(/[A-Z]/g, c => `_${c.toLowerCase()}`).replace(/^_/g, '');
+const pascalCaseToUnderscores = string => string.replace(/[A-Z]/g, c => `_${c.toLowerCase()}`).replace(/^_/g, '');
 
 const extractPermsFromRole = (role) => {
   let perms = role.permissions;
@@ -22,7 +22,7 @@ const getFlattenedPerms = (user) => {
 
 // ownership can be 'own' or 'any'
 const userCanDo = (user, operation, ownership = 'own', type) => {
-  type = convertPascalCaseToUnderscores(type);
+  type = pascalCaseToUnderscores(type);
   const perm = operation !== 'create'
     ? `${operation}-${ownership}-${type}`
     : `${operation}-${type}`;
@@ -32,22 +32,33 @@ const userCanDo = (user, operation, ownership = 'own', type) => {
 const attachUserMethods = (user) => {
   const permissions = getFlattenedPerms(user);
 
-  user.hasPerm = function (perm) {
-    return !!permissions.find(p => p.name === perm);
-  };
+  user.hasPerm = function (perm) { return !!permissions.find(p => p.name === perm); };
   user.hasRole = function (role) { return !!this.roles.find(r => r.name === role); };
   user.canDoOnAny = function (operation, type) { return userCanDo(this, operation, 'any', type); };
   user.canDoOnOwn = function (operation, type) { return userCanDo(this, operation, 'own', type); };
-  user.isOwner = function (doc, type) {
-    if(!doc) return false;
-    if(type === 'User') return doc.id === this.id; // Special case for User as owner is doc id
-    if(!doc.user) return false;
-    return doc.user.id === this.id;
+
+  user.isOwner = function (docs, type) {
+    if(!docs || !docs.length) return true;
+    if(!Array.isArray(docs)) docs = [docs];
+
+    let isOwner = true;
+
+    docs.forEach((doc) => {
+      if(type === 'User') {
+        // Special case for User because owner is doc id
+        if(doc.id !== this.id) isOwner = false;
+      }
+      if(!doc.user) isOwner = false;
+      if(doc.user.id !== this.id) isOwner = false;
+    });
+
+    return isOwner;
   };
-  user.canDo = function (operation, type, doc) {
+
+  user.canDo = function (operation, type, docs) {
     return (
       this.canDoOnAny(operation, type) // allow if user can do this operation on any doc of this type
-      || (this.isOwner(doc, type) && this.canDoOnOwn(type, operation)) // allow if user can do operation on own docs of this type
+      || (this.isOwner(docs, type) && this.canDoOnOwn(type, operation)) // allow if user can do operation on own docs of this type
     );
   };
 };
@@ -62,42 +73,7 @@ const getUserId = async (request, graphqlAuthentication) => {
 
 const getUser = async (request, db, graphqlAuthentication) => {
   const userId = await getUserId(request, graphqlAuthentication);
-  const query = `
-    query User($where: UserWhereUniqueInput!){
-      user(where: $where) {
-        id
-        name
-        # Roles can contain roles so get to a few layers or recursion
-        roles {
-          id
-          roles {
-            id
-            roles {
-              id
-              roles {
-                permissions {
-                  id
-                  name
-                }
-              }
-              permissions {
-                id
-                name
-              }
-            }
-            permissions {
-              id
-              name
-            }
-          }
-          permissions {
-            id
-            name
-          }
-        }
-      }
-    }
-  `;
+  const query = userQuery;
   let variables = userId ? { where: { id: userId } } : { where: { email: 'anonymous' } };
   let [error, data] = await qatch(db.request(query, variables));
 
@@ -124,23 +100,6 @@ const getUser = async (request, db, graphqlAuthentication) => {
   return user;
 };
 
-const defaultTypeAccessRule = (type, operation) => rule()(async (parent, args, context, info) => {
-  const doc = await context.db.query[type.toLowerCase()]({ where: args.where });
-  return context.user.canDo(operation, type, doc);
-});
-
-const permissions = shield({
-  Query: {
-    posts: defaultTypeAccessRule('Post', 'view'),
-  },
-  Mutation: {
-    createPost: defaultTypeAccessRule('Post', 'create'),
-    updatePost: defaultTypeAccessRule('Post', 'update'),
-    deletePost: defaultTypeAccessRule('Post', 'delete'),
-  },
-});
-
 module.exports = {
-  permissions,
   getUser,
 };

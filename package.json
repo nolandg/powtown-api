@@ -26,11 +26,13 @@
     "graphql": "^0.13.2",
     "graphql-authentication": "^0.5.4",
     "graphql-authentication-prisma": "^0.1.4",
+    "graphql-config": "^2.1.0",
     "graphql-middleware": "^1.6.5",
     "graphql-shield": "^2.2.6",
     "graphql-yoga": "1.14.12",
     "jsonwebtoken": "8.3.0",
     "lodash": "^4.17.10",
+    "pluralize": "^7.0.0",
     "prisma-binding": "2.1.0"
   }
 }

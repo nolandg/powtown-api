@@ -1,0 +1,65 @@
+const { rule, shield } = require('graphql-shield');
+const pluralize = require('pluralize');
+const { getGraphQLProjectConfig } = require('graphql-config');
+const _ = require('lodash');
+const { getUser } = require('./getUser');
+
+const pascalCaseToCamelCase = string => string.replace(/\w/, c => c.toLowerCase());
+
+const defaultTypeAccessRule = (type, operation) => rule()(async (parent, args, context) => {
+  let docs = null;
+  const queryName = pluralize.plural(type.toLowerCase());
+
+  if(operation !== 'create') {
+    try {
+      docs = await context.db.query[queryName](args);
+    }catch(error) {
+      console.error(error);
+      throw(error);
+    }
+  }
+  return context.user.canDo(operation, type, docs);
+});
+
+const getNodeTypes = (schema) => {
+  const types = [];
+  _.forOwn(schema.getTypeMap(), (type) => {
+    if(!type.getInterfaces) return;
+    type.getInterfaces().forEach((i) => {
+      if(i.name === 'Node') types.push(type.name);
+    });
+  });
+
+  return types;
+};
+
+const generatePermissionsMiddleware = () => {
+  const config = getGraphQLProjectConfig('./', 'db');
+  const schema = config.getSchema();
+  const types = getNodeTypes(schema);
+
+  const queryRules = {};
+  const mutationRules = {};
+
+  types.forEach((type) => {
+    const camelCaseTypeName = pascalCaseToCamelCase(type);
+
+    queryRules[camelCaseTypeName] = defaultTypeAccessRule(type, 'view');
+    queryRules[pluralize.plural(camelCaseTypeName)] = defaultTypeAccessRule(type, 'view');
+    mutationRules[`create${type}`] = defaultTypeAccessRule(type, 'create');
+    mutationRules[`update${type}`] = defaultTypeAccessRule(type, 'update');
+    mutationRules[`delete${type}`] = defaultTypeAccessRule(type, 'delete');
+  });
+
+  const permissions = shield({
+    Query: queryRules,
+    Mutation: mutationRules,
+  });
+
+  return permissions;
+};
+
+module.exports = {
+  generatePermissionsMiddleware,
+  getUser,
+};
