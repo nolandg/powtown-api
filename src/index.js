@@ -21,7 +21,7 @@ const mailer = new Email({
 
 const db = new Prisma({
   typeDefs: 'src/generated/prisma.graphql',
-  endpoint: 'http://localhost:4466/graphql-authentication',
+  endpoint: 'http://localhost:4466/powtown-graphql-api/v1',
 });
 
 const graphqlAuthentication = graphqlAuthenticationConfig({

@@ -8,7 +8,7 @@ projects:
     schemaPath: src/generated/prisma.graphql
     extensions:
       endpoints:
-        default: http://localhost:4466/graphql-authentication
+        default: http://localhost:4466/powtown-graphql-api/v1
       prisma: prisma/prisma.yml
       codegen:
         output:
