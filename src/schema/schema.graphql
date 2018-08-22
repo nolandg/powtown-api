@@ -1,6 +1,5 @@
 # import Query.*, Mutation.* from "../../node_modules/graphql-authentication/schema.graphql"
-# import Post from "../generated/prisma.graphql"
-# import Tag from "../generated/prisma.graphql"
+# import * from "../generated/prisma.graphql"
 
 type Query {
   posts(where: PostWhereInput, orderBy: PostOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Post]!
@@ -20,14 +19,15 @@ type Query {
   usersConnection(where: UserWhereInput, orderBy: UserOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): UserConnection!
 }
 
-input PostCreateInputWithoutUser {
+input PostCreateInput {
   title: String!
   body: String!
+  htmlBody: String
   tags: TagCreateManyInput
 }
 
 type Mutation {
-  createPost(data: PostCreateInputWithoutUser!): Post!
+  createPost(data: PostCreateInput!): Post!
   createRole(data: RoleCreateInput!): Role!
   createTag(data: TagCreateInput!): Tag!
   createPermission(data: PermissionCreateInput!): Permission!

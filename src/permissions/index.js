@@ -7,6 +7,8 @@ const { getUser } = require('./getUser');
 const pascalCaseToCamelCase = string => string.replace(/\w/, c => c.toLowerCase());
 
 const defaultTypeAccessRule = (type, operation) => rule()(async (parent, args, context) => {
+  return true;
+
   let docs = null;
   const queryName = pluralize.plural(type.toLowerCase());
 
@@ -43,9 +45,11 @@ const generatePermissionsMiddleware = () => {
 
   types.forEach((type) => {
     const camelCaseTypeName = pascalCaseToCamelCase(type);
+    const pluralCamelCaseTypeName = pluralize.plural(camelCaseTypeName);
 
     queryRules[camelCaseTypeName] = defaultTypeAccessRule(type, 'view');
-    queryRules[pluralize.plural(camelCaseTypeName)] = defaultTypeAccessRule(type, 'view');
+    queryRules[pluralCamelCaseTypeName] = defaultTypeAccessRule(type, 'view');
+    queryRules[`${pluralCamelCaseTypeName}Connection`] = defaultTypeAccessRule(type, 'view');
     mutationRules[`create${type}`] = defaultTypeAccessRule(type, 'create');
     mutationRules[`update${type}`] = defaultTypeAccessRule(type, 'update');
     mutationRules[`delete${type}`] = defaultTypeAccessRule(type, 'delete');
