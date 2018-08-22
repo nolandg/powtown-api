@@ -36,9 +36,10 @@ const resolvers = {
     createPermission: forwardTo('db'),
     deletePermission: forwardTo('db'),
     updateRole: forwardTo('db'),
-    updatePost: forwardTo('db'),
 
     createPost: forwardToConnectUser,
+    updatePost: forwardTo('db'),
+    deletePost: forwardTo('db'),
   },
 };
 
