@@ -32,7 +32,13 @@ const graphqlAuthentication = graphqlAuthenticationConfig({
 });
 
 const typeDefs = importSchema(path.resolve('src/schema/schema.graphql'));
-const schema = makeExecutableSchema({ typeDefs, resolvers });
+const schema = makeExecutableSchema({
+  typeDefs,
+  resolvers,
+  resolverValidationOptions: {
+    requireResolversForResolveType: false,
+  },
+});
 const permissionsMiddleware = generatePermissionsMiddleware();
 const testMiddleware = {
   Post: {
@@ -47,10 +53,6 @@ const schemaWithMiddleware = applyMiddleware(schema, permissionsMiddleware, test
 
 const server = new ApolloServer({
   schema: schemaWithMiddleware,
-  resolvers,
-  resolverValidationOptions: {
-    requireResolversForResolveType: false,
-  },
   context: async ({ req: request, res: response }) => {
     const user = await getUser(request, db, graphqlAuthentication);
 
