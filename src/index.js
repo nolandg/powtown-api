@@ -44,7 +44,7 @@ const testMiddleware = {
   Post: {
     title: async (resolve, parent, args, ctx, info) => {
       let fieldValue = await resolve(parent, args, ctx, info);
-      fieldValue += ' + middleware';
+      fieldValue += '';
       return fieldValue;
     },
   },
