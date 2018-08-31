@@ -1,45 +1,63 @@
 const { authQueries, authMutations } = require('graphql-authentication');
-const { forwardTo } = require('prisma-binding');
+const { forwardTo: forwardToPrisma } = require('prisma-binding');
 
-const forwardToConnectUser = async (root, args, { user, db }, info) => db.mutation.createPost(
-  {
-    data: {
-      ...args.data,
-      user: {
-        connect: { id: user.id },
+const forwardToPrismaDb = forwardToPrisma('db');
+
+const REQUEST_DELAY = 2000;
+
+const delayPromise = (promise, time) => Promise.all([
+  promise,
+  new Promise(resolve => setTimeout(resolve, time)),
+]).then(([response]) => response);
+
+const forwardToConnectUser = async (root, args, { user, db }, info) => {
+  const delayed = delayPromise(db.mutation.createPost(
+    {
+      data: {
+        ...args.data,
+        user: {
+          connect: { id: user.id },
+        },
       },
     },
-  },
-  info,
-);
+    info,
+  ), REQUEST_DELAY);
+  
+  return delayed;
+};
+
+function forward(...args) {
+  return delayPromise(forwardToPrismaDb(...args), REQUEST_DELAY);
+}
 
 const resolvers = {
   Query: {
     ...authQueries,
-    postsConnection: forwardTo('db'),
-    posts: forwardTo('db'),
-    users: forwardTo('db'),
-    user: forwardTo('db'),
-    tags: forwardTo('db'),
-    roles: forwardTo('db'),
-    role: forwardTo('db'),
-    permission: forwardTo('db'),
-    permissions: forwardTo('db'),
+    postsConnection: forward,
+    posts: forward,
+    users: forward,
+    user: forward,
+    tags: forward,
+    roles: forward,
+    role: forward,
+    permission: forward,
+    permissions: forward,
   },
   Mutation: {
     ...authMutations,
 
-    createTag: forwardTo('db'),
-    deleteTag: forwardTo('db'),
-    createRole: forwardTo('db'),
-    deleteRole: forwardTo('db'),
-    createPermission: forwardTo('db'),
-    deletePermission: forwardTo('db'),
-    updateRole: forwardTo('db'),
+    createTag: forward,
+    deleteTag: forward,
+    createRole: forward,
+    deleteRole: forward,
+    createPermission: forward,
+    deletePermission: forward,
+    updateRole: forward,
 
     createPost: forwardToConnectUser,
-    updatePost: forwardTo('db'),
-    deletePost: forwardTo('db'),
+    // updatePost: forward,
+    updatePost: forward,
+    deletePost: forward,
   },
 };
 
