@@ -3,7 +3,7 @@ const { forwardTo: forwardToPrisma } = require('prisma-binding');
 
 const forwardToPrismaDb = forwardToPrisma('db');
 
-const REQUEST_DELAY = 2000;
+const REQUEST_DELAY = 500;
 
 const delayPromise = (promise, time) => Promise.all([
   promise,
@@ -22,7 +22,7 @@ const forwardToConnectUser = async (root, args, { user, db }, info) => {
     },
     info,
   ), REQUEST_DELAY);
-  
+
   return delayed;
 };
 
