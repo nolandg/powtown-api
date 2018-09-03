@@ -1,5 +1,5 @@
-# source: http://localhost:4466/graphql-authentication
-# timestamp: Tue Aug 21 2018 10:51:38 GMT-0700 (Pacific Daylight Time)
+# source: http://localhost:4466/powtown-graphql-api/v1
+# timestamp: Mon Sep 03 2018 12:43:05 GMT-0700 (Pacific Daylight Time)
 
 type AggregatePermission {
   count: Int!
