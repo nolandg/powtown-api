@@ -1,6 +1,9 @@
+const express = require('express');
+const cors = require('cors');
 const { applyMiddleware } = require('graphql-middleware');
 const { makeExecutableSchema } = require('graphql-tools');
-const { ApolloServer } = require('apollo-server');
+const { ApolloServer } = require('apollo-server-express');
+// const { ApolloServer } = require('apollo-server');
 const { importSchema } = require('graphql-import');
 const path = require('path');
 const { Prisma } = require('prisma-binding');
@@ -66,6 +69,16 @@ const server = new ApolloServer({
   },
 });
 
-server.listen({ port: 4000 }).then(({ url }) => {
-  console.log(`Server ready at ${url}`);
+const app = express();
+
+server.applyMiddleware({
+  app,
+  cors: {
+    origin: 'http://localhost:3000',
+    credentials: true,
+    allowedHeaders: ['Authorization', 'Origin', 'X-Requested-With', 'Content-Type', 'Accept'],
+  },
 });
+
+
+app.listen({ port: 4000 }, () => console.log(`Server ready at http://localhost:4000${server.graphqlPath}`));

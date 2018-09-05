@@ -71,29 +71,48 @@ const getUserId = async (request, graphqlAuthentication) => {
   }
 };
 
-const getUser = async (request, db, graphqlAuthentication) => {
-  const userId = await getUserId(request, graphqlAuthentication);
+const getAnnonUser = async (request, db) => {
   const query = userQuery;
-  let variables = userId ? { where: { id: userId } } : { where: { email: 'anonymous' } };
-  let [error, data] = await qatch(db.request(query, variables));
+  const variables = { where: { email: 'anonymous' } };
+  const [error, data] = await qatch(db.request(query, variables));
 
-  let user = null;
+  if(error || !data || !data.user) throw new Error('Error getting anonymous user: ', error);
 
-  if(error) {
-    throw new Error('Error getting user for context: ', error);
-  } else if(!userId && (!data || !data.user)) {
-    // we already tried to get annon user and failed
-    throw new Error('Error getting annon user for context', error);
-  } else if(!data || !data.user) {
-    // Failed to get user doc for a supplied user id, try to get annon user
-    variables = { where: { email: 'anonymous' } };
-    [error, data] = await qatch(db.request(query, variables));
-    if(error || !data || !data.user) throw new Error('Error getting annon user for context: ', error);
-  }
+  const user = data.user;
+  user.isAnnon = true;
+  user.isAuthenticated = false;
 
-  user = data.user;
+  return user;
+};
+
+const getAutheticatedUser = async (request, db, graphqlAuthentication) => {
+  const userId = await getUserId(request, graphqlAuthentication);
+  if(!userId) return null;
+  const query = userQuery;
+  const variables = { where: { id: userId } };
+  const [error, data] = await qatch(db.request(query, variables));
+
+  if(error || !data || !data.user) throw new Error('Error getting authenticated user: ', error);
+
+  const user = data.user;
   user.isAnnon = false;
   user.isAuthenticated = true;
+
+  return user;
+};
+
+const getUser = async (request, db, graphqlAuthentication) => {
+  const authenticatedUser = await getAutheticatedUser(request, db, graphqlAuthentication);
+  const annonUser = await getAnnonUser(request, db, graphqlAuthentication);
+  let user = authenticatedUser || annonUser;
+
+  if(user.isAuthenticated) {
+    const hasCsrfHeader = request.headers['x-requested-with'] === 'XmlHttpRequest';
+    if(!hasCsrfHeader) {
+      console.error('Authenticated user failed to pass CSRF, demoting user...');
+      user = annonUser;
+    }
+  }
 
   attachUserMethods(user);
   user = Object.freeze(user);
