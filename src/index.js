@@ -32,6 +32,8 @@ const graphqlAuthentication = graphqlAuthenticationConfig({
   secret: JWT_AUTH_SECRET,
   mailer,
   mailAppUrl: 'http://example.com',
+  tokenExchangeScheme: 'cookie', // vs 'header'
+  tokenCookieName: 'lapki_auth_token',
 });
 
 const typeDefs = importSchema(path.resolve('src/schema/schema.graphql'));
