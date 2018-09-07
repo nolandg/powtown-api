@@ -1,20 +1,19 @@
 const express = require('express');
-const cors = require('cors');
 const { applyMiddleware } = require('graphql-middleware');
 const { makeExecutableSchema } = require('graphql-tools');
 const { ApolloServer } = require('apollo-server-express');
-// const { ApolloServer } = require('apollo-server');
 const { importSchema } = require('graphql-import');
 const path = require('path');
 const { Prisma } = require('prisma-binding');
 const Email = require('email-templates');
 const { graphqlAuthenticationConfig } = require('graphql-authentication');
 const { GraphqlAuthenticationPrismaAdapter } = require('graphql-authentication-prisma');
+const { getSettings } = require('./utils.js');
 
 const { generatePermissionsMiddleware, getUser } = require('./permissions');
 const { resolvers } = require('./resolvers');
 
-const JWT_AUTH_SECRET = 'Ana is the most gorgeous woman of all the 9,875,149,242 women The Galaxy!';
+const settings = getSettings();
 
 const mailer = new Email({
   message: {
@@ -29,7 +28,7 @@ const db = new Prisma({
 
 const graphqlAuthentication = graphqlAuthenticationConfig({
   adapter: new GraphqlAuthenticationPrismaAdapter(),
-  secret: JWT_AUTH_SECRET,
+  secret: settings.jwtAuthSecret,
   mailer,
   mailAppUrl: 'http://example.com',
   tokenExchangeScheme: 'cookie', // vs 'header'
@@ -76,7 +75,7 @@ const app = express();
 server.applyMiddleware({
   app,
   cors: {
-    origin: 'http://localhost:3000',
+    origin: settings.origin,
     credentials: true,
     allowedHeaders: ['Authorization', 'Origin', 'X-Requested-With', 'Content-Type', 'Accept'],
   },
