@@ -33,6 +33,9 @@ function forward(...args) {
 const resolvers = {
   Query: {
     ...authQueries,
+
+    currentUser: async (root, args, { user }) => user,
+
     postsConnection: forward,
     posts: forward,
     users: forward,
@@ -55,7 +58,6 @@ const resolvers = {
     updateRole: forward,
 
     createPost: forwardToConnectUser,
-    // updatePost: forward,
     updatePost: forward,
     deletePost: forward,
   },

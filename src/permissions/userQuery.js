@@ -3,32 +3,66 @@ const query = `
     user(where: $where) {
       id
       name
-      # Roles can contain roles so get to a few layers or recursion
+      email
+      lastLogin
       roles {
         id
-        roles {
-          id
-          roles {
-            id
-            roles {
-              permissions {
-                id
-                name
-              }
-            }
-            permissions {
-              id
-              name
-            }
-          }
-          permissions {
-            id
-            name
-          }
-        }
+        name
+        title
+        description
         permissions {
           id
           name
+          title
+          description
+        }
+        roles {
+          id
+          name
+          title
+          description
+          permissions {
+            id
+            name
+            title
+            description
+          }
+          roles {
+            id
+            name
+            title
+            description
+            permissions {
+              id
+              name
+              title
+              description
+            }
+            roles {
+              id
+              name
+              title
+              description
+              permissions {
+                id
+                name
+                title
+                description
+              }
+              roles {
+                id
+                name
+                title
+                description
+                permissions {
+                  id
+                  name
+                  title
+                  description
+                }
+              }
+            }
+          }
         }
       }
     }
