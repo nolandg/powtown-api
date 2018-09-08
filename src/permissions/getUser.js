@@ -121,4 +121,5 @@ const getUser = async (request, db, graphqlAuthentication) => {
 
 module.exports = {
   getUser,
+  getAnnonUser,
 };

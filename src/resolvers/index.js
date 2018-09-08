@@ -1,6 +1,8 @@
 const { authQueries, authMutations } = require('graphql-authentication');
 const { forwardTo: forwardToPrisma } = require('prisma-binding');
 
+const { getAnnonUser } = require('../permissions/getUser');
+
 const forwardToPrismaDb = forwardToPrisma('db');
 
 const REQUEST_DELAY = 500;
@@ -34,7 +36,16 @@ const resolvers = {
   Query: {
     ...authQueries,
 
-    currentUser: async (root, args, { user }) => user,
+    currentUser: async (root, args, ctx, info) => {
+      let user = null;
+      try {
+        user = await authQueries.currentUser(root, args, ctx, info);
+      } catch(error) {
+        user = getAnnonUser(ctx.request, ctx.db);
+      }
+
+      return user;
+    },
 
     postsConnection: forward,
     posts: forward,
