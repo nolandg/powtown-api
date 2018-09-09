@@ -5,12 +5,11 @@ const { ApolloServer } = require('apollo-server-express');
 const { importSchema } = require('graphql-import');
 const path = require('path');
 const { Prisma } = require('prisma-binding');
-const Email = require('email-templates');
 const { graphqlAuthenticationConfig } = require('graphql-authentication');
 const { GraphqlAuthenticationPrismaAdapter } = require('graphql-authentication-prisma');
-const postmark = require('postmark');
 const nodemailer = require('nodemailer');
 const postmarkTransport = require('nodemailer-postmark-transport');
+const userAgentParser = require('ua-parser-js');
 
 const { getSettings } = require('./utils.js');
 const { generatePermissionsMiddleware, getUser } = require('./permissions');
@@ -24,16 +23,20 @@ const postmarkTransporter = nodemailer.createTransport(postmarkTransport({
   },
 }));
 
-const mailer = new Email({
+const mailer = {
   message: {
     from: 'noland@advancedwebapps.ca',
+    templateModel: {
+      product_name: 'Powell River City Website',
+      product_url: 'https://powellriver.ca',
+      sender_name: 'Powell River City Website Bot',
+      company_name: 'City of Powell River',
+      company_address: '6910 Duncan St; Powell River, BC; V8A 1V4',
+    },
   },
-  send: false,
   transport: postmarkTransporter,
-  views: {
-    root: `${__dirname}/emails`,
-  },
-});
+  rootUrl: settings.rootUrl,
+};
 
 const db = new Prisma({
   typeDefs: 'src/generated/prisma.graphql',
@@ -73,6 +76,18 @@ const server = new ApolloServer({
   schema: schemaWithMiddleware,
   context: async ({ req: request, res: response }) => {
     const user = await getUser(request, db, graphqlAuthentication);
+    const userAgent = userAgentParser(request.headers['user-agent']);
+
+    graphqlAuthentication.mailer.message = {
+      ...graphqlAuthentication.mailer.message,
+      to: user.email,
+    };
+    graphqlAuthentication.mailer.message.templateModel = {
+      ...graphqlAuthentication.mailer.message.templateModel,
+      operating_system: userAgent.os.name,
+      browser_name: userAgent.browser.name,
+      name: user.name,
+    };
 
     return {
       request,

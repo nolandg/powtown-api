@@ -5,6 +5,7 @@ const defaultSettings = {
 };
 
 const settings = { ...defaultSettings, ...importedSettings };
+Object.freeze(settings);
 
 const getSettings = () => settings;
 
