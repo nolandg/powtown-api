@@ -8,16 +8,30 @@ const { Prisma } = require('prisma-binding');
 const Email = require('email-templates');
 const { graphqlAuthenticationConfig } = require('graphql-authentication');
 const { GraphqlAuthenticationPrismaAdapter } = require('graphql-authentication-prisma');
-const { getSettings } = require('./utils.js');
+const postmark = require('postmark');
+const nodemailer = require('nodemailer');
+const postmarkTransport = require('nodemailer-postmark-transport');
 
+const { getSettings } = require('./utils.js');
 const { generatePermissionsMiddleware, getUser } = require('./permissions');
 const { resolvers } = require('./resolvers');
 
 const settings = getSettings();
 
+const postmarkTransporter = nodemailer.createTransport(postmarkTransport({
+  auth: {
+    apiKey: settings.postmarkApiToken,
+  },
+}));
+
 const mailer = new Email({
   message: {
-    from: 'me@example.com',
+    from: 'noland@advancedwebapps.ca',
+  },
+  send: false,
+  transport: postmarkTransporter,
+  views: {
+    root: `${__dirname}/emails`,
   },
 });
 
@@ -30,9 +44,9 @@ const graphqlAuthentication = graphqlAuthenticationConfig({
   adapter: new GraphqlAuthenticationPrismaAdapter(),
   secret: settings.jwtAuthSecret,
   mailer,
-  mailAppUrl: 'http://example.com',
   tokenExchangeScheme: 'cookie', // vs 'header'
   tokenCookieName: 'lapki_auth_token',
+  mailAppUrl: settings.rootUrl,
 });
 
 const typeDefs = importSchema(path.resolve('src/schema/schema.graphql'));

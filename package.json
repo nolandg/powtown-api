@@ -19,7 +19,7 @@
     "await-to-js": "^2.0.1",
     "babel-eslint": "^8.2.6",
     "bcryptjs": "2.4.3",
-    "email-templates": "^4.0.1",
+    "email-templates": "^5.0.0",
     "eslint": "^5.3.0",
     "eslint-config-airbnb": "^17.0.0",
     "eslint-plugin-import": "^2.13.0",
@@ -36,9 +36,12 @@
     "graphql-tools": "^3.1.1",
     "jsonwebtoken": "8.3.0",
     "lodash": "^4.17.10",
+    "nodemailer": "^4.6.8",
+    "nodemailer-postmark-transport": "^1.4.0",
     "p-min-delay": "^2.0.0",
     "path": "^0.12.7",
     "pluralize": "^7.0.0",
+    "postmark": "^1.6.1",
     "prisma-binding": "2.1.0"
   }
 }
