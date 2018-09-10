@@ -1,5 +1,6 @@
 const { authQueries, authMutations } = require('graphql-authentication');
 const { forwardTo: forwardToPrisma } = require('prisma-binding');
+const iCompassResolvers = require('./iCompass');
 
 const { getAnnonUser } = require('../permissions/getUser');
 
@@ -56,6 +57,8 @@ const resolvers = {
     role: forward,
     permission: forward,
     permissions: forward,
+
+    ...iCompassResolvers,
   },
   Mutation: {
     ...authMutations,

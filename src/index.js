@@ -11,11 +11,9 @@ const nodemailer = require('nodemailer');
 const postmarkTransport = require('nodemailer-postmark-transport');
 const userAgentParser = require('ua-parser-js');
 
-const { getSettings } = require('./utils.js');
+const { settings } = require('./utils.js');
 const { generatePermissionsMiddleware, getUser } = require('./permissions');
 const { resolvers } = require('./resolvers');
-
-const settings = getSettings();
 
 const postmarkTransporter = nodemailer.createTransport(postmarkTransport({
   auth: {
