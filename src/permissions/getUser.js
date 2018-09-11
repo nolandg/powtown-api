@@ -92,7 +92,7 @@ const getAutheticatedUser = async (request, db, graphqlAuthentication) => {
   const variables = { where: { id: userId } };
   const [error, data] = await qatch(db.request(query, variables));
 
-  if(error || !data || !data.user) throw new Error('Error getting authenticated user: ', error);
+  if(error || !data || !data.user) return null;
 
   const user = data.user;
   user.isAnnon = false;

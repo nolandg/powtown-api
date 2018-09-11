@@ -37,6 +37,14 @@ mutation{
         { name: "view-any-tag" }
       ]}
   }){id}
+  # authenticated
+  authenticatedRole: createRole(data: {
+    name: "authenticated",
+    title: "Authenticated",
+    roles: { connect: [
+      { name: "annon" }
+    ]}
+  }){id}
   # admin-posts
   adminPostsRole: createRole(data: {
     name: "admin-posts",

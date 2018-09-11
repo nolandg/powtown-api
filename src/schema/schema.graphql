@@ -1,6 +1,19 @@
 # import Query.*, Mutation.* from "../../node_modules/graphql-authentication/schema.graphql"
 # import * from "../generated/prisma.graphql"
 
+type User {
+  id: ID!
+  email: String!
+  password: String!
+  name: String!
+  deletedAt: DateTime
+  lastLogin: DateTime
+  joinedAt: DateTime!
+  roles: [Role!]!
+  isAnnon: Boolean!
+  isAuthenticated: Boolean!
+}
+
 type Query {
   iCompassDocs: [iCompassDoc]
 

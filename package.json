@@ -7,7 +7,11 @@
   "author": "Prisma",
   "license": "SEE LICENSE IN LICENSE.md",
   "scripts": {
-    "start": "node src/index.js"
+    "start": "node",
+    "start-watch-inspect": "nodemon --watch . --watch ../graphql-authentication/ --inspect",
+    "clean": "prisma reset --force && prisma seed",
+    "start-clean": "yarn run clean && yarn run start",
+    "start-cwi": "yarn run clean && yarn run start-watch-inspect"
   },
   "devDependencies": {
     "graphql-cli": "^2.16.4",

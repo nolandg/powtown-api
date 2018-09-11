@@ -33,7 +33,6 @@ const mailer = {
     },
   },
   transport: postmarkTransporter,
-  rootUrl: settings.rootUrl,
 };
 
 const db = new Prisma({
@@ -93,6 +92,7 @@ const server = new ApolloServer({
       db,
       graphqlAuthentication,
       user,
+      settings,
     };
   },
 });

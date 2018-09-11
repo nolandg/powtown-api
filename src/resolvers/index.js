@@ -38,11 +38,11 @@ const resolvers = {
     ...authQueries,
 
     currentUser: async (root, args, ctx, info) => {
-      let user = null;
+      let user = ctx.user;
       try {
-        user = await authQueries.currentUser(root, args, ctx, info);
+        user = { ...user, ...await authQueries.currentUser(root, args, ctx, info) };
       } catch(error) {
-        user = getAnnonUser(ctx.request, ctx.db);
+        // ctx should already have the annon user loaded
       }
 
       return user;
