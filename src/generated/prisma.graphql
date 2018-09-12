@@ -1,5 +1,13 @@
 # source: http://localhost:4466/powtown-graphql-api/v1
-# timestamp: Mon Sep 03 2018 12:43:05 GMT-0700 (Pacific Daylight Time)
+# timestamp: Tue Sep 11 2018 11:10:19 GMT-0700 (Pacific Daylight Time)
+
+type AggregateMenu {
+  count: Int!
+}
+
+type AggregateMenuItem {
+  count: Int!
+}
 
 type AggregatePermission {
   count: Int!
@@ -34,35 +42,680 @@ Long can represent values between -(2^63) and 2^63 - 1.
 """
 scalar Long
 
+type Menu implements Node {
+  id: ID!
+  name: String!
+  title: String!
+  roles(where: RoleWhereInput, orderBy: RoleOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Role!]
+  items(where: MenuItemWhereInput, orderBy: MenuItemOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [MenuItem!]
+}
+
+"""A connection to a list of items."""
+type MenuConnection {
+  """Information to aid in pagination."""
+  pageInfo: PageInfo!
+
+  """A list of edges."""
+  edges: [MenuEdge]!
+  aggregate: AggregateMenu!
+}
+
+input MenuCreateInput {
+  name: String!
+  title: String!
+  roles: RoleCreateManyInput
+  items: MenuItemCreateManyInput
+}
+
+"""An edge in a connection."""
+type MenuEdge {
+  """The item at the end of the edge."""
+  node: Menu!
+
+  """A cursor for use in pagination."""
+  cursor: String!
+}
+
+type MenuItem implements Node {
+  id: ID!
+  type: MenuItemType!
+  content: String
+  url: String
+  icon: String
+  secondary: String
+  roles(where: RoleWhereInput, orderBy: RoleOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Role!]
+  items(where: MenuItemWhereInput, orderBy: MenuItemOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [MenuItem!]
+}
+
+"""A connection to a list of items."""
+type MenuItemConnection {
+  """Information to aid in pagination."""
+  pageInfo: PageInfo!
+
+  """A list of edges."""
+  edges: [MenuItemEdge]!
+  aggregate: AggregateMenuItem!
+}
+
+input MenuItemCreateInput {
+  type: MenuItemType
+  content: String
+  url: String
+  icon: String
+  secondary: String
+  roles: RoleCreateManyInput
+  items: MenuItemCreateManyInput
+}
+
+input MenuItemCreateManyInput {
+  create: [MenuItemCreateInput!]
+  connect: [MenuItemWhereUniqueInput!]
+}
+
+"""An edge in a connection."""
+type MenuItemEdge {
+  """The item at the end of the edge."""
+  node: MenuItem!
+
+  """A cursor for use in pagination."""
+  cursor: String!
+}
+
+enum MenuItemOrderByInput {
+  id_ASC
+  id_DESC
+  type_ASC
+  type_DESC
+  content_ASC
+  content_DESC
+  url_ASC
+  url_DESC
+  icon_ASC
+  icon_DESC
+  secondary_ASC
+  secondary_DESC
+  updatedAt_ASC
+  updatedAt_DESC
+  createdAt_ASC
+  createdAt_DESC
+}
+
+type MenuItemPreviousValues {
+  id: ID!
+  type: MenuItemType!
+  content: String
+  url: String
+  icon: String
+  secondary: String
+}
+
+type MenuItemSubscriptionPayload {
+  mutation: MutationType!
+  node: MenuItem
+  updatedFields: [String!]
+  previousValues: MenuItemPreviousValues
+}
+
+input MenuItemSubscriptionWhereInput {
+  """Logical AND on all given filters."""
+  AND: [MenuItemSubscriptionWhereInput!]
+
+  """Logical OR on all given filters."""
+  OR: [MenuItemSubscriptionWhereInput!]
+
+  """Logical NOT on all given filters combined by AND."""
+  NOT: [MenuItemSubscriptionWhereInput!]
+
+  """
+  The subscription event gets dispatched when it's listed in mutation_in
+  """
+  mutation_in: [MutationType!]
+
+  """
+  The subscription event gets only dispatched when one of the updated fields names is included in this list
+  """
+  updatedFields_contains: String
+
+  """
+  The subscription event gets only dispatched when all of the field names included in this list have been updated
+  """
+  updatedFields_contains_every: [String!]
+
+  """
+  The subscription event gets only dispatched when some of the field names included in this list have been updated
+  """
+  updatedFields_contains_some: [String!]
+  node: MenuItemWhereInput
+}
+
+enum MenuItemType {
+  PARENT
+  LINK
+  ACTION
+  DIVIDER
+  HEADING
+  BREAK
+}
+
+input MenuItemUpdateDataInput {
+  type: MenuItemType
+  content: String
+  url: String
+  icon: String
+  secondary: String
+  roles: RoleUpdateManyInput
+  items: MenuItemUpdateManyInput
+}
+
+input MenuItemUpdateInput {
+  type: MenuItemType
+  content: String
+  url: String
+  icon: String
+  secondary: String
+  roles: RoleUpdateManyInput
+  items: MenuItemUpdateManyInput
+}
+
+input MenuItemUpdateManyInput {
+  create: [MenuItemCreateInput!]
+  connect: [MenuItemWhereUniqueInput!]
+  disconnect: [MenuItemWhereUniqueInput!]
+  delete: [MenuItemWhereUniqueInput!]
+  update: [MenuItemUpdateWithWhereUniqueNestedInput!]
+  upsert: [MenuItemUpsertWithWhereUniqueNestedInput!]
+}
+
+input MenuItemUpdateWithWhereUniqueNestedInput {
+  where: MenuItemWhereUniqueInput!
+  data: MenuItemUpdateDataInput!
+}
+
+input MenuItemUpsertWithWhereUniqueNestedInput {
+  where: MenuItemWhereUniqueInput!
+  update: MenuItemUpdateDataInput!
+  create: MenuItemCreateInput!
+}
+
+input MenuItemWhereInput {
+  """Logical AND on all given filters."""
+  AND: [MenuItemWhereInput!]
+
+  """Logical OR on all given filters."""
+  OR: [MenuItemWhereInput!]
+
+  """Logical NOT on all given filters combined by AND."""
+  NOT: [MenuItemWhereInput!]
+  id: ID
+
+  """All values that are not equal to given value."""
+  id_not: ID
+
+  """All values that are contained in given list."""
+  id_in: [ID!]
+
+  """All values that are not contained in given list."""
+  id_not_in: [ID!]
+
+  """All values less than the given value."""
+  id_lt: ID
+
+  """All values less than or equal the given value."""
+  id_lte: ID
+
+  """All values greater than the given value."""
+  id_gt: ID
+
+  """All values greater than or equal the given value."""
+  id_gte: ID
+
+  """All values containing the given string."""
+  id_contains: ID
+
+  """All values not containing the given string."""
+  id_not_contains: ID
+
+  """All values starting with the given string."""
+  id_starts_with: ID
+
+  """All values not starting with the given string."""
+  id_not_starts_with: ID
+
+  """All values ending with the given string."""
+  id_ends_with: ID
+
+  """All values not ending with the given string."""
+  id_not_ends_with: ID
+  type: MenuItemType
+
+  """All values that are not equal to given value."""
+  type_not: MenuItemType
+
+  """All values that are contained in given list."""
+  type_in: [MenuItemType!]
+
+  """All values that are not contained in given list."""
+  type_not_in: [MenuItemType!]
+  content: String
+
+  """All values that are not equal to given value."""
+  content_not: String
+
+  """All values that are contained in given list."""
+  content_in: [String!]
+
+  """All values that are not contained in given list."""
+  content_not_in: [String!]
+
+  """All values less than the given value."""
+  content_lt: String
+
+  """All values less than or equal the given value."""
+  content_lte: String
+
+  """All values greater than the given value."""
+  content_gt: String
+
+  """All values greater than or equal the given value."""
+  content_gte: String
+
+  """All values containing the given string."""
+  content_contains: String
+
+  """All values not containing the given string."""
+  content_not_contains: String
+
+  """All values starting with the given string."""
+  content_starts_with: String
+
+  """All values not starting with the given string."""
+  content_not_starts_with: String
+
+  """All values ending with the given string."""
+  content_ends_with: String
+
+  """All values not ending with the given string."""
+  content_not_ends_with: String
+  url: String
+
+  """All values that are not equal to given value."""
+  url_not: String
+
+  """All values that are contained in given list."""
+  url_in: [String!]
+
+  """All values that are not contained in given list."""
+  url_not_in: [String!]
+
+  """All values less than the given value."""
+  url_lt: String
+
+  """All values less than or equal the given value."""
+  url_lte: String
+
+  """All values greater than the given value."""
+  url_gt: String
+
+  """All values greater than or equal the given value."""
+  url_gte: String
+
+  """All values containing the given string."""
+  url_contains: String
+
+  """All values not containing the given string."""
+  url_not_contains: String
+
+  """All values starting with the given string."""
+  url_starts_with: String
+
+  """All values not starting with the given string."""
+  url_not_starts_with: String
+
+  """All values ending with the given string."""
+  url_ends_with: String
+
+  """All values not ending with the given string."""
+  url_not_ends_with: String
+  icon: String
+
+  """All values that are not equal to given value."""
+  icon_not: String
+
+  """All values that are contained in given list."""
+  icon_in: [String!]
+
+  """All values that are not contained in given list."""
+  icon_not_in: [String!]
+
+  """All values less than the given value."""
+  icon_lt: String
+
+  """All values less than or equal the given value."""
+  icon_lte: String
+
+  """All values greater than the given value."""
+  icon_gt: String
+
+  """All values greater than or equal the given value."""
+  icon_gte: String
+
+  """All values containing the given string."""
+  icon_contains: String
+
+  """All values not containing the given string."""
+  icon_not_contains: String
+
+  """All values starting with the given string."""
+  icon_starts_with: String
+
+  """All values not starting with the given string."""
+  icon_not_starts_with: String
+
+  """All values ending with the given string."""
+  icon_ends_with: String
+
+  """All values not ending with the given string."""
+  icon_not_ends_with: String
+  secondary: String
+
+  """All values that are not equal to given value."""
+  secondary_not: String
+
+  """All values that are contained in given list."""
+  secondary_in: [String!]
+
+  """All values that are not contained in given list."""
+  secondary_not_in: [String!]
+
+  """All values less than the given value."""
+  secondary_lt: String
+
+  """All values less than or equal the given value."""
+  secondary_lte: String
+
+  """All values greater than the given value."""
+  secondary_gt: String
+
+  """All values greater than or equal the given value."""
+  secondary_gte: String
+
+  """All values containing the given string."""
+  secondary_contains: String
+
+  """All values not containing the given string."""
+  secondary_not_contains: String
+
+  """All values starting with the given string."""
+  secondary_starts_with: String
+
+  """All values not starting with the given string."""
+  secondary_not_starts_with: String
+
+  """All values ending with the given string."""
+  secondary_ends_with: String
+
+  """All values not ending with the given string."""
+  secondary_not_ends_with: String
+  roles_every: RoleWhereInput
+  roles_some: RoleWhereInput
+  roles_none: RoleWhereInput
+  items_every: MenuItemWhereInput
+  items_some: MenuItemWhereInput
+  items_none: MenuItemWhereInput
+}
+
+input MenuItemWhereUniqueInput {
+  id: ID
+}
+
+enum MenuOrderByInput {
+  id_ASC
+  id_DESC
+  name_ASC
+  name_DESC
+  title_ASC
+  title_DESC
+  updatedAt_ASC
+  updatedAt_DESC
+  createdAt_ASC
+  createdAt_DESC
+}
+
+type MenuPreviousValues {
+  id: ID!
+  name: String!
+  title: String!
+}
+
+type MenuSubscriptionPayload {
+  mutation: MutationType!
+  node: Menu
+  updatedFields: [String!]
+  previousValues: MenuPreviousValues
+}
+
+input MenuSubscriptionWhereInput {
+  """Logical AND on all given filters."""
+  AND: [MenuSubscriptionWhereInput!]
+
+  """Logical OR on all given filters."""
+  OR: [MenuSubscriptionWhereInput!]
+
+  """Logical NOT on all given filters combined by AND."""
+  NOT: [MenuSubscriptionWhereInput!]
+
+  """
+  The subscription event gets dispatched when it's listed in mutation_in
+  """
+  mutation_in: [MutationType!]
+
+  """
+  The subscription event gets only dispatched when one of the updated fields names is included in this list
+  """
+  updatedFields_contains: String
+
+  """
+  The subscription event gets only dispatched when all of the field names included in this list have been updated
+  """
+  updatedFields_contains_every: [String!]
+
+  """
+  The subscription event gets only dispatched when some of the field names included in this list have been updated
+  """
+  updatedFields_contains_some: [String!]
+  node: MenuWhereInput
+}
+
+input MenuUpdateInput {
+  name: String
+  title: String
+  roles: RoleUpdateManyInput
+  items: MenuItemUpdateManyInput
+}
+
+input MenuWhereInput {
+  """Logical AND on all given filters."""
+  AND: [MenuWhereInput!]
+
+  """Logical OR on all given filters."""
+  OR: [MenuWhereInput!]
+
+  """Logical NOT on all given filters combined by AND."""
+  NOT: [MenuWhereInput!]
+  id: ID
+
+  """All values that are not equal to given value."""
+  id_not: ID
+
+  """All values that are contained in given list."""
+  id_in: [ID!]
+
+  """All values that are not contained in given list."""
+  id_not_in: [ID!]
+
+  """All values less than the given value."""
+  id_lt: ID
+
+  """All values less than or equal the given value."""
+  id_lte: ID
+
+  """All values greater than the given value."""
+  id_gt: ID
+
+  """All values greater than or equal the given value."""
+  id_gte: ID
+
+  """All values containing the given string."""
+  id_contains: ID
+
+  """All values not containing the given string."""
+  id_not_contains: ID
+
+  """All values starting with the given string."""
+  id_starts_with: ID
+
+  """All values not starting with the given string."""
+  id_not_starts_with: ID
+
+  """All values ending with the given string."""
+  id_ends_with: ID
+
+  """All values not ending with the given string."""
+  id_not_ends_with: ID
+  name: String
+
+  """All values that are not equal to given value."""
+  name_not: String
+
+  """All values that are contained in given list."""
+  name_in: [String!]
+
+  """All values that are not contained in given list."""
+  name_not_in: [String!]
+
+  """All values less than the given value."""
+  name_lt: String
+
+  """All values less than or equal the given value."""
+  name_lte: String
+
+  """All values greater than the given value."""
+  name_gt: String
+
+  """All values greater than or equal the given value."""
+  name_gte: String
+
+  """All values containing the given string."""
+  name_contains: String
+
+  """All values not containing the given string."""
+  name_not_contains: String
+
+  """All values starting with the given string."""
+  name_starts_with: String
+
+  """All values not starting with the given string."""
+  name_not_starts_with: String
+
+  """All values ending with the given string."""
+  name_ends_with: String
+
+  """All values not ending with the given string."""
+  name_not_ends_with: String
+  title: String
+
+  """All values that are not equal to given value."""
+  title_not: String
+
+  """All values that are contained in given list."""
+  title_in: [String!]
+
+  """All values that are not contained in given list."""
+  title_not_in: [String!]
+
+  """All values less than the given value."""
+  title_lt: String
+
+  """All values less than or equal the given value."""
+  title_lte: String
+
+  """All values greater than the given value."""
+  title_gt: String
+
+  """All values greater than or equal the given value."""
+  title_gte: String
+
+  """All values containing the given string."""
+  title_contains: String
+
+  """All values not containing the given string."""
+  title_not_contains: String
+
+  """All values starting with the given string."""
+  title_starts_with: String
+
+  """All values not starting with the given string."""
+  title_not_starts_with: String
+
+  """All values ending with the given string."""
+  title_ends_with: String
+
+  """All values not ending with the given string."""
+  title_not_ends_with: String
+  roles_every: RoleWhereInput
+  roles_some: RoleWhereInput
+  roles_none: RoleWhereInput
+  items_every: MenuItemWhereInput
+  items_some: MenuItemWhereInput
+  items_none: MenuItemWhereInput
+}
+
+input MenuWhereUniqueInput {
+  id: ID
+  name: String
+}
+
 type Mutation {
   createPost(data: PostCreateInput!): Post!
+  createMenu(data: MenuCreateInput!): Menu!
   createUser(data: UserCreateInput!): User!
   createTag(data: TagCreateInput!): Tag!
+  createMenuItem(data: MenuItemCreateInput!): MenuItem!
   createPermission(data: PermissionCreateInput!): Permission!
   createRole(data: RoleCreateInput!): Role!
   updatePost(data: PostUpdateInput!, where: PostWhereUniqueInput!): Post
+  updateMenu(data: MenuUpdateInput!, where: MenuWhereUniqueInput!): Menu
   updateUser(data: UserUpdateInput!, where: UserWhereUniqueInput!): User
   updateTag(data: TagUpdateInput!, where: TagWhereUniqueInput!): Tag
+  updateMenuItem(data: MenuItemUpdateInput!, where: MenuItemWhereUniqueInput!): MenuItem
   updatePermission(data: PermissionUpdateInput!, where: PermissionWhereUniqueInput!): Permission
   updateRole(data: RoleUpdateInput!, where: RoleWhereUniqueInput!): Role
   deletePost(where: PostWhereUniqueInput!): Post
+  deleteMenu(where: MenuWhereUniqueInput!): Menu
   deleteUser(where: UserWhereUniqueInput!): User
   deleteTag(where: TagWhereUniqueInput!): Tag
+  deleteMenuItem(where: MenuItemWhereUniqueInput!): MenuItem
   deletePermission(where: PermissionWhereUniqueInput!): Permission
   deleteRole(where: RoleWhereUniqueInput!): Role
   upsertPost(where: PostWhereUniqueInput!, create: PostCreateInput!, update: PostUpdateInput!): Post!
+  upsertMenu(where: MenuWhereUniqueInput!, create: MenuCreateInput!, update: MenuUpdateInput!): Menu!
   upsertUser(where: UserWhereUniqueInput!, create: UserCreateInput!, update: UserUpdateInput!): User!
   upsertTag(where: TagWhereUniqueInput!, create: TagCreateInput!, update: TagUpdateInput!): Tag!
+  upsertMenuItem(where: MenuItemWhereUniqueInput!, create: MenuItemCreateInput!, update: MenuItemUpdateInput!): MenuItem!
   upsertPermission(where: PermissionWhereUniqueInput!, create: PermissionCreateInput!, update: PermissionUpdateInput!): Permission!
   upsertRole(where: RoleWhereUniqueInput!, create: RoleCreateInput!, update: RoleUpdateInput!): Role!
   updateManyPosts(data: PostUpdateInput!, where: PostWhereInput): BatchPayload!
+  updateManyMenus(data: MenuUpdateInput!, where: MenuWhereInput): BatchPayload!
   updateManyUsers(data: UserUpdateInput!, where: UserWhereInput): BatchPayload!
   updateManyTags(data: TagUpdateInput!, where: TagWhereInput): BatchPayload!
+  updateManyMenuItems(data: MenuItemUpdateInput!, where: MenuItemWhereInput): BatchPayload!
   updateManyPermissions(data: PermissionUpdateInput!, where: PermissionWhereInput): BatchPayload!
   updateManyRoles(data: RoleUpdateInput!, where: RoleWhereInput): BatchPayload!
   deleteManyPosts(where: PostWhereInput): BatchPayload!
+  deleteManyMenus(where: MenuWhereInput): BatchPayload!
   deleteManyUsers(where: UserWhereInput): BatchPayload!
   deleteManyTags(where: TagWhereInput): BatchPayload!
+  deleteManyMenuItems(where: MenuItemWhereInput): BatchPayload!
   deleteManyPermissions(where: PermissionWhereInput): BatchPayload!
   deleteManyRoles(where: RoleWhereInput): BatchPayload!
 }
@@ -735,18 +1388,24 @@ input PostWhereUniqueInput {
 
 type Query {
   posts(where: PostWhereInput, orderBy: PostOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Post]!
+  menus(where: MenuWhereInput, orderBy: MenuOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Menu]!
   users(where: UserWhereInput, orderBy: UserOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [User]!
   tags(where: TagWhereInput, orderBy: TagOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Tag]!
+  menuItems(where: MenuItemWhereInput, orderBy: MenuItemOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [MenuItem]!
   permissions(where: PermissionWhereInput, orderBy: PermissionOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Permission]!
   roles(where: RoleWhereInput, orderBy: RoleOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Role]!
   post(where: PostWhereUniqueInput!): Post
+  menu(where: MenuWhereUniqueInput!): Menu
   user(where: UserWhereUniqueInput!): User
   tag(where: TagWhereUniqueInput!): Tag
+  menuItem(where: MenuItemWhereUniqueInput!): MenuItem
   permission(where: PermissionWhereUniqueInput!): Permission
   role(where: RoleWhereUniqueInput!): Role
   postsConnection(where: PostWhereInput, orderBy: PostOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): PostConnection!
+  menusConnection(where: MenuWhereInput, orderBy: MenuOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): MenuConnection!
   usersConnection(where: UserWhereInput, orderBy: UserOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): UserConnection!
   tagsConnection(where: TagWhereInput, orderBy: TagOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): TagConnection!
+  menuItemsConnection(where: MenuItemWhereInput, orderBy: MenuItemOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): MenuItemConnection!
   permissionsConnection(where: PermissionWhereInput, orderBy: PermissionOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): PermissionConnection!
   rolesConnection(where: RoleWhereInput, orderBy: RoleOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): RoleConnection!
 
@@ -1080,8 +1739,10 @@ input RoleWhereUniqueInput {
 
 type Subscription {
   post(where: PostSubscriptionWhereInput): PostSubscriptionPayload
+  menu(where: MenuSubscriptionWhereInput): MenuSubscriptionPayload
   user(where: UserSubscriptionWhereInput): UserSubscriptionPayload
   tag(where: TagSubscriptionWhereInput): TagSubscriptionPayload
+  menuItem(where: MenuItemSubscriptionWhereInput): MenuItemSubscriptionPayload
   permission(where: PermissionSubscriptionWhereInput): PermissionSubscriptionPayload
   role(where: RoleSubscriptionWhereInput): RoleSubscriptionPayload
 }

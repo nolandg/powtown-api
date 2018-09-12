@@ -47,3 +47,31 @@ type Post {
   tags: [Tag!]!
   user: User!
 }
+
+type MenuItem {
+  id: ID! @unique
+  type: MenuItemType! @default(value: LINK)
+  content: String
+  url: String
+  icon: String
+  secondary: String
+  roles: [Role!]!
+  items: [MenuItem!]!
+}
+
+enum MenuItemType {
+  PARENT
+  LINK
+  ACTION
+  DIVIDER
+  HEADING
+  BREAK
+}
+
+type Menu {
+  id: ID! @unique
+  name: String! @unique
+  title: String!
+  roles: [Role!]!
+  items: [MenuItem!]!
+}

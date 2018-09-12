@@ -24,6 +24,12 @@ mutation{
   updateTag: createPermission(data: {name: "update-any-tag", title: "Edit Tags"}){id}
   deleteTag: createPermission(data: {name: "delete-any-tag", title: "Delete Tags"}){id}
 
+  # Menus
+  createMenu: createPermission(data: {name: "create-menu", title: "Create Menus"}){id}
+  viewMenu: createPermission(data: {name: "view-any-menu", title: "View Menus"}){id}
+  updateMenu: createPermission(data: {name: "update-any-menu", title: "Edit Menus"}){id}
+  deleteMenu: createPermission(data: {name: "delete-any-menu", title: "Delete Menus"}){id}
+
   #--- Roles ---
   # super-user
   superUserRole: createRole(data: {name: "super-user", title: "Super User"}){id}
@@ -35,6 +41,7 @@ mutation{
       { connect: [
         { name: "view-any-post" }
         { name: "view-any-tag" }
+        { name: "view-any-menu" }
       ]}
   }){id}
   # authenticated
@@ -49,9 +56,6 @@ mutation{
   adminPostsRole: createRole(data: {
     name: "admin-posts",
     title: "Administer Posts",
-    roles: { connect: [
-      { name: "annon" }
-    ]}
     permissions: { connect: [
       { name: "create-post" }
       { name: "update-any-post" }
@@ -62,14 +66,22 @@ mutation{
   adminTagsRole: createRole(data: {
     name: "admin-tags",
     title: "Administer Tags",
-    roles: { connect: [
-      { name: "annon" }
-    ]}
     permissions:
       { connect: [
         { name: "create-tag" }
         { name: "update-any-tag" }
         { name: "delete-any-tag" }
+      ]}
+  }){id}
+  # admin-menus
+  adminMenusRole: createRole(data: {
+    name: "admin-menus",
+    title: "Administer Menus",
+    permissions:
+      { connect: [
+        { name: "create-menu" }
+        { name: "update-any-menu" }
+        { name: "delete-any-menu" }
       ]}
   }){id}
   # admin
@@ -80,6 +92,7 @@ mutation{
       { name: "annon" }
       { name: "admin-posts" }
       { name: "admin-tags" }
+      { name: "admin-menus" }
     ]}
   }){id}
 
@@ -124,5 +137,111 @@ mutation{
     email: "test.user@example.com"
     password: "$2y$12$DhHI2sofoKkNteaWYzlXEu/u1nkX4ZhOxUoMztaIp2GfbwO9G4NOS" # testuser9875
     joinedAt: "2018-08-10T21:01:14.409Z"
+  }){id}
+
+  ##### Menus #####
+  # Main menu
+  mainMenu: createMenu(data: {
+    name: "main"
+    title: "Main"
+    items: { create: [
+      {
+        content: "Community"
+        items: { create: [
+          {
+            content: "History"
+            url: "/pages/community/history"
+          }
+          {
+            content: "Photo Gallery"
+            url: "/pages/community/photos"
+          }
+        ]}
+      }
+      {
+        content: "City Hall"
+        items: { create: [
+          {
+            content: "Agendas"
+            url: "/pages/city-hall/agendas"
+          }
+          {
+            content: "By Laws"
+            url: "/pages/city-hall/bylaws"
+          }
+        ]}
+      }
+    ]}
+  }){id}
+  # Footer menu
+  footerMenu: createMenu(data: {
+    name: "footer"
+    title: "Footer Menu"
+    items: { create: [
+      {
+        content: "Community"
+        items: { create: [
+          {
+            content: "History"
+            url: "/pages/community/history"
+          }
+          {
+            content: "Photo Gallery"
+            url: "/pages/community/photos"
+          }
+        ]}
+      }
+      {
+        content: "City Hall"
+        items: { create: [
+          {
+            content: "Agendas"
+            url: "/pages/city-hall/agendas"
+          }
+          {
+            content: "By Laws"
+            url: "/pages/city-hall/bylaws"
+          }
+        ]}
+      }
+    ]}
+  }){id}
+  # Admin menu
+  adminMenu: createMenu(data: {
+    name: "admin"
+    title: "Admin Menu"
+    items: { create: [
+      {
+        content: "Dashboard"
+        url: "/admin"
+      }
+      {
+        content: "Pages"
+        items: { create: [
+          {
+            content: "Create New Page"
+            url: "/admin/pages/create"
+          }
+          {
+            content: "View Pages"
+            url: "/admin/pages"
+          }
+        ]}
+      }
+      {
+        content: "Users"
+        icon: "people"
+        items: { create: [
+          {
+            content: "View Users"
+            url: "/admin/users"
+          }
+          {
+            content: "Add New User"
+            url: "/admin/users/create"
+          }
+        ]}
+      }
+    ]}
   }){id}
 }

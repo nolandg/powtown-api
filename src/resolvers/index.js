@@ -57,6 +57,8 @@ const resolvers = {
     role: forward,
     permission: forward,
     permissions: forward,
+    menu: forward,
+    menus: forward,
 
     ...iCompassResolvers,
   },
@@ -70,6 +72,9 @@ const resolvers = {
     createPermission: forward,
     deletePermission: forward,
     updateRole: forward,
+    createMenu: forward,
+    updateMenu: forward,
+    deleteMenu: forward,
 
     createPost: forwardToConnectUser,
     updatePost: forward,

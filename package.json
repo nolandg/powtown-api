@@ -8,10 +8,10 @@
   "license": "SEE LICENSE IN LICENSE.md",
   "scripts": {
     "start": "node",
-    "start-watch-inspect": "nodemon --watch . --watch ../graphql-authentication/ --inspect",
     "clean": "prisma reset --force && prisma seed",
     "start-clean": "yarn run clean && yarn run start",
-    "start-cwi": "yarn run clean && yarn run start-watch-inspect"
+    "start-wi": "nodemon --watch . --watch ../graphql-authentication/ --inspect",
+    "start-cwi": "yarn run clean && yarn run start-wi"
   },
   "devDependencies": {
     "graphql-cli": "^2.16.4",
