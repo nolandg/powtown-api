@@ -1,5 +1,9 @@
 # source: http://localhost:4466/powtown-graphql-api/v1
-# timestamp: Tue Sep 11 2018 11:10:19 GMT-0700 (Pacific Daylight Time)
+# timestamp: Tue Sep 18 2018 12:50:06 GMT-0700 (Pacific Daylight Time)
+
+type AggregateFile {
+  count: Int!
+}
 
 type AggregateMenu {
   count: Int!
@@ -35,6 +39,416 @@ type BatchPayload {
 }
 
 scalar DateTime
+
+type File implements Node {
+  id: ID!
+  url: String!
+  name: String!
+  contentType: String!
+  options: Json!
+  type: FileType!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  tags(where: TagWhereInput, orderBy: TagOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Tag!]
+  user(where: UserWhereInput): User!
+  roles(where: RoleWhereInput, orderBy: RoleOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Role!]
+}
+
+"""A connection to a list of items."""
+type FileConnection {
+  """Information to aid in pagination."""
+  pageInfo: PageInfo!
+
+  """A list of edges."""
+  edges: [FileEdge]!
+  aggregate: AggregateFile!
+}
+
+input FileCreateInput {
+  url: String!
+  name: String!
+  contentType: String!
+  options: Json!
+  type: FileType!
+  tags: TagCreateManyInput
+  user: UserCreateOneInput!
+  roles: RoleCreateManyInput
+}
+
+input FileCreateManyInput {
+  create: [FileCreateInput!]
+  connect: [FileWhereUniqueInput!]
+}
+
+"""An edge in a connection."""
+type FileEdge {
+  """The item at the end of the edge."""
+  node: File!
+
+  """A cursor for use in pagination."""
+  cursor: String!
+}
+
+enum FileOrderByInput {
+  id_ASC
+  id_DESC
+  url_ASC
+  url_DESC
+  name_ASC
+  name_DESC
+  contentType_ASC
+  contentType_DESC
+  options_ASC
+  options_DESC
+  type_ASC
+  type_DESC
+  createdAt_ASC
+  createdAt_DESC
+  updatedAt_ASC
+  updatedAt_DESC
+}
+
+type FilePreviousValues {
+  id: ID!
+  url: String!
+  name: String!
+  contentType: String!
+  options: Json!
+  type: FileType!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+type FileSubscriptionPayload {
+  mutation: MutationType!
+  node: File
+  updatedFields: [String!]
+  previousValues: FilePreviousValues
+}
+
+input FileSubscriptionWhereInput {
+  """Logical AND on all given filters."""
+  AND: [FileSubscriptionWhereInput!]
+
+  """Logical OR on all given filters."""
+  OR: [FileSubscriptionWhereInput!]
+
+  """Logical NOT on all given filters combined by AND."""
+  NOT: [FileSubscriptionWhereInput!]
+
+  """
+  The subscription event gets dispatched when it's listed in mutation_in
+  """
+  mutation_in: [MutationType!]
+
+  """
+  The subscription event gets only dispatched when one of the updated fields names is included in this list
+  """
+  updatedFields_contains: String
+
+  """
+  The subscription event gets only dispatched when all of the field names included in this list have been updated
+  """
+  updatedFields_contains_every: [String!]
+
+  """
+  The subscription event gets only dispatched when some of the field names included in this list have been updated
+  """
+  updatedFields_contains_some: [String!]
+  node: FileWhereInput
+}
+
+enum FileType {
+  IMAGE
+  VIDEO
+  PDF
+  DOC
+  SPREADSHEET
+  OTHER
+}
+
+input FileUpdateDataInput {
+  url: String
+  name: String
+  contentType: String
+  options: Json
+  type: FileType
+  tags: TagUpdateManyInput
+  user: UserUpdateOneInput
+  roles: RoleUpdateManyInput
+}
+
+input FileUpdateInput {
+  url: String
+  name: String
+  contentType: String
+  options: Json
+  type: FileType
+  tags: TagUpdateManyInput
+  user: UserUpdateOneInput
+  roles: RoleUpdateManyInput
+}
+
+input FileUpdateManyInput {
+  create: [FileCreateInput!]
+  connect: [FileWhereUniqueInput!]
+  disconnect: [FileWhereUniqueInput!]
+  delete: [FileWhereUniqueInput!]
+  update: [FileUpdateWithWhereUniqueNestedInput!]
+  upsert: [FileUpsertWithWhereUniqueNestedInput!]
+}
+
+input FileUpdateWithWhereUniqueNestedInput {
+  where: FileWhereUniqueInput!
+  data: FileUpdateDataInput!
+}
+
+input FileUpsertWithWhereUniqueNestedInput {
+  where: FileWhereUniqueInput!
+  update: FileUpdateDataInput!
+  create: FileCreateInput!
+}
+
+input FileWhereInput {
+  """Logical AND on all given filters."""
+  AND: [FileWhereInput!]
+
+  """Logical OR on all given filters."""
+  OR: [FileWhereInput!]
+
+  """Logical NOT on all given filters combined by AND."""
+  NOT: [FileWhereInput!]
+  id: ID
+
+  """All values that are not equal to given value."""
+  id_not: ID
+
+  """All values that are contained in given list."""
+  id_in: [ID!]
+
+  """All values that are not contained in given list."""
+  id_not_in: [ID!]
+
+  """All values less than the given value."""
+  id_lt: ID
+
+  """All values less than or equal the given value."""
+  id_lte: ID
+
+  """All values greater than the given value."""
+  id_gt: ID
+
+  """All values greater than or equal the given value."""
+  id_gte: ID
+
+  """All values containing the given string."""
+  id_contains: ID
+
+  """All values not containing the given string."""
+  id_not_contains: ID
+
+  """All values starting with the given string."""
+  id_starts_with: ID
+
+  """All values not starting with the given string."""
+  id_not_starts_with: ID
+
+  """All values ending with the given string."""
+  id_ends_with: ID
+
+  """All values not ending with the given string."""
+  id_not_ends_with: ID
+  url: String
+
+  """All values that are not equal to given value."""
+  url_not: String
+
+  """All values that are contained in given list."""
+  url_in: [String!]
+
+  """All values that are not contained in given list."""
+  url_not_in: [String!]
+
+  """All values less than the given value."""
+  url_lt: String
+
+  """All values less than or equal the given value."""
+  url_lte: String
+
+  """All values greater than the given value."""
+  url_gt: String
+
+  """All values greater than or equal the given value."""
+  url_gte: String
+
+  """All values containing the given string."""
+  url_contains: String
+
+  """All values not containing the given string."""
+  url_not_contains: String
+
+  """All values starting with the given string."""
+  url_starts_with: String
+
+  """All values not starting with the given string."""
+  url_not_starts_with: String
+
+  """All values ending with the given string."""
+  url_ends_with: String
+
+  """All values not ending with the given string."""
+  url_not_ends_with: String
+  name: String
+
+  """All values that are not equal to given value."""
+  name_not: String
+
+  """All values that are contained in given list."""
+  name_in: [String!]
+
+  """All values that are not contained in given list."""
+  name_not_in: [String!]
+
+  """All values less than the given value."""
+  name_lt: String
+
+  """All values less than or equal the given value."""
+  name_lte: String
+
+  """All values greater than the given value."""
+  name_gt: String
+
+  """All values greater than or equal the given value."""
+  name_gte: String
+
+  """All values containing the given string."""
+  name_contains: String
+
+  """All values not containing the given string."""
+  name_not_contains: String
+
+  """All values starting with the given string."""
+  name_starts_with: String
+
+  """All values not starting with the given string."""
+  name_not_starts_with: String
+
+  """All values ending with the given string."""
+  name_ends_with: String
+
+  """All values not ending with the given string."""
+  name_not_ends_with: String
+  contentType: String
+
+  """All values that are not equal to given value."""
+  contentType_not: String
+
+  """All values that are contained in given list."""
+  contentType_in: [String!]
+
+  """All values that are not contained in given list."""
+  contentType_not_in: [String!]
+
+  """All values less than the given value."""
+  contentType_lt: String
+
+  """All values less than or equal the given value."""
+  contentType_lte: String
+
+  """All values greater than the given value."""
+  contentType_gt: String
+
+  """All values greater than or equal the given value."""
+  contentType_gte: String
+
+  """All values containing the given string."""
+  contentType_contains: String
+
+  """All values not containing the given string."""
+  contentType_not_contains: String
+
+  """All values starting with the given string."""
+  contentType_starts_with: String
+
+  """All values not starting with the given string."""
+  contentType_not_starts_with: String
+
+  """All values ending with the given string."""
+  contentType_ends_with: String
+
+  """All values not ending with the given string."""
+  contentType_not_ends_with: String
+  type: FileType
+
+  """All values that are not equal to given value."""
+  type_not: FileType
+
+  """All values that are contained in given list."""
+  type_in: [FileType!]
+
+  """All values that are not contained in given list."""
+  type_not_in: [FileType!]
+  createdAt: DateTime
+
+  """All values that are not equal to given value."""
+  createdAt_not: DateTime
+
+  """All values that are contained in given list."""
+  createdAt_in: [DateTime!]
+
+  """All values that are not contained in given list."""
+  createdAt_not_in: [DateTime!]
+
+  """All values less than the given value."""
+  createdAt_lt: DateTime
+
+  """All values less than or equal the given value."""
+  createdAt_lte: DateTime
+
+  """All values greater than the given value."""
+  createdAt_gt: DateTime
+
+  """All values greater than or equal the given value."""
+  createdAt_gte: DateTime
+  updatedAt: DateTime
+
+  """All values that are not equal to given value."""
+  updatedAt_not: DateTime
+
+  """All values that are contained in given list."""
+  updatedAt_in: [DateTime!]
+
+  """All values that are not contained in given list."""
+  updatedAt_not_in: [DateTime!]
+
+  """All values less than the given value."""
+  updatedAt_lt: DateTime
+
+  """All values less than or equal the given value."""
+  updatedAt_lte: DateTime
+
+  """All values greater than the given value."""
+  updatedAt_gt: DateTime
+
+  """All values greater than or equal the given value."""
+  updatedAt_gte: DateTime
+  tags_every: TagWhereInput
+  tags_some: TagWhereInput
+  tags_none: TagWhereInput
+  user: UserWhereInput
+  roles_every: RoleWhereInput
+  roles_some: RoleWhereInput
+  roles_none: RoleWhereInput
+}
+
+input FileWhereUniqueInput {
+  id: ID
+  url: String
+  name: String
+}
+
+"""Raw JSON value"""
+scalar Json
 
 """
 The `Long` scalar type represents non-fractional signed whole numeric values.
@@ -678,46 +1092,52 @@ input MenuWhereUniqueInput {
 type Mutation {
   createPost(data: PostCreateInput!): Post!
   createMenu(data: MenuCreateInput!): Menu!
-  createUser(data: UserCreateInput!): User!
-  createTag(data: TagCreateInput!): Tag!
   createMenuItem(data: MenuItemCreateInput!): MenuItem!
   createPermission(data: PermissionCreateInput!): Permission!
+  createUser(data: UserCreateInput!): User!
   createRole(data: RoleCreateInput!): Role!
+  createTag(data: TagCreateInput!): Tag!
+  createFile(data: FileCreateInput!): File!
   updatePost(data: PostUpdateInput!, where: PostWhereUniqueInput!): Post
   updateMenu(data: MenuUpdateInput!, where: MenuWhereUniqueInput!): Menu
-  updateUser(data: UserUpdateInput!, where: UserWhereUniqueInput!): User
-  updateTag(data: TagUpdateInput!, where: TagWhereUniqueInput!): Tag
   updateMenuItem(data: MenuItemUpdateInput!, where: MenuItemWhereUniqueInput!): MenuItem
   updatePermission(data: PermissionUpdateInput!, where: PermissionWhereUniqueInput!): Permission
+  updateUser(data: UserUpdateInput!, where: UserWhereUniqueInput!): User
   updateRole(data: RoleUpdateInput!, where: RoleWhereUniqueInput!): Role
+  updateTag(data: TagUpdateInput!, where: TagWhereUniqueInput!): Tag
+  updateFile(data: FileUpdateInput!, where: FileWhereUniqueInput!): File
   deletePost(where: PostWhereUniqueInput!): Post
   deleteMenu(where: MenuWhereUniqueInput!): Menu
-  deleteUser(where: UserWhereUniqueInput!): User
-  deleteTag(where: TagWhereUniqueInput!): Tag
   deleteMenuItem(where: MenuItemWhereUniqueInput!): MenuItem
   deletePermission(where: PermissionWhereUniqueInput!): Permission
+  deleteUser(where: UserWhereUniqueInput!): User
   deleteRole(where: RoleWhereUniqueInput!): Role
+  deleteTag(where: TagWhereUniqueInput!): Tag
+  deleteFile(where: FileWhereUniqueInput!): File
   upsertPost(where: PostWhereUniqueInput!, create: PostCreateInput!, update: PostUpdateInput!): Post!
   upsertMenu(where: MenuWhereUniqueInput!, create: MenuCreateInput!, update: MenuUpdateInput!): Menu!
-  upsertUser(where: UserWhereUniqueInput!, create: UserCreateInput!, update: UserUpdateInput!): User!
-  upsertTag(where: TagWhereUniqueInput!, create: TagCreateInput!, update: TagUpdateInput!): Tag!
   upsertMenuItem(where: MenuItemWhereUniqueInput!, create: MenuItemCreateInput!, update: MenuItemUpdateInput!): MenuItem!
   upsertPermission(where: PermissionWhereUniqueInput!, create: PermissionCreateInput!, update: PermissionUpdateInput!): Permission!
+  upsertUser(where: UserWhereUniqueInput!, create: UserCreateInput!, update: UserUpdateInput!): User!
   upsertRole(where: RoleWhereUniqueInput!, create: RoleCreateInput!, update: RoleUpdateInput!): Role!
+  upsertTag(where: TagWhereUniqueInput!, create: TagCreateInput!, update: TagUpdateInput!): Tag!
+  upsertFile(where: FileWhereUniqueInput!, create: FileCreateInput!, update: FileUpdateInput!): File!
   updateManyPosts(data: PostUpdateInput!, where: PostWhereInput): BatchPayload!
   updateManyMenus(data: MenuUpdateInput!, where: MenuWhereInput): BatchPayload!
-  updateManyUsers(data: UserUpdateInput!, where: UserWhereInput): BatchPayload!
-  updateManyTags(data: TagUpdateInput!, where: TagWhereInput): BatchPayload!
   updateManyMenuItems(data: MenuItemUpdateInput!, where: MenuItemWhereInput): BatchPayload!
   updateManyPermissions(data: PermissionUpdateInput!, where: PermissionWhereInput): BatchPayload!
+  updateManyUsers(data: UserUpdateInput!, where: UserWhereInput): BatchPayload!
   updateManyRoles(data: RoleUpdateInput!, where: RoleWhereInput): BatchPayload!
+  updateManyTags(data: TagUpdateInput!, where: TagWhereInput): BatchPayload!
+  updateManyFiles(data: FileUpdateInput!, where: FileWhereInput): BatchPayload!
   deleteManyPosts(where: PostWhereInput): BatchPayload!
   deleteManyMenus(where: MenuWhereInput): BatchPayload!
-  deleteManyUsers(where: UserWhereInput): BatchPayload!
-  deleteManyTags(where: TagWhereInput): BatchPayload!
   deleteManyMenuItems(where: MenuItemWhereInput): BatchPayload!
   deleteManyPermissions(where: PermissionWhereInput): BatchPayload!
+  deleteManyUsers(where: UserWhereInput): BatchPayload!
   deleteManyRoles(where: RoleWhereInput): BatchPayload!
+  deleteManyTags(where: TagWhereInput): BatchPayload!
+  deleteManyFiles(where: FileWhereInput): BatchPayload!
 }
 
 enum MutationType {
@@ -1057,12 +1477,19 @@ input PermissionWhereUniqueInput {
 type Post implements Node {
   id: ID!
   title: String!
-  body: String!
-  htmlBody: String
+  name: String!
+  url: String
+  bodyHtml: String!
+  bodyJson: String!
+  summary: String
+  options: Json!
+  images(where: FileWhereInput, orderBy: FileOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [File!]
+  files(where: FileWhereInput, orderBy: FileOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [File!]
   createdAt: DateTime!
   updatedAt: DateTime!
   tags(where: TagWhereInput, orderBy: TagOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Tag!]
   user(where: UserWhereInput): User!
+  roles(where: RoleWhereInput, orderBy: RoleOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Role!]
 }
 
 """A connection to a list of items."""
@@ -1077,10 +1504,17 @@ type PostConnection {
 
 input PostCreateInput {
   title: String!
-  body: String!
-  htmlBody: String
+  name: String!
+  url: String
+  bodyHtml: String!
+  bodyJson: String!
+  summary: String
+  options: Json!
+  images: FileCreateManyInput
+  files: FileCreateManyInput
   tags: TagCreateManyInput
   user: UserCreateOneInput!
+  roles: RoleCreateManyInput
 }
 
 """An edge in a connection."""
@@ -1097,10 +1531,18 @@ enum PostOrderByInput {
   id_DESC
   title_ASC
   title_DESC
-  body_ASC
-  body_DESC
-  htmlBody_ASC
-  htmlBody_DESC
+  name_ASC
+  name_DESC
+  url_ASC
+  url_DESC
+  bodyHtml_ASC
+  bodyHtml_DESC
+  bodyJson_ASC
+  bodyJson_DESC
+  summary_ASC
+  summary_DESC
+  options_ASC
+  options_DESC
   createdAt_ASC
   createdAt_DESC
   updatedAt_ASC
@@ -1110,8 +1552,12 @@ enum PostOrderByInput {
 type PostPreviousValues {
   id: ID!
   title: String!
-  body: String!
-  htmlBody: String
+  name: String!
+  url: String
+  bodyHtml: String!
+  bodyJson: String!
+  summary: String
+  options: Json!
   createdAt: DateTime!
   updatedAt: DateTime!
 }
@@ -1157,10 +1603,17 @@ input PostSubscriptionWhereInput {
 
 input PostUpdateInput {
   title: String
-  body: String
-  htmlBody: String
+  name: String
+  url: String
+  bodyHtml: String
+  bodyJson: String
+  summary: String
+  options: Json
+  images: FileUpdateManyInput
+  files: FileUpdateManyInput
   tags: TagUpdateManyInput
   user: UserUpdateOneInput
+  roles: RoleUpdateManyInput
 }
 
 input PostWhereInput {
@@ -1252,86 +1705,206 @@ input PostWhereInput {
 
   """All values not ending with the given string."""
   title_not_ends_with: String
-  body: String
+  name: String
 
   """All values that are not equal to given value."""
-  body_not: String
+  name_not: String
 
   """All values that are contained in given list."""
-  body_in: [String!]
+  name_in: [String!]
 
   """All values that are not contained in given list."""
-  body_not_in: [String!]
+  name_not_in: [String!]
 
   """All values less than the given value."""
-  body_lt: String
+  name_lt: String
 
   """All values less than or equal the given value."""
-  body_lte: String
+  name_lte: String
 
   """All values greater than the given value."""
-  body_gt: String
+  name_gt: String
 
   """All values greater than or equal the given value."""
-  body_gte: String
+  name_gte: String
 
   """All values containing the given string."""
-  body_contains: String
+  name_contains: String
 
   """All values not containing the given string."""
-  body_not_contains: String
+  name_not_contains: String
 
   """All values starting with the given string."""
-  body_starts_with: String
+  name_starts_with: String
 
   """All values not starting with the given string."""
-  body_not_starts_with: String
+  name_not_starts_with: String
 
   """All values ending with the given string."""
-  body_ends_with: String
+  name_ends_with: String
 
   """All values not ending with the given string."""
-  body_not_ends_with: String
-  htmlBody: String
+  name_not_ends_with: String
+  url: String
 
   """All values that are not equal to given value."""
-  htmlBody_not: String
+  url_not: String
 
   """All values that are contained in given list."""
-  htmlBody_in: [String!]
+  url_in: [String!]
 
   """All values that are not contained in given list."""
-  htmlBody_not_in: [String!]
+  url_not_in: [String!]
 
   """All values less than the given value."""
-  htmlBody_lt: String
+  url_lt: String
 
   """All values less than or equal the given value."""
-  htmlBody_lte: String
+  url_lte: String
 
   """All values greater than the given value."""
-  htmlBody_gt: String
+  url_gt: String
 
   """All values greater than or equal the given value."""
-  htmlBody_gte: String
+  url_gte: String
 
   """All values containing the given string."""
-  htmlBody_contains: String
+  url_contains: String
 
   """All values not containing the given string."""
-  htmlBody_not_contains: String
+  url_not_contains: String
 
   """All values starting with the given string."""
-  htmlBody_starts_with: String
+  url_starts_with: String
 
   """All values not starting with the given string."""
-  htmlBody_not_starts_with: String
+  url_not_starts_with: String
 
   """All values ending with the given string."""
-  htmlBody_ends_with: String
+  url_ends_with: String
 
   """All values not ending with the given string."""
-  htmlBody_not_ends_with: String
+  url_not_ends_with: String
+  bodyHtml: String
+
+  """All values that are not equal to given value."""
+  bodyHtml_not: String
+
+  """All values that are contained in given list."""
+  bodyHtml_in: [String!]
+
+  """All values that are not contained in given list."""
+  bodyHtml_not_in: [String!]
+
+  """All values less than the given value."""
+  bodyHtml_lt: String
+
+  """All values less than or equal the given value."""
+  bodyHtml_lte: String
+
+  """All values greater than the given value."""
+  bodyHtml_gt: String
+
+  """All values greater than or equal the given value."""
+  bodyHtml_gte: String
+
+  """All values containing the given string."""
+  bodyHtml_contains: String
+
+  """All values not containing the given string."""
+  bodyHtml_not_contains: String
+
+  """All values starting with the given string."""
+  bodyHtml_starts_with: String
+
+  """All values not starting with the given string."""
+  bodyHtml_not_starts_with: String
+
+  """All values ending with the given string."""
+  bodyHtml_ends_with: String
+
+  """All values not ending with the given string."""
+  bodyHtml_not_ends_with: String
+  bodyJson: String
+
+  """All values that are not equal to given value."""
+  bodyJson_not: String
+
+  """All values that are contained in given list."""
+  bodyJson_in: [String!]
+
+  """All values that are not contained in given list."""
+  bodyJson_not_in: [String!]
+
+  """All values less than the given value."""
+  bodyJson_lt: String
+
+  """All values less than or equal the given value."""
+  bodyJson_lte: String
+
+  """All values greater than the given value."""
+  bodyJson_gt: String
+
+  """All values greater than or equal the given value."""
+  bodyJson_gte: String
+
+  """All values containing the given string."""
+  bodyJson_contains: String
+
+  """All values not containing the given string."""
+  bodyJson_not_contains: String
+
+  """All values starting with the given string."""
+  bodyJson_starts_with: String
+
+  """All values not starting with the given string."""
+  bodyJson_not_starts_with: String
+
+  """All values ending with the given string."""
+  bodyJson_ends_with: String
+
+  """All values not ending with the given string."""
+  bodyJson_not_ends_with: String
+  summary: String
+
+  """All values that are not equal to given value."""
+  summary_not: String
+
+  """All values that are contained in given list."""
+  summary_in: [String!]
+
+  """All values that are not contained in given list."""
+  summary_not_in: [String!]
+
+  """All values less than the given value."""
+  summary_lt: String
+
+  """All values less than or equal the given value."""
+  summary_lte: String
+
+  """All values greater than the given value."""
+  summary_gt: String
+
+  """All values greater than or equal the given value."""
+  summary_gte: String
+
+  """All values containing the given string."""
+  summary_contains: String
+
+  """All values not containing the given string."""
+  summary_not_contains: String
+
+  """All values starting with the given string."""
+  summary_starts_with: String
+
+  """All values not starting with the given string."""
+  summary_not_starts_with: String
+
+  """All values ending with the given string."""
+  summary_ends_with: String
+
+  """All values not ending with the given string."""
+  summary_not_ends_with: String
   createdAt: DateTime
 
   """All values that are not equal to given value."""
@@ -1376,38 +1949,52 @@ input PostWhereInput {
 
   """All values greater than or equal the given value."""
   updatedAt_gte: DateTime
+  images_every: FileWhereInput
+  images_some: FileWhereInput
+  images_none: FileWhereInput
+  files_every: FileWhereInput
+  files_some: FileWhereInput
+  files_none: FileWhereInput
   tags_every: TagWhereInput
   tags_some: TagWhereInput
   tags_none: TagWhereInput
   user: UserWhereInput
+  roles_every: RoleWhereInput
+  roles_some: RoleWhereInput
+  roles_none: RoleWhereInput
 }
 
 input PostWhereUniqueInput {
   id: ID
+  name: String
+  url: String
 }
 
 type Query {
   posts(where: PostWhereInput, orderBy: PostOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Post]!
   menus(where: MenuWhereInput, orderBy: MenuOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Menu]!
-  users(where: UserWhereInput, orderBy: UserOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [User]!
-  tags(where: TagWhereInput, orderBy: TagOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Tag]!
   menuItems(where: MenuItemWhereInput, orderBy: MenuItemOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [MenuItem]!
   permissions(where: PermissionWhereInput, orderBy: PermissionOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Permission]!
+  users(where: UserWhereInput, orderBy: UserOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [User]!
   roles(where: RoleWhereInput, orderBy: RoleOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Role]!
+  tags(where: TagWhereInput, orderBy: TagOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Tag]!
+  files(where: FileWhereInput, orderBy: FileOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [File]!
   post(where: PostWhereUniqueInput!): Post
   menu(where: MenuWhereUniqueInput!): Menu
-  user(where: UserWhereUniqueInput!): User
-  tag(where: TagWhereUniqueInput!): Tag
   menuItem(where: MenuItemWhereUniqueInput!): MenuItem
   permission(where: PermissionWhereUniqueInput!): Permission
+  user(where: UserWhereUniqueInput!): User
   role(where: RoleWhereUniqueInput!): Role
+  tag(where: TagWhereUniqueInput!): Tag
+  file(where: FileWhereUniqueInput!): File
   postsConnection(where: PostWhereInput, orderBy: PostOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): PostConnection!
   menusConnection(where: MenuWhereInput, orderBy: MenuOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): MenuConnection!
-  usersConnection(where: UserWhereInput, orderBy: UserOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): UserConnection!
-  tagsConnection(where: TagWhereInput, orderBy: TagOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): TagConnection!
   menuItemsConnection(where: MenuItemWhereInput, orderBy: MenuItemOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): MenuItemConnection!
   permissionsConnection(where: PermissionWhereInput, orderBy: PermissionOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): PermissionConnection!
+  usersConnection(where: UserWhereInput, orderBy: UserOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): UserConnection!
   rolesConnection(where: RoleWhereInput, orderBy: RoleOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): RoleConnection!
+  tagsConnection(where: TagWhereInput, orderBy: TagOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): TagConnection!
+  filesConnection(where: FileWhereInput, orderBy: FileOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): FileConnection!
 
   """Fetches an object given its ID"""
   node(
@@ -1740,16 +2327,18 @@ input RoleWhereUniqueInput {
 type Subscription {
   post(where: PostSubscriptionWhereInput): PostSubscriptionPayload
   menu(where: MenuSubscriptionWhereInput): MenuSubscriptionPayload
-  user(where: UserSubscriptionWhereInput): UserSubscriptionPayload
-  tag(where: TagSubscriptionWhereInput): TagSubscriptionPayload
   menuItem(where: MenuItemSubscriptionWhereInput): MenuItemSubscriptionPayload
   permission(where: PermissionSubscriptionWhereInput): PermissionSubscriptionPayload
+  user(where: UserSubscriptionWhereInput): UserSubscriptionPayload
   role(where: RoleSubscriptionWhereInput): RoleSubscriptionPayload
+  tag(where: TagSubscriptionWhereInput): TagSubscriptionPayload
+  file(where: FileSubscriptionWhereInput): FileSubscriptionPayload
 }
 
 type Tag implements Node {
   id: ID!
   label: String!
+  icon: String
   description: String
 }
 
@@ -1765,6 +2354,7 @@ type TagConnection {
 
 input TagCreateInput {
   label: String!
+  icon: String
   description: String
 }
 
@@ -1787,6 +2377,8 @@ enum TagOrderByInput {
   id_DESC
   label_ASC
   label_DESC
+  icon_ASC
+  icon_DESC
   description_ASC
   description_DESC
   updatedAt_ASC
@@ -1798,6 +2390,7 @@ enum TagOrderByInput {
 type TagPreviousValues {
   id: ID!
   label: String!
+  icon: String
   description: String
 }
 
@@ -1842,11 +2435,13 @@ input TagSubscriptionWhereInput {
 
 input TagUpdateDataInput {
   label: String
+  icon: String
   description: String
 }
 
 input TagUpdateInput {
   label: String
+  icon: String
   description: String
 }
 
@@ -1959,6 +2554,46 @@ input TagWhereInput {
 
   """All values not ending with the given string."""
   label_not_ends_with: String
+  icon: String
+
+  """All values that are not equal to given value."""
+  icon_not: String
+
+  """All values that are contained in given list."""
+  icon_in: [String!]
+
+  """All values that are not contained in given list."""
+  icon_not_in: [String!]
+
+  """All values less than the given value."""
+  icon_lt: String
+
+  """All values less than or equal the given value."""
+  icon_lte: String
+
+  """All values greater than the given value."""
+  icon_gt: String
+
+  """All values greater than or equal the given value."""
+  icon_gte: String
+
+  """All values containing the given string."""
+  icon_contains: String
+
+  """All values not containing the given string."""
+  icon_not_contains: String
+
+  """All values starting with the given string."""
+  icon_starts_with: String
+
+  """All values not starting with the given string."""
+  icon_not_starts_with: String
+
+  """All values ending with the given string."""
+  icon_ends_with: String
+
+  """All values not ending with the given string."""
+  icon_not_ends_with: String
   description: String
 
   """All values that are not equal to given value."""

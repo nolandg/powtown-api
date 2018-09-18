@@ -34,18 +34,49 @@ type Permission {
 type Tag {
   id: ID! @unique
   label: String! @unique
+  icon: String
   description: String
+}
+
+enum FileType {
+  IMAGE
+  VIDEO
+  PDF
+  DOC
+  SPREADSHEET
+  OTHER
+}
+
+type File {
+  id: ID! @unique
+  url: String! @unique
+  name: String! @unique
+  contentType: String!
+  options: Json!
+  type: FileType!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  tags: [Tag!]!
+  user: User!
+  roles: [Role!]!
 }
 
 type Post {
   id: ID! @unique
   title: String!
-  body: String!
-  htmlBody: String
+  name: String! @unique
+  url: String @unique
+  bodyHtml: String!
+  bodyJson: String!
+  summary: String
+  options: Json!
+  images: [File!]! @relation(name: "PostImages")
+  files: [File!]! @relation(name: "PostFiles")
   createdAt: DateTime!
   updatedAt: DateTime!
   tags: [Tag!]!
   user: User!
+  roles: [Role!]!
 }
 
 type MenuItem {
