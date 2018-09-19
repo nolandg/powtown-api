@@ -101,7 +101,14 @@ type iCompassDoc {
 
 input PostCreateInput {
   title: String!
-  body: String!
-  htmlBody: String
+  name: String!
+  url: String
+  body: String
+  bodyJson: String
+  summary: String
+  options: Json!
+  images: FileCreateManyInput
+  files: FileCreateManyInput
   tags: TagCreateManyInput
+  roles: RoleCreateManyInput
 }
