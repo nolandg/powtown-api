@@ -67,7 +67,7 @@ type Post {
   name: String! @unique
   url: String @unique
   body: String
-  bodyJson: String
+  bodyJson: Json
   summary: String
   options: Json!
   images: [File!]! @relation(name: "PostImages")
