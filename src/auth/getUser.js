@@ -1,6 +1,7 @@
-const qatch = require('await-to-js').default;
-const { getUserId: getUserIdFromGqlAuth } = require('graphql-authentication');
 const _ = require('lodash');
+const qatch = require('await-to-js').default;
+
+const { getUserId: getUserIdFromContext } = require('./utils');
 const { userQuery } = require('./userQuery');
 
 const pascalCaseToUnderscores = string => string.replace(/[A-Z]/g, c => `_${c.toLowerCase()}`).replace(/^_/g, '');
@@ -65,7 +66,7 @@ const attachUserMethods = (user) => {
 
 const getUserId = async (request, graphqlAuthentication) => {
   try {
-    return await getUserIdFromGqlAuth({ request, graphqlAuthentication });
+    return await getUserIdFromContext({ request, graphqlAuthentication });
   } catch(error) {
     return '';
   }

@@ -5,14 +5,12 @@ const { ApolloServer } = require('apollo-server-express');
 const { importSchema } = require('graphql-import');
 const path = require('path');
 const { Prisma } = require('prisma-binding');
-const { graphqlAuthenticationConfig } = require('graphql-authentication');
-const { GraphqlAuthenticationPrismaAdapter } = require('graphql-authentication-prisma');
 const nodemailer = require('nodemailer');
 const postmarkTransport = require('nodemailer-postmark-transport');
 const userAgentParser = require('ua-parser-js');
 
 const { settings } = require('./utils.js');
-const { generatePermissionsMiddleware, getUser } = require('./permissions');
+const { generatePermissionsMiddleware, getUser } = require('./auth');
 const { resolvers } = require('./resolvers');
 
 const postmarkTransporter = nodemailer.createTransport(postmarkTransport({
@@ -40,14 +38,14 @@ const db = new Prisma({
   endpoint: 'http://localhost:4466/powtown-graphql-api/v1',
 });
 
-const graphqlAuthentication = graphqlAuthenticationConfig({
-  adapter: new GraphqlAuthenticationPrismaAdapter(),
+const graphqlAuthentication = {
+  // adapter: new AuthPrismaAdapter(),
   secret: settings.jwtAuthSecret,
   mailer,
-  tokenExchangeScheme: 'cookie', // vs 'header'
   tokenCookieName: 'lapki_auth_token',
   mailAppUrl: settings.rootUrl,
-});
+  requiredConfirmedEmailForLogin: false,
+};
 
 const typeDefs = importSchema(path.resolve('src/schema/schema.graphql'));
 const schema = makeExecutableSchema({
@@ -57,7 +55,9 @@ const schema = makeExecutableSchema({
     requireResolversForResolveType: false,
   },
 });
+
 const permissionsMiddleware = generatePermissionsMiddleware();
+
 const testMiddleware = {
   Post: {
     title: async (resolve, parent, args, ctx, info) => {
@@ -67,6 +67,7 @@ const testMiddleware = {
     },
   },
 };
+
 const schemaWithMiddleware = applyMiddleware(schema, permissionsMiddleware, testMiddleware);
 
 const server = new ApolloServer({

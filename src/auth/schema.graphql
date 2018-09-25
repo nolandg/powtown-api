@@ -1,0 +1,40 @@
+type Query {
+  currentUser: User
+}
+
+type Mutation {
+  signupByInvite(data: SignupByInviteInput!): User!
+  signup(data: SignupInput!): User!
+  confirmEmail(email: String!, emailConfirmToken: String!): User!
+  login(email: String!, password: String!): User!
+  changePassword(oldPassword: String!, newPassword: String!): User!
+  updateCurrentUser(data: UserUpdateInput!): User!
+  triggerPasswordReset(email: String!): TriggerPasswordResetPayload!
+  passwordReset(email: String! resetToken: String! password: String!): User!
+}
+
+type TriggerPasswordResetPayload {
+  ok: Boolean!
+}
+
+input InviteUserInput {
+  email: String!
+}
+
+input UserUpdateInput {
+  email: String
+  name: String
+}
+
+input SignupByInviteInput {
+  email: String!
+  inviteToken: String!
+  password: String!
+  name: String!
+}
+
+input SignupInput {
+  email: String!
+  password: String!
+  name: String!
+}

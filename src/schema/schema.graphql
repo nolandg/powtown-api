@@ -1,5 +1,37 @@
-# import Query.*, Mutation.* from "../../node_modules/graphql-authentication/schema.graphql"
+# import Query.*, Mutation.* from "../auth/schema.graphql"
 # import * from "../generated/prisma.graphql"
+
+type User {
+  id: ID!
+  email: String!
+  password: String!
+  name: String!
+  deletedAt: DateTime
+  lastLogin: DateTime
+  joinedAt: DateTime!
+  roles: [Role!]!
+  isAnnon: Boolean!
+  isAuthenticated: Boolean!
+}
+
+type iCompassDoc {
+  id: String!,
+  title: String,
+}
+
+input PostCreateInput {
+  title: String!
+  name: String!
+  url: String
+  bodyHtml: String
+  bodyJson: Json
+  summary: String
+  options: Json!
+  images: FileCreateManyInput
+  files: FileCreateManyInput
+  tags: TagCreateManyInput
+  roles: RoleCreateManyInput
+}
 
 type Query {
   iCompassDocs: [iCompassDoc]
@@ -79,36 +111,4 @@ type Mutation {
   deleteManyRoles(where: RoleWhereInput): BatchPayload!
   deleteManyTags(where: TagWhereInput): BatchPayload!
   deleteManyFiles(where: FileWhereInput): BatchPayload!
-}
-
-type User {
-  id: ID!
-  email: String!
-  password: String!
-  name: String!
-  deletedAt: DateTime
-  lastLogin: DateTime
-  joinedAt: DateTime!
-  roles: [Role!]!
-  isAnnon: Boolean!
-  isAuthenticated: Boolean!
-}
-
-type iCompassDoc {
-  id: String!,
-  title: String,
-}
-
-input PostCreateInput {
-  title: String!
-  name: String!
-  url: String
-  bodyHtml: String
-  bodyJson: Json
-  summary: String
-  options: Json!
-  images: FileCreateManyInput
-  files: FileCreateManyInput
-  tags: TagCreateManyInput
-  roles: RoleCreateManyInput
 }
