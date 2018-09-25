@@ -1,5 +1,5 @@
 # source: http://localhost:4466/powtown-graphql-api/v1
-# timestamp: Tue Sep 18 2018 16:06:03 GMT-0700 (Pacific Daylight Time)
+# timestamp: Mon Sep 24 2018 20:54:03 GMT-0700 (Pacific Daylight Time)
 
 type AggregateFile {
   count: Int!
@@ -1479,8 +1479,8 @@ type Post implements Node {
   title: String!
   name: String!
   url: String
-  body: String
-  bodyJson: String
+  bodyHtml: String
+  bodyJson: Json
   summary: String
   options: Json!
   images(where: FileWhereInput, orderBy: FileOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [File!]
@@ -1506,8 +1506,8 @@ input PostCreateInput {
   title: String!
   name: String!
   url: String
-  body: String
-  bodyJson: String
+  bodyHtml: String
+  bodyJson: Json
   summary: String
   options: Json!
   images: FileCreateManyInput
@@ -1535,8 +1535,8 @@ enum PostOrderByInput {
   name_DESC
   url_ASC
   url_DESC
-  body_ASC
-  body_DESC
+  bodyHtml_ASC
+  bodyHtml_DESC
   bodyJson_ASC
   bodyJson_DESC
   summary_ASC
@@ -1554,8 +1554,8 @@ type PostPreviousValues {
   title: String!
   name: String!
   url: String
-  body: String
-  bodyJson: String
+  bodyHtml: String
+  bodyJson: Json
   summary: String
   options: Json!
   createdAt: DateTime!
@@ -1605,8 +1605,8 @@ input PostUpdateInput {
   title: String
   name: String
   url: String
-  body: String
-  bodyJson: String
+  bodyHtml: String
+  bodyJson: Json
   summary: String
   options: Json
   images: FileUpdateManyInput
@@ -1785,86 +1785,46 @@ input PostWhereInput {
 
   """All values not ending with the given string."""
   url_not_ends_with: String
-  body: String
+  bodyHtml: String
 
   """All values that are not equal to given value."""
-  body_not: String
+  bodyHtml_not: String
 
   """All values that are contained in given list."""
-  body_in: [String!]
+  bodyHtml_in: [String!]
 
   """All values that are not contained in given list."""
-  body_not_in: [String!]
+  bodyHtml_not_in: [String!]
 
   """All values less than the given value."""
-  body_lt: String
+  bodyHtml_lt: String
 
   """All values less than or equal the given value."""
-  body_lte: String
+  bodyHtml_lte: String
 
   """All values greater than the given value."""
-  body_gt: String
+  bodyHtml_gt: String
 
   """All values greater than or equal the given value."""
-  body_gte: String
+  bodyHtml_gte: String
 
   """All values containing the given string."""
-  body_contains: String
+  bodyHtml_contains: String
 
   """All values not containing the given string."""
-  body_not_contains: String
+  bodyHtml_not_contains: String
 
   """All values starting with the given string."""
-  body_starts_with: String
+  bodyHtml_starts_with: String
 
   """All values not starting with the given string."""
-  body_not_starts_with: String
+  bodyHtml_not_starts_with: String
 
   """All values ending with the given string."""
-  body_ends_with: String
+  bodyHtml_ends_with: String
 
   """All values not ending with the given string."""
-  body_not_ends_with: String
-  bodyJson: String
-
-  """All values that are not equal to given value."""
-  bodyJson_not: String
-
-  """All values that are contained in given list."""
-  bodyJson_in: [String!]
-
-  """All values that are not contained in given list."""
-  bodyJson_not_in: [String!]
-
-  """All values less than the given value."""
-  bodyJson_lt: String
-
-  """All values less than or equal the given value."""
-  bodyJson_lte: String
-
-  """All values greater than the given value."""
-  bodyJson_gt: String
-
-  """All values greater than or equal the given value."""
-  bodyJson_gte: String
-
-  """All values containing the given string."""
-  bodyJson_contains: String
-
-  """All values not containing the given string."""
-  bodyJson_not_contains: String
-
-  """All values starting with the given string."""
-  bodyJson_starts_with: String
-
-  """All values not starting with the given string."""
-  bodyJson_not_starts_with: String
-
-  """All values ending with the given string."""
-  bodyJson_ends_with: String
-
-  """All values not ending with the given string."""
-  bodyJson_not_ends_with: String
+  bodyHtml_not_ends_with: String
   summary: String
 
   """All values that are not equal to given value."""

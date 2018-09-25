@@ -103,8 +103,8 @@ input PostCreateInput {
   title: String!
   name: String!
   url: String
-  body: String
-  bodyJson: String
+  bodyHtml: String
+  bodyJson: Json
   summary: String
   options: Json!
   images: FileCreateManyInput
