@@ -1,6 +1,12 @@
+const path = require('path');
+const qatch = require('await-to-js').default;
+const fs = require('fs');
+const { GraphQLUpload } = require('apollo-server');
 const { forwardTo: forwardToPrisma } = require('prisma-binding');
-const iCompassResolvers = require('./iCompass');
+const AWS = require('aws-sdk');
+const { v4: uuid } = require('uuid');
 
+const iCompassResolvers = require('./iCompass');
 const { mutations: authMutations } = require('../auth/mutations');
 const { queries: authQueries } = require('../auth/queries');
 
@@ -33,7 +39,84 @@ function forward(...args) {
   return delayPromise(forwardToPrismaDb(...args), REQUEST_DELAY);
 }
 
+const uploadToS3 = async (filePath, ctx, { isPublic }) => {
+  const settings = ctx.settings.aws.s3;
+  const bucket = isPublic ? settings.publicBucket : settings.privateBucket;
+  const acl = isPublic ? 'public-read' : 'private';
+
+  AWS.config.update({
+    region: settings.region,
+    accessKey: settings.accessKey,
+    secretAccessKey: settings.secretAccessKey,
+  });
+
+  const s3 = new AWS.S3({ apiVersion: '2006-03-01', params: { Bucket: bucket } });
+
+  const body = fs.createReadStream(filePath);
+  const key = path.join('uploads', uuid(), filePath);
+  const [error, data] = await qatch(s3.upload({ Key: key, Body: body, ACL: acl }).promise());
+
+  if(error) {
+    console.error('Error uploading to S3: ', error);
+    throw error;
+  }
+
+  console.log('Finished upload to S3.');
+  return data;
+};
+
+const convertMimeTypeToFileType = (mimetype) => {
+  if(mimetype.includes('image')) return 'IMAGE';
+  return 'OTHER';
+};
+
+const uploadFile = (parent, { file }, ctx, info) => new Promise(async (resolve, reject) => {
+  const { stream, filename, mimetype, encoding } = await file;
+  const tempFolder = path.join('temp');
+  const filePath = path.join(tempFolder, filename);
+  const type = convertMimeTypeToFileType(mimetype);
+
+  const writeStream = fs.createWriteStream(filePath, { });
+
+  try{
+    stream.pipe(writeStream);
+  }catch(error) {
+    console.error(error);
+    stream.close();
+    writeStream.close();
+    reject(error);
+  }
+
+  writeStream.on('finish', async () => {
+    console.log('Finished file upload to server, now uploading to S3...');
+    const s3FileData = await uploadToS3(filePath, ctx, { isPublic: true });
+    const { ETag: etag, Location: location, Key: s3Key, VersionId: s3VersionId, Bucket: s3Bucket } = s3FileData;
+
+    const mutationData = {
+      filename,
+      mimetype,
+      encoding,
+      etag,
+      location,
+      s3Key,
+      s3VersionId,
+      s3Bucket,
+      options: {},
+      type,
+      user: { connect: { id: ctx.user.id } },
+    };
+    const [error, dbFile] = await qatch(ctx.db.mutation.createFile({ data: mutationData }, info));
+    if(error) {
+      console.error('Error saving file to Prisma: ', error);
+      reject(error);
+    }
+
+    resolve(dbFile);
+  });
+});
+
 const resolvers = {
+  Upload: GraphQLUpload,
   Query: {
     ...authQueries,
 
@@ -64,6 +147,8 @@ const resolvers = {
   },
   Mutation: {
     ...authMutations,
+
+    uploadFile,
 
     createTag: forward,
     deleteTag: forward,

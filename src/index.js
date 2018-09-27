@@ -80,6 +80,9 @@ const testMiddleware = {
 const schemaWithMiddleware = applyMiddleware(schema, permissionsMiddleware, testMiddleware);
 
 const server = new ApolloServer({
+  maxFieldSize: 10e+6,
+  maxFileSize: 20e6,
+  maxFiles: 10,
   schema: schemaWithMiddleware,
   context: async ({ req: request, res: response }) => {
     const user = await getUser(request, db, graphqlAuthentication);

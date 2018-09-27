@@ -49,9 +49,16 @@ enum FileType {
 
 type File {
   id: ID! @unique
-  url: String! @unique
-  name: String! @unique
-  contentType: String!
+
+  filename: String!
+  mimetype: String!
+  encoding: String!
+  etag: String
+  location: String! @unique
+  s3Key: String
+  s3VersionId: String
+  s3Bucket: String
+
   options: Json!
   type: FileType!
   createdAt: DateTime!

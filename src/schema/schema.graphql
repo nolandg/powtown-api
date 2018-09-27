@@ -62,7 +62,16 @@ type Query {
   filesConnection(where: FileWhereInput, orderBy: FileOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): FileConnection!
 }
 
+scalar Upload
+# type File {
+#   filename: String!
+#   mimetype: String!
+#   encoding: String!
+# }
+
 type Mutation {
+  uploadFile(file: Upload!): File!
+
   createPost(data: PostCreateInput!): Post!
   createMenu(data: MenuCreateInput!): Menu!
   createMenuItem(data: MenuItemCreateInput!): MenuItem!

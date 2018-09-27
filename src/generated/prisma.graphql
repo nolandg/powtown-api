@@ -1,5 +1,5 @@
 # source: http://localhost:4466/powtown-graphql-api/v1
-# timestamp: Mon Sep 24 2018 20:54:03 GMT-0700 (Pacific Daylight Time)
+# timestamp: Thu Sep 27 2018 15:27:35 GMT-0700 (Pacific Daylight Time)
 
 type AggregateFile {
   count: Int!
@@ -42,9 +42,14 @@ scalar DateTime
 
 type File implements Node {
   id: ID!
-  url: String!
-  name: String!
-  contentType: String!
+  filename: String!
+  mimetype: String!
+  encoding: String!
+  etag: String
+  location: String!
+  s3Key: String
+  s3VersionId: String
+  s3Bucket: String
   options: Json!
   type: FileType!
   createdAt: DateTime!
@@ -65,9 +70,14 @@ type FileConnection {
 }
 
 input FileCreateInput {
-  url: String!
-  name: String!
-  contentType: String!
+  filename: String!
+  mimetype: String!
+  encoding: String!
+  etag: String
+  location: String!
+  s3Key: String
+  s3VersionId: String
+  s3Bucket: String
   options: Json!
   type: FileType!
   tags: TagCreateManyInput
@@ -92,12 +102,22 @@ type FileEdge {
 enum FileOrderByInput {
   id_ASC
   id_DESC
-  url_ASC
-  url_DESC
-  name_ASC
-  name_DESC
-  contentType_ASC
-  contentType_DESC
+  filename_ASC
+  filename_DESC
+  mimetype_ASC
+  mimetype_DESC
+  encoding_ASC
+  encoding_DESC
+  etag_ASC
+  etag_DESC
+  location_ASC
+  location_DESC
+  s3Key_ASC
+  s3Key_DESC
+  s3VersionId_ASC
+  s3VersionId_DESC
+  s3Bucket_ASC
+  s3Bucket_DESC
   options_ASC
   options_DESC
   type_ASC
@@ -110,9 +130,14 @@ enum FileOrderByInput {
 
 type FilePreviousValues {
   id: ID!
-  url: String!
-  name: String!
-  contentType: String!
+  filename: String!
+  mimetype: String!
+  encoding: String!
+  etag: String
+  location: String!
+  s3Key: String
+  s3VersionId: String
+  s3Bucket: String
   options: Json!
   type: FileType!
   createdAt: DateTime!
@@ -168,9 +193,14 @@ enum FileType {
 }
 
 input FileUpdateDataInput {
-  url: String
-  name: String
-  contentType: String
+  filename: String
+  mimetype: String
+  encoding: String
+  etag: String
+  location: String
+  s3Key: String
+  s3VersionId: String
+  s3Bucket: String
   options: Json
   type: FileType
   tags: TagUpdateManyInput
@@ -179,9 +209,14 @@ input FileUpdateDataInput {
 }
 
 input FileUpdateInput {
-  url: String
-  name: String
-  contentType: String
+  filename: String
+  mimetype: String
+  encoding: String
+  etag: String
+  location: String
+  s3Key: String
+  s3VersionId: String
+  s3Bucket: String
   options: Json
   type: FileType
   tags: TagUpdateManyInput
@@ -258,126 +293,326 @@ input FileWhereInput {
 
   """All values not ending with the given string."""
   id_not_ends_with: ID
-  url: String
+  filename: String
 
   """All values that are not equal to given value."""
-  url_not: String
+  filename_not: String
 
   """All values that are contained in given list."""
-  url_in: [String!]
+  filename_in: [String!]
 
   """All values that are not contained in given list."""
-  url_not_in: [String!]
+  filename_not_in: [String!]
 
   """All values less than the given value."""
-  url_lt: String
+  filename_lt: String
 
   """All values less than or equal the given value."""
-  url_lte: String
+  filename_lte: String
 
   """All values greater than the given value."""
-  url_gt: String
+  filename_gt: String
 
   """All values greater than or equal the given value."""
-  url_gte: String
+  filename_gte: String
 
   """All values containing the given string."""
-  url_contains: String
+  filename_contains: String
 
   """All values not containing the given string."""
-  url_not_contains: String
+  filename_not_contains: String
 
   """All values starting with the given string."""
-  url_starts_with: String
+  filename_starts_with: String
 
   """All values not starting with the given string."""
-  url_not_starts_with: String
+  filename_not_starts_with: String
 
   """All values ending with the given string."""
-  url_ends_with: String
+  filename_ends_with: String
 
   """All values not ending with the given string."""
-  url_not_ends_with: String
-  name: String
+  filename_not_ends_with: String
+  mimetype: String
 
   """All values that are not equal to given value."""
-  name_not: String
+  mimetype_not: String
 
   """All values that are contained in given list."""
-  name_in: [String!]
+  mimetype_in: [String!]
 
   """All values that are not contained in given list."""
-  name_not_in: [String!]
+  mimetype_not_in: [String!]
 
   """All values less than the given value."""
-  name_lt: String
+  mimetype_lt: String
 
   """All values less than or equal the given value."""
-  name_lte: String
+  mimetype_lte: String
 
   """All values greater than the given value."""
-  name_gt: String
+  mimetype_gt: String
 
   """All values greater than or equal the given value."""
-  name_gte: String
+  mimetype_gte: String
 
   """All values containing the given string."""
-  name_contains: String
+  mimetype_contains: String
 
   """All values not containing the given string."""
-  name_not_contains: String
+  mimetype_not_contains: String
 
   """All values starting with the given string."""
-  name_starts_with: String
+  mimetype_starts_with: String
 
   """All values not starting with the given string."""
-  name_not_starts_with: String
+  mimetype_not_starts_with: String
 
   """All values ending with the given string."""
-  name_ends_with: String
+  mimetype_ends_with: String
 
   """All values not ending with the given string."""
-  name_not_ends_with: String
-  contentType: String
+  mimetype_not_ends_with: String
+  encoding: String
 
   """All values that are not equal to given value."""
-  contentType_not: String
+  encoding_not: String
 
   """All values that are contained in given list."""
-  contentType_in: [String!]
+  encoding_in: [String!]
 
   """All values that are not contained in given list."""
-  contentType_not_in: [String!]
+  encoding_not_in: [String!]
 
   """All values less than the given value."""
-  contentType_lt: String
+  encoding_lt: String
 
   """All values less than or equal the given value."""
-  contentType_lte: String
+  encoding_lte: String
 
   """All values greater than the given value."""
-  contentType_gt: String
+  encoding_gt: String
 
   """All values greater than or equal the given value."""
-  contentType_gte: String
+  encoding_gte: String
 
   """All values containing the given string."""
-  contentType_contains: String
+  encoding_contains: String
 
   """All values not containing the given string."""
-  contentType_not_contains: String
+  encoding_not_contains: String
 
   """All values starting with the given string."""
-  contentType_starts_with: String
+  encoding_starts_with: String
 
   """All values not starting with the given string."""
-  contentType_not_starts_with: String
+  encoding_not_starts_with: String
 
   """All values ending with the given string."""
-  contentType_ends_with: String
+  encoding_ends_with: String
 
   """All values not ending with the given string."""
-  contentType_not_ends_with: String
+  encoding_not_ends_with: String
+  etag: String
+
+  """All values that are not equal to given value."""
+  etag_not: String
+
+  """All values that are contained in given list."""
+  etag_in: [String!]
+
+  """All values that are not contained in given list."""
+  etag_not_in: [String!]
+
+  """All values less than the given value."""
+  etag_lt: String
+
+  """All values less than or equal the given value."""
+  etag_lte: String
+
+  """All values greater than the given value."""
+  etag_gt: String
+
+  """All values greater than or equal the given value."""
+  etag_gte: String
+
+  """All values containing the given string."""
+  etag_contains: String
+
+  """All values not containing the given string."""
+  etag_not_contains: String
+
+  """All values starting with the given string."""
+  etag_starts_with: String
+
+  """All values not starting with the given string."""
+  etag_not_starts_with: String
+
+  """All values ending with the given string."""
+  etag_ends_with: String
+
+  """All values not ending with the given string."""
+  etag_not_ends_with: String
+  location: String
+
+  """All values that are not equal to given value."""
+  location_not: String
+
+  """All values that are contained in given list."""
+  location_in: [String!]
+
+  """All values that are not contained in given list."""
+  location_not_in: [String!]
+
+  """All values less than the given value."""
+  location_lt: String
+
+  """All values less than or equal the given value."""
+  location_lte: String
+
+  """All values greater than the given value."""
+  location_gt: String
+
+  """All values greater than or equal the given value."""
+  location_gte: String
+
+  """All values containing the given string."""
+  location_contains: String
+
+  """All values not containing the given string."""
+  location_not_contains: String
+
+  """All values starting with the given string."""
+  location_starts_with: String
+
+  """All values not starting with the given string."""
+  location_not_starts_with: String
+
+  """All values ending with the given string."""
+  location_ends_with: String
+
+  """All values not ending with the given string."""
+  location_not_ends_with: String
+  s3Key: String
+
+  """All values that are not equal to given value."""
+  s3Key_not: String
+
+  """All values that are contained in given list."""
+  s3Key_in: [String!]
+
+  """All values that are not contained in given list."""
+  s3Key_not_in: [String!]
+
+  """All values less than the given value."""
+  s3Key_lt: String
+
+  """All values less than or equal the given value."""
+  s3Key_lte: String
+
+  """All values greater than the given value."""
+  s3Key_gt: String
+
+  """All values greater than or equal the given value."""
+  s3Key_gte: String
+
+  """All values containing the given string."""
+  s3Key_contains: String
+
+  """All values not containing the given string."""
+  s3Key_not_contains: String
+
+  """All values starting with the given string."""
+  s3Key_starts_with: String
+
+  """All values not starting with the given string."""
+  s3Key_not_starts_with: String
+
+  """All values ending with the given string."""
+  s3Key_ends_with: String
+
+  """All values not ending with the given string."""
+  s3Key_not_ends_with: String
+  s3VersionId: String
+
+  """All values that are not equal to given value."""
+  s3VersionId_not: String
+
+  """All values that are contained in given list."""
+  s3VersionId_in: [String!]
+
+  """All values that are not contained in given list."""
+  s3VersionId_not_in: [String!]
+
+  """All values less than the given value."""
+  s3VersionId_lt: String
+
+  """All values less than or equal the given value."""
+  s3VersionId_lte: String
+
+  """All values greater than the given value."""
+  s3VersionId_gt: String
+
+  """All values greater than or equal the given value."""
+  s3VersionId_gte: String
+
+  """All values containing the given string."""
+  s3VersionId_contains: String
+
+  """All values not containing the given string."""
+  s3VersionId_not_contains: String
+
+  """All values starting with the given string."""
+  s3VersionId_starts_with: String
+
+  """All values not starting with the given string."""
+  s3VersionId_not_starts_with: String
+
+  """All values ending with the given string."""
+  s3VersionId_ends_with: String
+
+  """All values not ending with the given string."""
+  s3VersionId_not_ends_with: String
+  s3Bucket: String
+
+  """All values that are not equal to given value."""
+  s3Bucket_not: String
+
+  """All values that are contained in given list."""
+  s3Bucket_in: [String!]
+
+  """All values that are not contained in given list."""
+  s3Bucket_not_in: [String!]
+
+  """All values less than the given value."""
+  s3Bucket_lt: String
+
+  """All values less than or equal the given value."""
+  s3Bucket_lte: String
+
+  """All values greater than the given value."""
+  s3Bucket_gt: String
+
+  """All values greater than or equal the given value."""
+  s3Bucket_gte: String
+
+  """All values containing the given string."""
+  s3Bucket_contains: String
+
+  """All values not containing the given string."""
+  s3Bucket_not_contains: String
+
+  """All values starting with the given string."""
+  s3Bucket_starts_with: String
+
+  """All values not starting with the given string."""
+  s3Bucket_not_starts_with: String
+
+  """All values ending with the given string."""
+  s3Bucket_ends_with: String
+
+  """All values not ending with the given string."""
+  s3Bucket_not_ends_with: String
   type: FileType
 
   """All values that are not equal to given value."""
@@ -443,8 +678,7 @@ input FileWhereInput {
 
 input FileWhereUniqueInput {
   id: ID
-  url: String
-  name: String
+  location: String
 }
 
 """Raw JSON value"""
