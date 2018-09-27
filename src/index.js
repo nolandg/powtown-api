@@ -59,13 +59,22 @@ const schema = makeExecutableSchema({
 const permissionsMiddleware = generatePermissionsMiddleware();
 
 const testMiddleware = {
-  Post: {
-    title: async (resolve, parent, args, ctx, info) => {
-      let fieldValue = await resolve(parent, args, ctx, info);
-      fieldValue += '';
-      return fieldValue;
-    },
-  },
+  // Mutation: {
+  //   createPost: async (resolve, parent, args, ctx, info) => {
+  //     const doc = await resolve(parent, args, ctx, info);
+  //
+  //     if(args.data.bodyJson) {
+  //       args.data.bodyJson.id = doc.id;
+  //       return ctx.db.mutation.updatePost({
+  //         where: { id: doc.id },
+  //         data: {
+  //           bodyJson: args.data.bodyJson,
+  //         },
+  //       }, info);
+  //     }
+  //     return doc;
+  //   },
+  // },
 };
 
 const schemaWithMiddleware = applyMiddleware(schema, permissionsMiddleware, testMiddleware);
