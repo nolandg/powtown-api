@@ -16,7 +16,11 @@
     "start-cw": "yarn run clean && yarn run start-w"
   },
   "devDependencies": {
+    "chalk": "^2.4.1",
+    "command-line-args": "^5.0.2",
     "graphql-cli": "^2.16.4",
+    "mkdirp": "^0.5.1",
+    "moment": "^2.22.2",
     "prisma": "1.11.1"
   },
   "dependencies": {
