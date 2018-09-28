@@ -46,7 +46,7 @@ const uploadToS3 = async (filePath, ctx, { isPublic }) => {
 
   AWS.config.update({
     region: settings.region,
-    accessKey: settings.accessKey,
+    accessKeyId: settings.accessKeyId,
     secretAccessKey: settings.secretAccessKey,
   });
 
