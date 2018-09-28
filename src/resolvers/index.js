@@ -70,11 +70,31 @@ const convertMimeTypeToFileType = (mimetype) => {
   return 'OTHER';
 };
 
+const saveFileToDb = async (fileData, s3FileData, ctx, info) => {
+  const { filename, mimetype, encoding } = fileData;
+  const type = convertMimeTypeToFileType(mimetype);
+  const { ETag: etag, Location: location, Key: s3Key, VersionId: s3VersionId, Bucket: s3Bucket } = s3FileData;
+
+  const mutationData = {
+    filename,
+    mimetype,
+    encoding,
+    etag,
+    location,
+    s3Key,
+    s3VersionId,
+    s3Bucket,
+    options: {},
+    type,
+    user: { connect: { id: ctx.user.id } },
+  };
+  return ctx.db.mutation.createFile({ data: mutationData }, info);
+};
+
 const uploadFile = (parent, { file }, ctx, info) => new Promise(async (resolve, reject) => {
   const { stream, filename, mimetype, encoding } = await file;
   const tempFolder = path.join('temp');
   const filePath = path.join(tempFolder, filename);
-  const type = convertMimeTypeToFileType(mimetype);
 
   const writeStream = fs.createWriteStream(filePath, { });
 
@@ -90,27 +110,11 @@ const uploadFile = (parent, { file }, ctx, info) => new Promise(async (resolve, 
   writeStream.on('finish', async () => {
     console.log('Finished file upload to server, now uploading to S3...');
     const s3FileData = await uploadToS3(filePath, ctx, { isPublic: true });
-    const { ETag: etag, Location: location, Key: s3Key, VersionId: s3VersionId, Bucket: s3Bucket } = s3FileData;
-
-    const mutationData = {
-      filename,
-      mimetype,
-      encoding,
-      etag,
-      location,
-      s3Key,
-      s3VersionId,
-      s3Bucket,
-      options: {},
-      type,
-      user: { connect: { id: ctx.user.id } },
-    };
-    const [error, dbFile] = await qatch(ctx.db.mutation.createFile({ data: mutationData }, info));
+    const [error, dbFile] = await qatch(saveFileToDb({ filename, mimetype, encoding }, s3FileData, ctx, info));
     if(error) {
-      console.error('Error saving file to Prisma: ', error);
+      console.error('Error saving file to database: ', error);
       reject(error);
     }
-
     resolve(dbFile);
   });
 });
