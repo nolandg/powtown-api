@@ -95,6 +95,7 @@ type MenuItem {
   secondary: String
   roles: [Role!]!
   items: [MenuItem!]!
+  options: Json!
 }
 
 enum MenuItemType {
@@ -112,4 +113,38 @@ type Menu {
   title: String!
   roles: [Role!]!
   items: [MenuItem!]!
+  options: Json!
+}
+
+type SliderItem {
+  id: ID! @unique
+  title: String
+  subtitle: String
+  description: String
+  action: Json
+  photoCredit: String
+  options: Json
+  image: File
+  post: Post
+}
+
+type Slider {
+  id: ID! @unique
+  name: String! @unique
+  title: String
+  items: [SliderItem!]!
+  options: Json!
+}
+
+type TimelineItem {
+  id: ID! @unique
+  title: String
+  subtitle: String
+  description: String
+  photoCredit: String
+  photo: File
+  date: DateTime
+  displayDate: String
+  options: Json
+  action: Json
 }

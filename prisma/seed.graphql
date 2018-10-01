@@ -144,30 +144,37 @@ mutation{
   mainMenu: createMenu(data: {
     name: "main"
     title: "Main"
+    options: "{}"
     items: { create: [
       {
         content: "Community"
+        options: "{}"
         items: { create: [
           {
             content: "History"
             url: "/pages/community/history"
+            options: "{}"
           }
           {
             content: "Photo Gallery"
             url: "/pages/community/photos"
+            options: "{}"
           }
         ]}
       }
       {
         content: "City Hall"
+        options: "{}"
         items: { create: [
           {
             content: "Agendas"
             url: "/pages/city-hall/agendas"
+            options: "{}"
           }
           {
             content: "By Laws"
             url: "/pages/city-hall/bylaws"
+            options: "{}"
           }
         ]}
       }
@@ -177,30 +184,37 @@ mutation{
   footerMenu: createMenu(data: {
     name: "footer"
     title: "Footer Menu"
+    options: "{}"
     items: { create: [
       {
         content: "Community"
+        options: "{}"
         items: { create: [
           {
             content: "History"
             url: "/pages/community/history"
+            options: "{}"
           }
           {
             content: "Photo Gallery"
             url: "/pages/community/photos"
+            options: "{}"
           }
         ]}
       }
       {
         content: "City Hall"
+        options: "{}"
         items: { create: [
           {
             content: "Agendas"
             url: "/pages/city-hall/agendas"
+            options: "{}"
           }
           {
             content: "By Laws"
             url: "/pages/city-hall/bylaws"
+            options: "{}"
           }
         ]}
       }
@@ -210,35 +224,43 @@ mutation{
   adminMenu: createMenu(data: {
     name: "admin"
     title: "Admin Menu"
+    options: "{}"
     items: { create: [
       {
         content: "Dashboard"
         url: "/admin"
+        options: "{}"
       }
       {
         content: "Pages"
+        options: "{}"
         items: { create: [
           {
             content: "Create New Page"
             url: "/admin/pages/create"
+            options: "{}"
           }
           {
             content: "View Pages"
             url: "/admin/pages"
+            options: "{}"
           }
         ]}
       }
       {
         content: "Users"
         icon: "people"
+        options: "{}"
         items: { create: [
           {
             content: "View Users"
             url: "/admin/users"
+            options: "{}"
           }
           {
             content: "Add New User"
             url: "/admin/users/create"
+            options: "{}"
           }
         ]}
       }

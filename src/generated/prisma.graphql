@@ -1,5 +1,5 @@
 # source: http://localhost:4466/powtown-graphql-api/v1
-# timestamp: Thu Sep 27 2018 15:27:35 GMT-0700 (Pacific Daylight Time)
+# timestamp: Sun Sep 30 2018 13:05:53 GMT-0700 (Pacific Daylight Time)
 
 type AggregateFile {
   count: Int!
@@ -25,7 +25,19 @@ type AggregateRole {
   count: Int!
 }
 
+type AggregateSlider {
+  count: Int!
+}
+
+type AggregateSliderItem {
+  count: Int!
+}
+
 type AggregateTag {
+  count: Int!
+}
+
+type AggregateTimelineItem {
   count: Int!
 }
 
@@ -88,6 +100,11 @@ input FileCreateInput {
 input FileCreateManyInput {
   create: [FileCreateInput!]
   connect: [FileWhereUniqueInput!]
+}
+
+input FileCreateOneInput {
+  create: FileCreateInput
+  connect: FileWhereUniqueInput
 }
 
 """An edge in a connection."""
@@ -233,9 +250,23 @@ input FileUpdateManyInput {
   upsert: [FileUpsertWithWhereUniqueNestedInput!]
 }
 
+input FileUpdateOneInput {
+  create: FileCreateInput
+  connect: FileWhereUniqueInput
+  disconnect: Boolean
+  delete: Boolean
+  update: FileUpdateDataInput
+  upsert: FileUpsertNestedInput
+}
+
 input FileUpdateWithWhereUniqueNestedInput {
   where: FileWhereUniqueInput!
   data: FileUpdateDataInput!
+}
+
+input FileUpsertNestedInput {
+  update: FileUpdateDataInput!
+  create: FileCreateInput!
 }
 
 input FileUpsertWithWhereUniqueNestedInput {
@@ -696,6 +727,7 @@ type Menu implements Node {
   title: String!
   roles(where: RoleWhereInput, orderBy: RoleOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Role!]
   items(where: MenuItemWhereInput, orderBy: MenuItemOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [MenuItem!]
+  options: Json!
 }
 
 """A connection to a list of items."""
@@ -711,6 +743,7 @@ type MenuConnection {
 input MenuCreateInput {
   name: String!
   title: String!
+  options: Json!
   roles: RoleCreateManyInput
   items: MenuItemCreateManyInput
 }
@@ -733,6 +766,7 @@ type MenuItem implements Node {
   secondary: String
   roles(where: RoleWhereInput, orderBy: RoleOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Role!]
   items(where: MenuItemWhereInput, orderBy: MenuItemOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [MenuItem!]
+  options: Json!
 }
 
 """A connection to a list of items."""
@@ -751,6 +785,7 @@ input MenuItemCreateInput {
   url: String
   icon: String
   secondary: String
+  options: Json!
   roles: RoleCreateManyInput
   items: MenuItemCreateManyInput
 }
@@ -782,6 +817,8 @@ enum MenuItemOrderByInput {
   icon_DESC
   secondary_ASC
   secondary_DESC
+  options_ASC
+  options_DESC
   updatedAt_ASC
   updatedAt_DESC
   createdAt_ASC
@@ -795,6 +832,7 @@ type MenuItemPreviousValues {
   url: String
   icon: String
   secondary: String
+  options: Json!
 }
 
 type MenuItemSubscriptionPayload {
@@ -851,6 +889,7 @@ input MenuItemUpdateDataInput {
   url: String
   icon: String
   secondary: String
+  options: Json
   roles: RoleUpdateManyInput
   items: MenuItemUpdateManyInput
 }
@@ -861,6 +900,7 @@ input MenuItemUpdateInput {
   url: String
   icon: String
   secondary: String
+  options: Json
   roles: RoleUpdateManyInput
   items: MenuItemUpdateManyInput
 }
@@ -1123,6 +1163,8 @@ enum MenuOrderByInput {
   name_DESC
   title_ASC
   title_DESC
+  options_ASC
+  options_DESC
   updatedAt_ASC
   updatedAt_DESC
   createdAt_ASC
@@ -1133,6 +1175,7 @@ type MenuPreviousValues {
   id: ID!
   name: String!
   title: String!
+  options: Json!
 }
 
 type MenuSubscriptionPayload {
@@ -1177,6 +1220,7 @@ input MenuSubscriptionWhereInput {
 input MenuUpdateInput {
   name: String
   title: String
+  options: Json
   roles: RoleUpdateManyInput
   items: MenuItemUpdateManyInput
 }
@@ -1324,54 +1368,72 @@ input MenuWhereUniqueInput {
 }
 
 type Mutation {
-  createPost(data: PostCreateInput!): Post!
   createMenu(data: MenuCreateInput!): Menu!
+  createSlider(data: SliderCreateInput!): Slider!
+  createTimelineItem(data: TimelineItemCreateInput!): TimelineItem!
   createMenuItem(data: MenuItemCreateInput!): MenuItem!
   createPermission(data: PermissionCreateInput!): Permission!
   createUser(data: UserCreateInput!): User!
+  createPost(data: PostCreateInput!): Post!
   createRole(data: RoleCreateInput!): Role!
   createTag(data: TagCreateInput!): Tag!
   createFile(data: FileCreateInput!): File!
-  updatePost(data: PostUpdateInput!, where: PostWhereUniqueInput!): Post
+  createSliderItem(data: SliderItemCreateInput!): SliderItem!
   updateMenu(data: MenuUpdateInput!, where: MenuWhereUniqueInput!): Menu
+  updateSlider(data: SliderUpdateInput!, where: SliderWhereUniqueInput!): Slider
+  updateTimelineItem(data: TimelineItemUpdateInput!, where: TimelineItemWhereUniqueInput!): TimelineItem
   updateMenuItem(data: MenuItemUpdateInput!, where: MenuItemWhereUniqueInput!): MenuItem
   updatePermission(data: PermissionUpdateInput!, where: PermissionWhereUniqueInput!): Permission
   updateUser(data: UserUpdateInput!, where: UserWhereUniqueInput!): User
+  updatePost(data: PostUpdateInput!, where: PostWhereUniqueInput!): Post
   updateRole(data: RoleUpdateInput!, where: RoleWhereUniqueInput!): Role
   updateTag(data: TagUpdateInput!, where: TagWhereUniqueInput!): Tag
   updateFile(data: FileUpdateInput!, where: FileWhereUniqueInput!): File
-  deletePost(where: PostWhereUniqueInput!): Post
+  updateSliderItem(data: SliderItemUpdateInput!, where: SliderItemWhereUniqueInput!): SliderItem
   deleteMenu(where: MenuWhereUniqueInput!): Menu
+  deleteSlider(where: SliderWhereUniqueInput!): Slider
+  deleteTimelineItem(where: TimelineItemWhereUniqueInput!): TimelineItem
   deleteMenuItem(where: MenuItemWhereUniqueInput!): MenuItem
   deletePermission(where: PermissionWhereUniqueInput!): Permission
   deleteUser(where: UserWhereUniqueInput!): User
+  deletePost(where: PostWhereUniqueInput!): Post
   deleteRole(where: RoleWhereUniqueInput!): Role
   deleteTag(where: TagWhereUniqueInput!): Tag
   deleteFile(where: FileWhereUniqueInput!): File
-  upsertPost(where: PostWhereUniqueInput!, create: PostCreateInput!, update: PostUpdateInput!): Post!
+  deleteSliderItem(where: SliderItemWhereUniqueInput!): SliderItem
   upsertMenu(where: MenuWhereUniqueInput!, create: MenuCreateInput!, update: MenuUpdateInput!): Menu!
+  upsertSlider(where: SliderWhereUniqueInput!, create: SliderCreateInput!, update: SliderUpdateInput!): Slider!
+  upsertTimelineItem(where: TimelineItemWhereUniqueInput!, create: TimelineItemCreateInput!, update: TimelineItemUpdateInput!): TimelineItem!
   upsertMenuItem(where: MenuItemWhereUniqueInput!, create: MenuItemCreateInput!, update: MenuItemUpdateInput!): MenuItem!
   upsertPermission(where: PermissionWhereUniqueInput!, create: PermissionCreateInput!, update: PermissionUpdateInput!): Permission!
   upsertUser(where: UserWhereUniqueInput!, create: UserCreateInput!, update: UserUpdateInput!): User!
+  upsertPost(where: PostWhereUniqueInput!, create: PostCreateInput!, update: PostUpdateInput!): Post!
   upsertRole(where: RoleWhereUniqueInput!, create: RoleCreateInput!, update: RoleUpdateInput!): Role!
   upsertTag(where: TagWhereUniqueInput!, create: TagCreateInput!, update: TagUpdateInput!): Tag!
   upsertFile(where: FileWhereUniqueInput!, create: FileCreateInput!, update: FileUpdateInput!): File!
-  updateManyPosts(data: PostUpdateInput!, where: PostWhereInput): BatchPayload!
+  upsertSliderItem(where: SliderItemWhereUniqueInput!, create: SliderItemCreateInput!, update: SliderItemUpdateInput!): SliderItem!
   updateManyMenus(data: MenuUpdateInput!, where: MenuWhereInput): BatchPayload!
+  updateManySliders(data: SliderUpdateInput!, where: SliderWhereInput): BatchPayload!
+  updateManyTimelineItems(data: TimelineItemUpdateInput!, where: TimelineItemWhereInput): BatchPayload!
   updateManyMenuItems(data: MenuItemUpdateInput!, where: MenuItemWhereInput): BatchPayload!
   updateManyPermissions(data: PermissionUpdateInput!, where: PermissionWhereInput): BatchPayload!
   updateManyUsers(data: UserUpdateInput!, where: UserWhereInput): BatchPayload!
+  updateManyPosts(data: PostUpdateInput!, where: PostWhereInput): BatchPayload!
   updateManyRoles(data: RoleUpdateInput!, where: RoleWhereInput): BatchPayload!
   updateManyTags(data: TagUpdateInput!, where: TagWhereInput): BatchPayload!
   updateManyFiles(data: FileUpdateInput!, where: FileWhereInput): BatchPayload!
-  deleteManyPosts(where: PostWhereInput): BatchPayload!
+  updateManySliderItems(data: SliderItemUpdateInput!, where: SliderItemWhereInput): BatchPayload!
   deleteManyMenus(where: MenuWhereInput): BatchPayload!
+  deleteManySliders(where: SliderWhereInput): BatchPayload!
+  deleteManyTimelineItems(where: TimelineItemWhereInput): BatchPayload!
   deleteManyMenuItems(where: MenuItemWhereInput): BatchPayload!
   deleteManyPermissions(where: PermissionWhereInput): BatchPayload!
   deleteManyUsers(where: UserWhereInput): BatchPayload!
+  deleteManyPosts(where: PostWhereInput): BatchPayload!
   deleteManyRoles(where: RoleWhereInput): BatchPayload!
   deleteManyTags(where: TagWhereInput): BatchPayload!
   deleteManyFiles(where: FileWhereInput): BatchPayload!
+  deleteManySliderItems(where: SliderItemWhereInput): BatchPayload!
 }
 
 enum MutationType {
@@ -1751,6 +1813,11 @@ input PostCreateInput {
   roles: RoleCreateManyInput
 }
 
+input PostCreateOneInput {
+  create: PostCreateInput
+  connect: PostWhereUniqueInput
+}
+
 """An edge in a connection."""
 type PostEdge {
   """The item at the end of the edge."""
@@ -1835,6 +1902,21 @@ input PostSubscriptionWhereInput {
   node: PostWhereInput
 }
 
+input PostUpdateDataInput {
+  title: String
+  name: String
+  url: String
+  bodyHtml: String
+  bodyJson: Json
+  summary: String
+  options: Json
+  images: FileUpdateManyInput
+  files: FileUpdateManyInput
+  tags: TagUpdateManyInput
+  user: UserUpdateOneInput
+  roles: RoleUpdateManyInput
+}
+
 input PostUpdateInput {
   title: String
   name: String
@@ -1848,6 +1930,20 @@ input PostUpdateInput {
   tags: TagUpdateManyInput
   user: UserUpdateOneInput
   roles: RoleUpdateManyInput
+}
+
+input PostUpdateOneInput {
+  create: PostCreateInput
+  connect: PostWhereUniqueInput
+  disconnect: Boolean
+  delete: Boolean
+  update: PostUpdateDataInput
+  upsert: PostUpsertNestedInput
+}
+
+input PostUpsertNestedInput {
+  update: PostUpdateDataInput!
+  create: PostCreateInput!
 }
 
 input PostWhereInput {
@@ -2165,30 +2261,39 @@ input PostWhereUniqueInput {
 }
 
 type Query {
-  posts(where: PostWhereInput, orderBy: PostOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Post]!
   menus(where: MenuWhereInput, orderBy: MenuOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Menu]!
+  sliders(where: SliderWhereInput, orderBy: SliderOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Slider]!
+  timelineItems(where: TimelineItemWhereInput, orderBy: TimelineItemOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [TimelineItem]!
   menuItems(where: MenuItemWhereInput, orderBy: MenuItemOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [MenuItem]!
   permissions(where: PermissionWhereInput, orderBy: PermissionOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Permission]!
   users(where: UserWhereInput, orderBy: UserOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [User]!
+  posts(where: PostWhereInput, orderBy: PostOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Post]!
   roles(where: RoleWhereInput, orderBy: RoleOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Role]!
   tags(where: TagWhereInput, orderBy: TagOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Tag]!
   files(where: FileWhereInput, orderBy: FileOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [File]!
-  post(where: PostWhereUniqueInput!): Post
+  sliderItems(where: SliderItemWhereInput, orderBy: SliderItemOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [SliderItem]!
   menu(where: MenuWhereUniqueInput!): Menu
+  slider(where: SliderWhereUniqueInput!): Slider
+  timelineItem(where: TimelineItemWhereUniqueInput!): TimelineItem
   menuItem(where: MenuItemWhereUniqueInput!): MenuItem
   permission(where: PermissionWhereUniqueInput!): Permission
   user(where: UserWhereUniqueInput!): User
+  post(where: PostWhereUniqueInput!): Post
   role(where: RoleWhereUniqueInput!): Role
   tag(where: TagWhereUniqueInput!): Tag
   file(where: FileWhereUniqueInput!): File
-  postsConnection(where: PostWhereInput, orderBy: PostOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): PostConnection!
+  sliderItem(where: SliderItemWhereUniqueInput!): SliderItem
   menusConnection(where: MenuWhereInput, orderBy: MenuOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): MenuConnection!
+  slidersConnection(where: SliderWhereInput, orderBy: SliderOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): SliderConnection!
+  timelineItemsConnection(where: TimelineItemWhereInput, orderBy: TimelineItemOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): TimelineItemConnection!
   menuItemsConnection(where: MenuItemWhereInput, orderBy: MenuItemOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): MenuItemConnection!
   permissionsConnection(where: PermissionWhereInput, orderBy: PermissionOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): PermissionConnection!
   usersConnection(where: UserWhereInput, orderBy: UserOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): UserConnection!
+  postsConnection(where: PostWhereInput, orderBy: PostOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): PostConnection!
   rolesConnection(where: RoleWhereInput, orderBy: RoleOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): RoleConnection!
   tagsConnection(where: TagWhereInput, orderBy: TagOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): TagConnection!
   filesConnection(where: FileWhereInput, orderBy: FileOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): FileConnection!
+  sliderItemsConnection(where: SliderItemWhereInput, orderBy: SliderItemOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): SliderItemConnection!
 
   """Fetches an object given its ID"""
   node(
@@ -2518,15 +2623,635 @@ input RoleWhereUniqueInput {
   title: String
 }
 
+type Slider implements Node {
+  id: ID!
+  name: String!
+  title: String
+  items(where: SliderItemWhereInput, orderBy: SliderItemOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [SliderItem!]
+  options: Json!
+}
+
+"""A connection to a list of items."""
+type SliderConnection {
+  """Information to aid in pagination."""
+  pageInfo: PageInfo!
+
+  """A list of edges."""
+  edges: [SliderEdge]!
+  aggregate: AggregateSlider!
+}
+
+input SliderCreateInput {
+  name: String!
+  title: String
+  options: Json!
+  items: SliderItemCreateManyInput
+}
+
+"""An edge in a connection."""
+type SliderEdge {
+  """The item at the end of the edge."""
+  node: Slider!
+
+  """A cursor for use in pagination."""
+  cursor: String!
+}
+
+type SliderItem implements Node {
+  id: ID!
+  title: String
+  subtitle: String
+  description: String
+  action: Json
+  photoCredit: String
+  options: Json
+  image(where: FileWhereInput): File
+  post(where: PostWhereInput): Post
+}
+
+"""A connection to a list of items."""
+type SliderItemConnection {
+  """Information to aid in pagination."""
+  pageInfo: PageInfo!
+
+  """A list of edges."""
+  edges: [SliderItemEdge]!
+  aggregate: AggregateSliderItem!
+}
+
+input SliderItemCreateInput {
+  title: String
+  subtitle: String
+  description: String
+  action: Json
+  photoCredit: String
+  options: Json
+  image: FileCreateOneInput
+  post: PostCreateOneInput
+}
+
+input SliderItemCreateManyInput {
+  create: [SliderItemCreateInput!]
+  connect: [SliderItemWhereUniqueInput!]
+}
+
+"""An edge in a connection."""
+type SliderItemEdge {
+  """The item at the end of the edge."""
+  node: SliderItem!
+
+  """A cursor for use in pagination."""
+  cursor: String!
+}
+
+enum SliderItemOrderByInput {
+  id_ASC
+  id_DESC
+  title_ASC
+  title_DESC
+  subtitle_ASC
+  subtitle_DESC
+  description_ASC
+  description_DESC
+  action_ASC
+  action_DESC
+  photoCredit_ASC
+  photoCredit_DESC
+  options_ASC
+  options_DESC
+  updatedAt_ASC
+  updatedAt_DESC
+  createdAt_ASC
+  createdAt_DESC
+}
+
+type SliderItemPreviousValues {
+  id: ID!
+  title: String
+  subtitle: String
+  description: String
+  action: Json
+  photoCredit: String
+  options: Json
+}
+
+type SliderItemSubscriptionPayload {
+  mutation: MutationType!
+  node: SliderItem
+  updatedFields: [String!]
+  previousValues: SliderItemPreviousValues
+}
+
+input SliderItemSubscriptionWhereInput {
+  """Logical AND on all given filters."""
+  AND: [SliderItemSubscriptionWhereInput!]
+
+  """Logical OR on all given filters."""
+  OR: [SliderItemSubscriptionWhereInput!]
+
+  """Logical NOT on all given filters combined by AND."""
+  NOT: [SliderItemSubscriptionWhereInput!]
+
+  """
+  The subscription event gets dispatched when it's listed in mutation_in
+  """
+  mutation_in: [MutationType!]
+
+  """
+  The subscription event gets only dispatched when one of the updated fields names is included in this list
+  """
+  updatedFields_contains: String
+
+  """
+  The subscription event gets only dispatched when all of the field names included in this list have been updated
+  """
+  updatedFields_contains_every: [String!]
+
+  """
+  The subscription event gets only dispatched when some of the field names included in this list have been updated
+  """
+  updatedFields_contains_some: [String!]
+  node: SliderItemWhereInput
+}
+
+input SliderItemUpdateDataInput {
+  title: String
+  subtitle: String
+  description: String
+  action: Json
+  photoCredit: String
+  options: Json
+  image: FileUpdateOneInput
+  post: PostUpdateOneInput
+}
+
+input SliderItemUpdateInput {
+  title: String
+  subtitle: String
+  description: String
+  action: Json
+  photoCredit: String
+  options: Json
+  image: FileUpdateOneInput
+  post: PostUpdateOneInput
+}
+
+input SliderItemUpdateManyInput {
+  create: [SliderItemCreateInput!]
+  connect: [SliderItemWhereUniqueInput!]
+  disconnect: [SliderItemWhereUniqueInput!]
+  delete: [SliderItemWhereUniqueInput!]
+  update: [SliderItemUpdateWithWhereUniqueNestedInput!]
+  upsert: [SliderItemUpsertWithWhereUniqueNestedInput!]
+}
+
+input SliderItemUpdateWithWhereUniqueNestedInput {
+  where: SliderItemWhereUniqueInput!
+  data: SliderItemUpdateDataInput!
+}
+
+input SliderItemUpsertWithWhereUniqueNestedInput {
+  where: SliderItemWhereUniqueInput!
+  update: SliderItemUpdateDataInput!
+  create: SliderItemCreateInput!
+}
+
+input SliderItemWhereInput {
+  """Logical AND on all given filters."""
+  AND: [SliderItemWhereInput!]
+
+  """Logical OR on all given filters."""
+  OR: [SliderItemWhereInput!]
+
+  """Logical NOT on all given filters combined by AND."""
+  NOT: [SliderItemWhereInput!]
+  id: ID
+
+  """All values that are not equal to given value."""
+  id_not: ID
+
+  """All values that are contained in given list."""
+  id_in: [ID!]
+
+  """All values that are not contained in given list."""
+  id_not_in: [ID!]
+
+  """All values less than the given value."""
+  id_lt: ID
+
+  """All values less than or equal the given value."""
+  id_lte: ID
+
+  """All values greater than the given value."""
+  id_gt: ID
+
+  """All values greater than or equal the given value."""
+  id_gte: ID
+
+  """All values containing the given string."""
+  id_contains: ID
+
+  """All values not containing the given string."""
+  id_not_contains: ID
+
+  """All values starting with the given string."""
+  id_starts_with: ID
+
+  """All values not starting with the given string."""
+  id_not_starts_with: ID
+
+  """All values ending with the given string."""
+  id_ends_with: ID
+
+  """All values not ending with the given string."""
+  id_not_ends_with: ID
+  title: String
+
+  """All values that are not equal to given value."""
+  title_not: String
+
+  """All values that are contained in given list."""
+  title_in: [String!]
+
+  """All values that are not contained in given list."""
+  title_not_in: [String!]
+
+  """All values less than the given value."""
+  title_lt: String
+
+  """All values less than or equal the given value."""
+  title_lte: String
+
+  """All values greater than the given value."""
+  title_gt: String
+
+  """All values greater than or equal the given value."""
+  title_gte: String
+
+  """All values containing the given string."""
+  title_contains: String
+
+  """All values not containing the given string."""
+  title_not_contains: String
+
+  """All values starting with the given string."""
+  title_starts_with: String
+
+  """All values not starting with the given string."""
+  title_not_starts_with: String
+
+  """All values ending with the given string."""
+  title_ends_with: String
+
+  """All values not ending with the given string."""
+  title_not_ends_with: String
+  subtitle: String
+
+  """All values that are not equal to given value."""
+  subtitle_not: String
+
+  """All values that are contained in given list."""
+  subtitle_in: [String!]
+
+  """All values that are not contained in given list."""
+  subtitle_not_in: [String!]
+
+  """All values less than the given value."""
+  subtitle_lt: String
+
+  """All values less than or equal the given value."""
+  subtitle_lte: String
+
+  """All values greater than the given value."""
+  subtitle_gt: String
+
+  """All values greater than or equal the given value."""
+  subtitle_gte: String
+
+  """All values containing the given string."""
+  subtitle_contains: String
+
+  """All values not containing the given string."""
+  subtitle_not_contains: String
+
+  """All values starting with the given string."""
+  subtitle_starts_with: String
+
+  """All values not starting with the given string."""
+  subtitle_not_starts_with: String
+
+  """All values ending with the given string."""
+  subtitle_ends_with: String
+
+  """All values not ending with the given string."""
+  subtitle_not_ends_with: String
+  description: String
+
+  """All values that are not equal to given value."""
+  description_not: String
+
+  """All values that are contained in given list."""
+  description_in: [String!]
+
+  """All values that are not contained in given list."""
+  description_not_in: [String!]
+
+  """All values less than the given value."""
+  description_lt: String
+
+  """All values less than or equal the given value."""
+  description_lte: String
+
+  """All values greater than the given value."""
+  description_gt: String
+
+  """All values greater than or equal the given value."""
+  description_gte: String
+
+  """All values containing the given string."""
+  description_contains: String
+
+  """All values not containing the given string."""
+  description_not_contains: String
+
+  """All values starting with the given string."""
+  description_starts_with: String
+
+  """All values not starting with the given string."""
+  description_not_starts_with: String
+
+  """All values ending with the given string."""
+  description_ends_with: String
+
+  """All values not ending with the given string."""
+  description_not_ends_with: String
+  photoCredit: String
+
+  """All values that are not equal to given value."""
+  photoCredit_not: String
+
+  """All values that are contained in given list."""
+  photoCredit_in: [String!]
+
+  """All values that are not contained in given list."""
+  photoCredit_not_in: [String!]
+
+  """All values less than the given value."""
+  photoCredit_lt: String
+
+  """All values less than or equal the given value."""
+  photoCredit_lte: String
+
+  """All values greater than the given value."""
+  photoCredit_gt: String
+
+  """All values greater than or equal the given value."""
+  photoCredit_gte: String
+
+  """All values containing the given string."""
+  photoCredit_contains: String
+
+  """All values not containing the given string."""
+  photoCredit_not_contains: String
+
+  """All values starting with the given string."""
+  photoCredit_starts_with: String
+
+  """All values not starting with the given string."""
+  photoCredit_not_starts_with: String
+
+  """All values ending with the given string."""
+  photoCredit_ends_with: String
+
+  """All values not ending with the given string."""
+  photoCredit_not_ends_with: String
+  image: FileWhereInput
+  post: PostWhereInput
+}
+
+input SliderItemWhereUniqueInput {
+  id: ID
+}
+
+enum SliderOrderByInput {
+  id_ASC
+  id_DESC
+  name_ASC
+  name_DESC
+  title_ASC
+  title_DESC
+  options_ASC
+  options_DESC
+  updatedAt_ASC
+  updatedAt_DESC
+  createdAt_ASC
+  createdAt_DESC
+}
+
+type SliderPreviousValues {
+  id: ID!
+  name: String!
+  title: String
+  options: Json!
+}
+
+type SliderSubscriptionPayload {
+  mutation: MutationType!
+  node: Slider
+  updatedFields: [String!]
+  previousValues: SliderPreviousValues
+}
+
+input SliderSubscriptionWhereInput {
+  """Logical AND on all given filters."""
+  AND: [SliderSubscriptionWhereInput!]
+
+  """Logical OR on all given filters."""
+  OR: [SliderSubscriptionWhereInput!]
+
+  """Logical NOT on all given filters combined by AND."""
+  NOT: [SliderSubscriptionWhereInput!]
+
+  """
+  The subscription event gets dispatched when it's listed in mutation_in
+  """
+  mutation_in: [MutationType!]
+
+  """
+  The subscription event gets only dispatched when one of the updated fields names is included in this list
+  """
+  updatedFields_contains: String
+
+  """
+  The subscription event gets only dispatched when all of the field names included in this list have been updated
+  """
+  updatedFields_contains_every: [String!]
+
+  """
+  The subscription event gets only dispatched when some of the field names included in this list have been updated
+  """
+  updatedFields_contains_some: [String!]
+  node: SliderWhereInput
+}
+
+input SliderUpdateInput {
+  name: String
+  title: String
+  options: Json
+  items: SliderItemUpdateManyInput
+}
+
+input SliderWhereInput {
+  """Logical AND on all given filters."""
+  AND: [SliderWhereInput!]
+
+  """Logical OR on all given filters."""
+  OR: [SliderWhereInput!]
+
+  """Logical NOT on all given filters combined by AND."""
+  NOT: [SliderWhereInput!]
+  id: ID
+
+  """All values that are not equal to given value."""
+  id_not: ID
+
+  """All values that are contained in given list."""
+  id_in: [ID!]
+
+  """All values that are not contained in given list."""
+  id_not_in: [ID!]
+
+  """All values less than the given value."""
+  id_lt: ID
+
+  """All values less than or equal the given value."""
+  id_lte: ID
+
+  """All values greater than the given value."""
+  id_gt: ID
+
+  """All values greater than or equal the given value."""
+  id_gte: ID
+
+  """All values containing the given string."""
+  id_contains: ID
+
+  """All values not containing the given string."""
+  id_not_contains: ID
+
+  """All values starting with the given string."""
+  id_starts_with: ID
+
+  """All values not starting with the given string."""
+  id_not_starts_with: ID
+
+  """All values ending with the given string."""
+  id_ends_with: ID
+
+  """All values not ending with the given string."""
+  id_not_ends_with: ID
+  name: String
+
+  """All values that are not equal to given value."""
+  name_not: String
+
+  """All values that are contained in given list."""
+  name_in: [String!]
+
+  """All values that are not contained in given list."""
+  name_not_in: [String!]
+
+  """All values less than the given value."""
+  name_lt: String
+
+  """All values less than or equal the given value."""
+  name_lte: String
+
+  """All values greater than the given value."""
+  name_gt: String
+
+  """All values greater than or equal the given value."""
+  name_gte: String
+
+  """All values containing the given string."""
+  name_contains: String
+
+  """All values not containing the given string."""
+  name_not_contains: String
+
+  """All values starting with the given string."""
+  name_starts_with: String
+
+  """All values not starting with the given string."""
+  name_not_starts_with: String
+
+  """All values ending with the given string."""
+  name_ends_with: String
+
+  """All values not ending with the given string."""
+  name_not_ends_with: String
+  title: String
+
+  """All values that are not equal to given value."""
+  title_not: String
+
+  """All values that are contained in given list."""
+  title_in: [String!]
+
+  """All values that are not contained in given list."""
+  title_not_in: [String!]
+
+  """All values less than the given value."""
+  title_lt: String
+
+  """All values less than or equal the given value."""
+  title_lte: String
+
+  """All values greater than the given value."""
+  title_gt: String
+
+  """All values greater than or equal the given value."""
+  title_gte: String
+
+  """All values containing the given string."""
+  title_contains: String
+
+  """All values not containing the given string."""
+  title_not_contains: String
+
+  """All values starting with the given string."""
+  title_starts_with: String
+
+  """All values not starting with the given string."""
+  title_not_starts_with: String
+
+  """All values ending with the given string."""
+  title_ends_with: String
+
+  """All values not ending with the given string."""
+  title_not_ends_with: String
+  items_every: SliderItemWhereInput
+  items_some: SliderItemWhereInput
+  items_none: SliderItemWhereInput
+}
+
+input SliderWhereUniqueInput {
+  id: ID
+  name: String
+}
+
 type Subscription {
-  post(where: PostSubscriptionWhereInput): PostSubscriptionPayload
   menu(where: MenuSubscriptionWhereInput): MenuSubscriptionPayload
+  slider(where: SliderSubscriptionWhereInput): SliderSubscriptionPayload
+  timelineItem(where: TimelineItemSubscriptionWhereInput): TimelineItemSubscriptionPayload
   menuItem(where: MenuItemSubscriptionWhereInput): MenuItemSubscriptionPayload
   permission(where: PermissionSubscriptionWhereInput): PermissionSubscriptionPayload
   user(where: UserSubscriptionWhereInput): UserSubscriptionPayload
+  post(where: PostSubscriptionWhereInput): PostSubscriptionPayload
   role(where: RoleSubscriptionWhereInput): RoleSubscriptionPayload
   tag(where: TagSubscriptionWhereInput): TagSubscriptionPayload
   file(where: FileSubscriptionWhereInput): FileSubscriptionPayload
+  sliderItem(where: SliderItemSubscriptionWhereInput): SliderItemSubscriptionPayload
 }
 
 type Tag implements Node {
@@ -2833,6 +3558,416 @@ input TagWhereInput {
 input TagWhereUniqueInput {
   id: ID
   label: String
+}
+
+type TimelineItem implements Node {
+  id: ID!
+  title: String
+  subtitle: String
+  description: String
+  photoCredit: String
+  photo(where: FileWhereInput): File
+  date: DateTime
+  displayDate: String
+  options: Json
+  action: Json
+}
+
+"""A connection to a list of items."""
+type TimelineItemConnection {
+  """Information to aid in pagination."""
+  pageInfo: PageInfo!
+
+  """A list of edges."""
+  edges: [TimelineItemEdge]!
+  aggregate: AggregateTimelineItem!
+}
+
+input TimelineItemCreateInput {
+  title: String
+  subtitle: String
+  description: String
+  photoCredit: String
+  date: DateTime
+  displayDate: String
+  options: Json
+  action: Json
+  photo: FileCreateOneInput
+}
+
+"""An edge in a connection."""
+type TimelineItemEdge {
+  """The item at the end of the edge."""
+  node: TimelineItem!
+
+  """A cursor for use in pagination."""
+  cursor: String!
+}
+
+enum TimelineItemOrderByInput {
+  id_ASC
+  id_DESC
+  title_ASC
+  title_DESC
+  subtitle_ASC
+  subtitle_DESC
+  description_ASC
+  description_DESC
+  photoCredit_ASC
+  photoCredit_DESC
+  date_ASC
+  date_DESC
+  displayDate_ASC
+  displayDate_DESC
+  options_ASC
+  options_DESC
+  action_ASC
+  action_DESC
+  updatedAt_ASC
+  updatedAt_DESC
+  createdAt_ASC
+  createdAt_DESC
+}
+
+type TimelineItemPreviousValues {
+  id: ID!
+  title: String
+  subtitle: String
+  description: String
+  photoCredit: String
+  date: DateTime
+  displayDate: String
+  options: Json
+  action: Json
+}
+
+type TimelineItemSubscriptionPayload {
+  mutation: MutationType!
+  node: TimelineItem
+  updatedFields: [String!]
+  previousValues: TimelineItemPreviousValues
+}
+
+input TimelineItemSubscriptionWhereInput {
+  """Logical AND on all given filters."""
+  AND: [TimelineItemSubscriptionWhereInput!]
+
+  """Logical OR on all given filters."""
+  OR: [TimelineItemSubscriptionWhereInput!]
+
+  """Logical NOT on all given filters combined by AND."""
+  NOT: [TimelineItemSubscriptionWhereInput!]
+
+  """
+  The subscription event gets dispatched when it's listed in mutation_in
+  """
+  mutation_in: [MutationType!]
+
+  """
+  The subscription event gets only dispatched when one of the updated fields names is included in this list
+  """
+  updatedFields_contains: String
+
+  """
+  The subscription event gets only dispatched when all of the field names included in this list have been updated
+  """
+  updatedFields_contains_every: [String!]
+
+  """
+  The subscription event gets only dispatched when some of the field names included in this list have been updated
+  """
+  updatedFields_contains_some: [String!]
+  node: TimelineItemWhereInput
+}
+
+input TimelineItemUpdateInput {
+  title: String
+  subtitle: String
+  description: String
+  photoCredit: String
+  date: DateTime
+  displayDate: String
+  options: Json
+  action: Json
+  photo: FileUpdateOneInput
+}
+
+input TimelineItemWhereInput {
+  """Logical AND on all given filters."""
+  AND: [TimelineItemWhereInput!]
+
+  """Logical OR on all given filters."""
+  OR: [TimelineItemWhereInput!]
+
+  """Logical NOT on all given filters combined by AND."""
+  NOT: [TimelineItemWhereInput!]
+  id: ID
+
+  """All values that are not equal to given value."""
+  id_not: ID
+
+  """All values that are contained in given list."""
+  id_in: [ID!]
+
+  """All values that are not contained in given list."""
+  id_not_in: [ID!]
+
+  """All values less than the given value."""
+  id_lt: ID
+
+  """All values less than or equal the given value."""
+  id_lte: ID
+
+  """All values greater than the given value."""
+  id_gt: ID
+
+  """All values greater than or equal the given value."""
+  id_gte: ID
+
+  """All values containing the given string."""
+  id_contains: ID
+
+  """All values not containing the given string."""
+  id_not_contains: ID
+
+  """All values starting with the given string."""
+  id_starts_with: ID
+
+  """All values not starting with the given string."""
+  id_not_starts_with: ID
+
+  """All values ending with the given string."""
+  id_ends_with: ID
+
+  """All values not ending with the given string."""
+  id_not_ends_with: ID
+  title: String
+
+  """All values that are not equal to given value."""
+  title_not: String
+
+  """All values that are contained in given list."""
+  title_in: [String!]
+
+  """All values that are not contained in given list."""
+  title_not_in: [String!]
+
+  """All values less than the given value."""
+  title_lt: String
+
+  """All values less than or equal the given value."""
+  title_lte: String
+
+  """All values greater than the given value."""
+  title_gt: String
+
+  """All values greater than or equal the given value."""
+  title_gte: String
+
+  """All values containing the given string."""
+  title_contains: String
+
+  """All values not containing the given string."""
+  title_not_contains: String
+
+  """All values starting with the given string."""
+  title_starts_with: String
+
+  """All values not starting with the given string."""
+  title_not_starts_with: String
+
+  """All values ending with the given string."""
+  title_ends_with: String
+
+  """All values not ending with the given string."""
+  title_not_ends_with: String
+  subtitle: String
+
+  """All values that are not equal to given value."""
+  subtitle_not: String
+
+  """All values that are contained in given list."""
+  subtitle_in: [String!]
+
+  """All values that are not contained in given list."""
+  subtitle_not_in: [String!]
+
+  """All values less than the given value."""
+  subtitle_lt: String
+
+  """All values less than or equal the given value."""
+  subtitle_lte: String
+
+  """All values greater than the given value."""
+  subtitle_gt: String
+
+  """All values greater than or equal the given value."""
+  subtitle_gte: String
+
+  """All values containing the given string."""
+  subtitle_contains: String
+
+  """All values not containing the given string."""
+  subtitle_not_contains: String
+
+  """All values starting with the given string."""
+  subtitle_starts_with: String
+
+  """All values not starting with the given string."""
+  subtitle_not_starts_with: String
+
+  """All values ending with the given string."""
+  subtitle_ends_with: String
+
+  """All values not ending with the given string."""
+  subtitle_not_ends_with: String
+  description: String
+
+  """All values that are not equal to given value."""
+  description_not: String
+
+  """All values that are contained in given list."""
+  description_in: [String!]
+
+  """All values that are not contained in given list."""
+  description_not_in: [String!]
+
+  """All values less than the given value."""
+  description_lt: String
+
+  """All values less than or equal the given value."""
+  description_lte: String
+
+  """All values greater than the given value."""
+  description_gt: String
+
+  """All values greater than or equal the given value."""
+  description_gte: String
+
+  """All values containing the given string."""
+  description_contains: String
+
+  """All values not containing the given string."""
+  description_not_contains: String
+
+  """All values starting with the given string."""
+  description_starts_with: String
+
+  """All values not starting with the given string."""
+  description_not_starts_with: String
+
+  """All values ending with the given string."""
+  description_ends_with: String
+
+  """All values not ending with the given string."""
+  description_not_ends_with: String
+  photoCredit: String
+
+  """All values that are not equal to given value."""
+  photoCredit_not: String
+
+  """All values that are contained in given list."""
+  photoCredit_in: [String!]
+
+  """All values that are not contained in given list."""
+  photoCredit_not_in: [String!]
+
+  """All values less than the given value."""
+  photoCredit_lt: String
+
+  """All values less than or equal the given value."""
+  photoCredit_lte: String
+
+  """All values greater than the given value."""
+  photoCredit_gt: String
+
+  """All values greater than or equal the given value."""
+  photoCredit_gte: String
+
+  """All values containing the given string."""
+  photoCredit_contains: String
+
+  """All values not containing the given string."""
+  photoCredit_not_contains: String
+
+  """All values starting with the given string."""
+  photoCredit_starts_with: String
+
+  """All values not starting with the given string."""
+  photoCredit_not_starts_with: String
+
+  """All values ending with the given string."""
+  photoCredit_ends_with: String
+
+  """All values not ending with the given string."""
+  photoCredit_not_ends_with: String
+  date: DateTime
+
+  """All values that are not equal to given value."""
+  date_not: DateTime
+
+  """All values that are contained in given list."""
+  date_in: [DateTime!]
+
+  """All values that are not contained in given list."""
+  date_not_in: [DateTime!]
+
+  """All values less than the given value."""
+  date_lt: DateTime
+
+  """All values less than or equal the given value."""
+  date_lte: DateTime
+
+  """All values greater than the given value."""
+  date_gt: DateTime
+
+  """All values greater than or equal the given value."""
+  date_gte: DateTime
+  displayDate: String
+
+  """All values that are not equal to given value."""
+  displayDate_not: String
+
+  """All values that are contained in given list."""
+  displayDate_in: [String!]
+
+  """All values that are not contained in given list."""
+  displayDate_not_in: [String!]
+
+  """All values less than the given value."""
+  displayDate_lt: String
+
+  """All values less than or equal the given value."""
+  displayDate_lte: String
+
+  """All values greater than the given value."""
+  displayDate_gt: String
+
+  """All values greater than or equal the given value."""
+  displayDate_gte: String
+
+  """All values containing the given string."""
+  displayDate_contains: String
+
+  """All values not containing the given string."""
+  displayDate_not_contains: String
+
+  """All values starting with the given string."""
+  displayDate_starts_with: String
+
+  """All values not starting with the given string."""
+  displayDate_not_starts_with: String
+
+  """All values ending with the given string."""
+  displayDate_ends_with: String
+
+  """All values not ending with the given string."""
+  displayDate_not_ends_with: String
+  photo: FileWhereInput
+}
+
+input TimelineItemWhereUniqueInput {
+  id: ID
 }
 
 type User implements Node {
