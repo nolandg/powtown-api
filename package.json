@@ -11,7 +11,7 @@
     "start-w": "nodemon src/index.js",
     "clean": "prisma reset --force && prisma seed",
     "start-clean": "yarn run clean && yarn run start",
-    "start-wi": "nodemon --watch . --watch ../graphql-authentication/ --inspect",
+    "start-wi": "nodemon --inspect",
     "start-cwi": "yarn run clean && yarn run start-wi",
     "start-cw": "yarn run clean && yarn run start-w"
   },

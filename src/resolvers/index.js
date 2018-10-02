@@ -12,7 +12,7 @@ const { queries: authQueries } = require('../auth/queries');
 
 const forwardToPrismaDb = forwardToPrisma('db');
 
-const REQUEST_DELAY = 500;
+const REQUEST_DELAY = 1;
 
 const delayPromise = (promise, time) => Promise.all([
   promise,
@@ -119,6 +119,23 @@ const uploadFile = (parent, { file }, ctx, info) => new Promise(async (resolve, 
   });
 });
 
+const createTimelineItem = (parent, args, ctx, info) => new Promise(async (resolve, reject) => {
+  const [uploadError, dbFile] = await qatch(uploadFile(parent, { file: args.data.photo }, ctx, '{id}'));
+  if(uploadError) {
+    reject(uploadError);
+  }
+
+  args.data.photo = { connect: { id: dbFile.id } };
+  const [error, item] = await qatch(ctx.db.mutation.createTimelineItem(args, info));
+
+  if(error) {
+    reject(error);
+  }else{
+    resolve(item);
+  }
+});
+
+
 const resolvers = {
   Upload: GraphQLUpload,
   Query: {
@@ -167,7 +184,7 @@ const resolvers = {
     createMenu: forward,
     updateMenu: forward,
     deleteMenu: forward,
-    createTimelineItem: forward,
+    createTimelineItem,
     updateTimelineItem: forward,
     deleteTimelineItem: forward,
     createSlider: forward,

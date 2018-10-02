@@ -72,11 +72,19 @@ type Query {
 }
 
 scalar Upload
-# type File {
-#   filename: String!
-#   mimetype: String!
-#   encoding: String!
-# }
+
+
+input TimelineItemCreateInput {
+  title: String
+  subtitle: String
+  description: String
+  photoCredit: String
+  date: Int!
+  displayDate: String!
+  options: Json
+  action: Json
+  photo: Upload
+}
 
 type Mutation {
   uploadFile(file: Upload!): File!
