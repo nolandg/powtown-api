@@ -143,8 +143,8 @@ type TimelineItem {
   description: String
   photoCredit: String
   photo: File
-  date: DateTime
-  displayDate: String
+  date: Int!
+  displayDate: String!
   options: Json
   action: Json
 }
