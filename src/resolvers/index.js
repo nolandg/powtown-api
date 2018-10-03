@@ -120,12 +120,17 @@ const uploadFile = (parent, { file }, ctx, info) => new Promise(async (resolve, 
 });
 
 const createTimelineItem = (parent, args, ctx, info) => new Promise(async (resolve, reject) => {
-  const [uploadError, dbFile] = await qatch(uploadFile(parent, { file: args.data.photo }, ctx, '{id}'));
-  if(uploadError) {
-    reject(uploadError);
+  const photoArg = args.data.photo;
+  if(photoArg && photoArg.upload) {
+    const [uploadError, dbFile] = await qatch(uploadFile(parent, { file: photoArg.upload }, ctx, '{id}'));
+    if(uploadError) {
+      reject(uploadError);
+    }
+    args.data.photo = { connect: { id: dbFile.id } };
+  }else if(photoArg && photoArg.fileCreateOne) {
+    args.data.photo = photoArg.fileCreateOne;
   }
 
-  args.data.photo = { connect: { id: dbFile.id } };
   const [error, item] = await qatch(ctx.db.mutation.createTimelineItem(args, info));
 
   if(error) {

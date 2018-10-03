@@ -83,7 +83,29 @@ input TimelineItemCreateInput {
   displayDate: String!
   options: Json
   action: Json
-  photo: Upload
+  photo: UploadFileCreateOneInput
+}
+
+input TimelineItemUpdateInput {
+  title: String
+  subtitle: String
+  description: String
+  photoCredit: String
+  date: Int
+  displayDate: String
+  options: Json
+  action: Json
+  photo: FileUpdateOneInput
+}
+
+input UploadFileUpdateOneInput {
+  upload: Upload
+  fileUpdateOne: FileUpdateOneInput
+}
+
+input UploadFileCreateOneInput {
+  upload: Upload
+  fileCreateOne: FileCreateOneInput
 }
 
 type Mutation {
