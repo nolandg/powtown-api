@@ -49,6 +49,7 @@ enum FileType {
 
 type File {
   id: ID! @unique
+  uuid: String! @unique
 
   filename: String!
   mimetype: String!

@@ -24,7 +24,7 @@ const passedOptions = commandLineArgs([
   { name: 'disconnectAllUsers', type: String },
 ]);
 const defaultOptions = {
-  db: 'postgreql',
+  db: 'PostgreSQL',
   env: 'dev',
   dbUser: 'prisma',
   dbName: 'prisma',

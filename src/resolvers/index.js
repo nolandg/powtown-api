@@ -39,7 +39,7 @@ function forward(...args) {
   return delayPromise(forwardToPrismaDb(...args), REQUEST_DELAY);
 }
 
-const uploadToS3 = async (filePath, ctx, { isPublic }) => {
+const uploadToS3 = async (filePath, key, ctx, { isPublic }) => {
   const settings = ctx.settings.aws.s3;
   const bucket = isPublic ? settings.publicBucket : settings.privateBucket;
   const acl = isPublic ? 'public-read' : 'private';
@@ -53,7 +53,6 @@ const uploadToS3 = async (filePath, ctx, { isPublic }) => {
   const s3 = new AWS.S3({ apiVersion: '2006-03-01', params: { Bucket: bucket } });
 
   const body = fs.createReadStream(filePath);
-  const key = path.join('uploads', uuid(), filePath);
   const [error, data] = await qatch(s3.upload({ Key: key, Body: body, ACL: acl }).promise());
 
   if(error) {
@@ -71,12 +70,13 @@ const convertMimeTypeToFileType = (mimetype) => {
 };
 
 const saveFileToDb = async (fileData, s3FileData, ctx, info) => {
-  const { filename, mimetype, encoding } = fileData;
+  const { filename, mimetype, encoding, fileUuid } = fileData;
   const type = convertMimeTypeToFileType(mimetype);
   const { ETag: etag, Location: location, Key: s3Key, VersionId: s3VersionId, Bucket: s3Bucket } = s3FileData;
 
   const mutationData = {
     filename,
+    uuid: fileUuid,
     mimetype,
     encoding,
     etag,
@@ -94,9 +94,11 @@ const saveFileToDb = async (fileData, s3FileData, ctx, info) => {
 const uploadFile = (parent, { file }, ctx, info) => new Promise(async (resolve, reject) => {
   const { stream, filename, mimetype, encoding } = await file;
   const tempFolder = path.join('temp');
-  const filePath = path.join(tempFolder, filename);
+  file.uuid = uuid();
+  const tempFilePath = path.join(tempFolder, file.uuid);
+  const key = `uploads/${file.uuid}`;
 
-  const writeStream = fs.createWriteStream(filePath, { });
+  const writeStream = fs.createWriteStream(tempFilePath, { });
 
   try{
     stream.pipe(writeStream);
@@ -109,8 +111,10 @@ const uploadFile = (parent, { file }, ctx, info) => new Promise(async (resolve, 
 
   writeStream.on('finish', async () => {
     console.log('Finished file upload to server, now uploading to S3...');
-    const s3FileData = await uploadToS3(filePath, ctx, { isPublic: true });
-    const [error, dbFile] = await qatch(saveFileToDb({ filename, mimetype, encoding }, s3FileData, ctx, info));
+    const s3FileData = await uploadToS3(tempFilePath, key, ctx, { isPublic: true });
+    const [error, dbFile] = await qatch(
+      saveFileToDb({ filename, mimetype, encoding, fileUuid: file.uuid }, s3FileData, ctx, info),
+    );
     if(error) {
       console.error('Error saving file to database: ', error);
       reject(error);
@@ -122,7 +126,8 @@ const uploadFile = (parent, { file }, ctx, info) => new Promise(async (resolve, 
 const createTimelineItem = (parent, args, ctx, info) => new Promise(async (resolve, reject) => {
   const photoArg = args.data.photo;
   if(photoArg && photoArg.upload) {
-    const [uploadError, dbFile] = await qatch(uploadFile(parent, { file: photoArg.upload }, ctx, '{id}'));
+    const file = photoArg.upload;
+    const [uploadError, dbFile] = await qatch(uploadFile(parent, { file }, ctx, '{id}'));
     if(uploadError) {
       reject(uploadError);
     }

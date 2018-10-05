@@ -1,5 +1,5 @@
-# import Query.*, Mutation.* from "../auth/schema.graphql"
 # import * from "../generated/prisma.graphql"
+# import Query.*, Mutation.* from "../auth/schema.graphql"
 
 type User {
   id: ID!
@@ -31,6 +31,42 @@ input PostCreateInput {
   files: FileCreateManyInput
   tags: TagCreateManyInput
   roles: RoleCreateManyInput
+}
+
+scalar Upload
+
+input UploadFileUpdateOneInput {
+  upload: Upload
+  oneFileConnection: FileUpdateOneInput
+}
+
+input UploadFileCreateOneInput {
+  upload: Upload
+  oneFileConnection: FileCreateOneInput
+}
+
+input TimelineItemCreateInput {
+  title: String
+  subtitle: String
+  description: String
+  photoCredit: String
+  date: Int!
+  displayDate: String!
+  options: Json
+  action: Json
+  photo: UploadFileCreateOneInput
+}
+
+input TimelineItemUpdateInput {
+  title: String
+  subtitle: String
+  description: String
+  photoCredit: String
+  date: Int
+  displayDate: String
+  options: Json
+  action: Json
+  photo: UploadFileUpdateOneInput
 }
 
 type Query {
@@ -71,49 +107,13 @@ type Query {
   sliderItemsConnection(where: SliderItemWhereInput, orderBy: SliderItemOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): SliderItemConnection!
 }
 
-scalar Upload
-
-
-input TimelineItemCreateInput {
-  title: String
-  subtitle: String
-  description: String
-  photoCredit: String
-  date: Int!
-  displayDate: String!
-  options: Json
-  action: Json
-  photo: UploadFileCreateOneInput
-}
-
-input TimelineItemUpdateInput {
-  title: String
-  subtitle: String
-  description: String
-  photoCredit: String
-  date: Int
-  displayDate: String
-  options: Json
-  action: Json
-  photo: FileUpdateOneInput
-}
-
-input UploadFileUpdateOneInput {
-  upload: Upload
-  fileUpdateOne: FileUpdateOneInput
-}
-
-input UploadFileCreateOneInput {
-  upload: Upload
-  fileCreateOne: FileCreateOneInput
-}
-
 type Mutation {
   uploadFile(file: Upload!): File!
+  createTimelineItem(data: TimelineItemCreateInput!): TimelineItem!
+  updateTimelineItem(data: TimelineItemUpdateInput!, where: TimelineItemWhereUniqueInput!): TimelineItem
 
   createMenu(data: MenuCreateInput!): Menu!
   createSlider(data: SliderCreateInput!): Slider!
-  createTimelineItem(data: TimelineItemCreateInput!): TimelineItem!
   createMenuItem(data: MenuItemCreateInput!): MenuItem!
   createPermission(data: PermissionCreateInput!): Permission!
   createUser(data: UserCreateInput!): User!
@@ -124,7 +124,6 @@ type Mutation {
   createSliderItem(data: SliderItemCreateInput!): SliderItem!
   updateMenu(data: MenuUpdateInput!, where: MenuWhereUniqueInput!): Menu
   updateSlider(data: SliderUpdateInput!, where: SliderWhereUniqueInput!): Slider
-  updateTimelineItem(data: TimelineItemUpdateInput!, where: TimelineItemWhereUniqueInput!): TimelineItem
   updateMenuItem(data: MenuItemUpdateInput!, where: MenuItemWhereUniqueInput!): MenuItem
   updatePermission(data: PermissionUpdateInput!, where: PermissionWhereUniqueInput!): Permission
   updateUser(data: UserUpdateInput!, where: UserWhereUniqueInput!): User

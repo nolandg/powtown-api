@@ -1,0 +1,5043 @@
+type Query {
+  iCompassDocs: [iCompassDoc]
+  menus(where: MenuWhereInput, orderBy: MenuOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Menu]!
+  sliders(where: SliderWhereInput, orderBy: SliderOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Slider]!
+  timelineItems(where: TimelineItemWhereInput, orderBy: TimelineItemOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [TimelineItem]!
+  menuItems(where: MenuItemWhereInput, orderBy: MenuItemOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [MenuItem]!
+  permissions(where: PermissionWhereInput, orderBy: PermissionOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Permission]!
+  users(where: UserWhereInput, orderBy: UserOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [User]!
+  posts(where: PostWhereInput, orderBy: PostOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Post]!
+  roles(where: RoleWhereInput, orderBy: RoleOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Role]!
+  tags(where: TagWhereInput, orderBy: TagOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Tag]!
+  files(where: FileWhereInput, orderBy: FileOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [File]!
+  sliderItems(where: SliderItemWhereInput, orderBy: SliderItemOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [SliderItem]!
+  menu(where: MenuWhereUniqueInput!): Menu
+  slider(where: SliderWhereUniqueInput!): Slider
+  timelineItem(where: TimelineItemWhereUniqueInput!): TimelineItem
+  menuItem(where: MenuItemWhereUniqueInput!): MenuItem
+  permission(where: PermissionWhereUniqueInput!): Permission
+  user(where: UserWhereUniqueInput!): User
+  post(where: PostWhereUniqueInput!): Post
+  role(where: RoleWhereUniqueInput!): Role
+  tag(where: TagWhereUniqueInput!): Tag
+  file(where: FileWhereUniqueInput!): File
+  sliderItem(where: SliderItemWhereUniqueInput!): SliderItem
+  menusConnection(where: MenuWhereInput, orderBy: MenuOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): MenuConnection!
+  slidersConnection(where: SliderWhereInput, orderBy: SliderOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): SliderConnection!
+  timelineItemsConnection(where: TimelineItemWhereInput, orderBy: TimelineItemOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): TimelineItemConnection!
+  menuItemsConnection(where: MenuItemWhereInput, orderBy: MenuItemOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): MenuItemConnection!
+  permissionsConnection(where: PermissionWhereInput, orderBy: PermissionOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): PermissionConnection!
+  usersConnection(where: UserWhereInput, orderBy: UserOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): UserConnection!
+  postsConnection(where: PostWhereInput, orderBy: PostOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): PostConnection!
+  rolesConnection(where: RoleWhereInput, orderBy: RoleOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): RoleConnection!
+  tagsConnection(where: TagWhereInput, orderBy: TagOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): TagConnection!
+  filesConnection(where: FileWhereInput, orderBy: FileOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): FileConnection!
+  sliderItemsConnection(where: SliderItemWhereInput, orderBy: SliderItemOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): SliderItemConnection!
+  currentUser: User
+}
+
+type Mutation {
+  uploadFile(file: Upload!): File!
+  createTimelineItem(data: TimelineItemCreateInput!): TimelineItem!
+  updateTimelineItem(data: TimelineItemUpdateInput!, where: TimelineItemWhereUniqueInput!): TimelineItem
+  createMenu(data: MenuCreateInput!): Menu!
+  createSlider(data: SliderCreateInput!): Slider!
+  createMenuItem(data: MenuItemCreateInput!): MenuItem!
+  createPermission(data: PermissionCreateInput!): Permission!
+  createUser(data: UserCreateInput!): User!
+  createPost(data: PostCreateInput!): Post!
+  createRole(data: RoleCreateInput!): Role!
+  createTag(data: TagCreateInput!): Tag!
+  createFile(data: FileCreateInput!): File!
+  createSliderItem(data: SliderItemCreateInput!): SliderItem!
+  updateMenu(data: MenuUpdateInput!, where: MenuWhereUniqueInput!): Menu
+  updateSlider(data: SliderUpdateInput!, where: SliderWhereUniqueInput!): Slider
+  updateMenuItem(data: MenuItemUpdateInput!, where: MenuItemWhereUniqueInput!): MenuItem
+  updatePermission(data: PermissionUpdateInput!, where: PermissionWhereUniqueInput!): Permission
+  updateUser(data: UserUpdateInput!, where: UserWhereUniqueInput!): User
+  updatePost(data: PostUpdateInput!, where: PostWhereUniqueInput!): Post
+  updateRole(data: RoleUpdateInput!, where: RoleWhereUniqueInput!): Role
+  updateTag(data: TagUpdateInput!, where: TagWhereUniqueInput!): Tag
+  updateFile(data: FileUpdateInput!, where: FileWhereUniqueInput!): File
+  updateSliderItem(data: SliderItemUpdateInput!, where: SliderItemWhereUniqueInput!): SliderItem
+  deleteMenu(where: MenuWhereUniqueInput!): Menu
+  deleteSlider(where: SliderWhereUniqueInput!): Slider
+  deleteTimelineItem(where: TimelineItemWhereUniqueInput!): TimelineItem
+  deleteMenuItem(where: MenuItemWhereUniqueInput!): MenuItem
+  deletePermission(where: PermissionWhereUniqueInput!): Permission
+  deleteUser(where: UserWhereUniqueInput!): User
+  deletePost(where: PostWhereUniqueInput!): Post
+  deleteRole(where: RoleWhereUniqueInput!): Role
+  deleteTag(where: TagWhereUniqueInput!): Tag
+  deleteFile(where: FileWhereUniqueInput!): File
+  deleteSliderItem(where: SliderItemWhereUniqueInput!): SliderItem
+  upsertMenu(where: MenuWhereUniqueInput!, create: MenuCreateInput!, update: MenuUpdateInput!): Menu!
+  upsertSlider(where: SliderWhereUniqueInput!, create: SliderCreateInput!, update: SliderUpdateInput!): Slider!
+  upsertTimelineItem(where: TimelineItemWhereUniqueInput!, create: TimelineItemCreateInput!, update: TimelineItemUpdateInput!): TimelineItem!
+  upsertMenuItem(where: MenuItemWhereUniqueInput!, create: MenuItemCreateInput!, update: MenuItemUpdateInput!): MenuItem!
+  upsertPermission(where: PermissionWhereUniqueInput!, create: PermissionCreateInput!, update: PermissionUpdateInput!): Permission!
+  upsertUser(where: UserWhereUniqueInput!, create: UserCreateInput!, update: UserUpdateInput!): User!
+  upsertPost(where: PostWhereUniqueInput!, create: PostCreateInput!, update: PostUpdateInput!): Post!
+  upsertRole(where: RoleWhereUniqueInput!, create: RoleCreateInput!, update: RoleUpdateInput!): Role!
+  upsertTag(where: TagWhereUniqueInput!, create: TagCreateInput!, update: TagUpdateInput!): Tag!
+  upsertFile(where: FileWhereUniqueInput!, create: FileCreateInput!, update: FileUpdateInput!): File!
+  upsertSliderItem(where: SliderItemWhereUniqueInput!, create: SliderItemCreateInput!, update: SliderItemUpdateInput!): SliderItem!
+  updateManyMenus(data: MenuUpdateInput!, where: MenuWhereInput): BatchPayload!
+  updateManySliders(data: SliderUpdateInput!, where: SliderWhereInput): BatchPayload!
+  updateManyTimelineItems(data: TimelineItemUpdateInput!, where: TimelineItemWhereInput): BatchPayload!
+  updateManyMenuItems(data: MenuItemUpdateInput!, where: MenuItemWhereInput): BatchPayload!
+  updateManyPermissions(data: PermissionUpdateInput!, where: PermissionWhereInput): BatchPayload!
+  updateManyUsers(data: UserUpdateInput!, where: UserWhereInput): BatchPayload!
+  updateManyPosts(data: PostUpdateInput!, where: PostWhereInput): BatchPayload!
+  updateManyRoles(data: RoleUpdateInput!, where: RoleWhereInput): BatchPayload!
+  updateManyTags(data: TagUpdateInput!, where: TagWhereInput): BatchPayload!
+  updateManyFiles(data: FileUpdateInput!, where: FileWhereInput): BatchPayload!
+  updateManySliderItems(data: SliderItemUpdateInput!, where: SliderItemWhereInput): BatchPayload!
+  deleteManyMenus(where: MenuWhereInput): BatchPayload!
+  deleteManySliders(where: SliderWhereInput): BatchPayload!
+  deleteManyTimelineItems(where: TimelineItemWhereInput): BatchPayload!
+  deleteManyMenuItems(where: MenuItemWhereInput): BatchPayload!
+  deleteManyPermissions(where: PermissionWhereInput): BatchPayload!
+  deleteManyUsers(where: UserWhereInput): BatchPayload!
+  deleteManyPosts(where: PostWhereInput): BatchPayload!
+  deleteManyRoles(where: RoleWhereInput): BatchPayload!
+  deleteManyTags(where: TagWhereInput): BatchPayload!
+  deleteManyFiles(where: FileWhereInput): BatchPayload!
+  deleteManySliderItems(where: SliderItemWhereInput): BatchPayload!
+  signupByInvite(data: SignupByInviteInput!): User!
+  signup(data: SignupInput!): User!
+  confirmEmail(email: String!, emailConfirmToken: String!): User!
+  login(email: String!, password: String!): User!
+  changePassword(oldPassword: String!, newPassword: String!): User!
+  updateCurrentUser(data: UserUpdateInput!): User!
+  triggerPasswordReset(email: String!): TriggerPasswordResetPayload!
+  passwordReset(email: String!, resetToken: String!, password: String!): User!
+}
+
+type User {
+  id: ID!
+  email: String!
+  password: String!
+  name: String!
+  deletedAt: DateTime
+  lastLogin: DateTime
+  joinedAt: DateTime!
+  roles: [Role!]!
+  isAnnon: Boolean!
+  isAuthenticated: Boolean!
+}
+
+type iCompassDoc {
+  id: String!
+  title: String
+}
+
+input PostCreateInput {
+  title: String!
+  name: String!
+  url: String
+  bodyHtml: String
+  bodyJson: Json
+  summary: String
+  options: Json!
+  images: FileCreateManyInput
+  files: FileCreateManyInput
+  tags: TagCreateManyInput
+  roles: RoleCreateManyInput
+}
+
+scalar Upload
+
+input UploadFileUpdateOneInput {
+  upload: Upload
+  oneFileConnection: FileUpdateOneInput
+}
+
+input UploadFileCreateOneInput {
+  upload: Upload
+  oneFileConnection: FileCreateOneInput
+}
+
+input TimelineItemCreateInput {
+  title: String
+  subtitle: String
+  description: String
+  photoCredit: String
+  date: Int!
+  displayDate: String!
+  options: Json
+  action: Json
+  photo: UploadFileCreateOneInput
+}
+
+input TimelineItemUpdateInput {
+  title: String
+  subtitle: String
+  description: String
+  photoCredit: String
+  date: Int
+  displayDate: String
+  options: Json
+  action: Json
+  photo: UploadFileUpdateOneInput
+}
+
+scalar DateTime
+
+type Role implements Node {
+  id: ID!
+  name: String!
+  title: String!
+  description: String
+  roles(where: RoleWhereInput, orderBy: RoleOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Role!]
+  permissions(where: PermissionWhereInput, orderBy: PermissionOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Permission!]
+}
+
+"""
+Raw JSON value
+"""
+scalar Json
+
+input FileCreateManyInput {
+  create: [FileCreateInput!]
+  connect: [FileWhereUniqueInput!]
+}
+
+input TagCreateManyInput {
+  create: [TagCreateInput!]
+  connect: [TagWhereUniqueInput!]
+}
+
+input RoleCreateManyInput {
+  create: [RoleCreateInput!]
+  connect: [RoleWhereUniqueInput!]
+}
+
+input FileUpdateOneInput {
+  create: FileCreateInput
+  connect: FileWhereUniqueInput
+  disconnect: Boolean
+  delete: Boolean
+  update: FileUpdateDataInput
+  upsert: FileUpsertNestedInput
+}
+
+input FileCreateOneInput {
+  create: FileCreateInput
+  connect: FileWhereUniqueInput
+}
+
+type Menu implements Node {
+  id: ID!
+  name: String!
+  title: String!
+  roles(where: RoleWhereInput, orderBy: RoleOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Role!]
+  items(where: MenuItemWhereInput, orderBy: MenuItemOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [MenuItem!]
+  options: Json!
+}
+
+input MenuWhereInput {
+  """
+  Logical AND on all given filters.
+  """
+  AND: [MenuWhereInput!]
+  """
+  Logical OR on all given filters.
+  """
+  OR: [MenuWhereInput!]
+  """
+  Logical NOT on all given filters combined by AND.
+  """
+  NOT: [MenuWhereInput!]
+  id: ID
+  """
+  All values that are not equal to given value.
+  """
+  id_not: ID
+  """
+  All values that are contained in given list.
+  """
+  id_in: [ID!]
+  """
+  All values that are not contained in given list.
+  """
+  id_not_in: [ID!]
+  """
+  All values less than the given value.
+  """
+  id_lt: ID
+  """
+  All values less than or equal the given value.
+  """
+  id_lte: ID
+  """
+  All values greater than the given value.
+  """
+  id_gt: ID
+  """
+  All values greater than or equal the given value.
+  """
+  id_gte: ID
+  """
+  All values containing the given string.
+  """
+  id_contains: ID
+  """
+  All values not containing the given string.
+  """
+  id_not_contains: ID
+  """
+  All values starting with the given string.
+  """
+  id_starts_with: ID
+  """
+  All values not starting with the given string.
+  """
+  id_not_starts_with: ID
+  """
+  All values ending with the given string.
+  """
+  id_ends_with: ID
+  """
+  All values not ending with the given string.
+  """
+  id_not_ends_with: ID
+  name: String
+  """
+  All values that are not equal to given value.
+  """
+  name_not: String
+  """
+  All values that are contained in given list.
+  """
+  name_in: [String!]
+  """
+  All values that are not contained in given list.
+  """
+  name_not_in: [String!]
+  """
+  All values less than the given value.
+  """
+  name_lt: String
+  """
+  All values less than or equal the given value.
+  """
+  name_lte: String
+  """
+  All values greater than the given value.
+  """
+  name_gt: String
+  """
+  All values greater than or equal the given value.
+  """
+  name_gte: String
+  """
+  All values containing the given string.
+  """
+  name_contains: String
+  """
+  All values not containing the given string.
+  """
+  name_not_contains: String
+  """
+  All values starting with the given string.
+  """
+  name_starts_with: String
+  """
+  All values not starting with the given string.
+  """
+  name_not_starts_with: String
+  """
+  All values ending with the given string.
+  """
+  name_ends_with: String
+  """
+  All values not ending with the given string.
+  """
+  name_not_ends_with: String
+  title: String
+  """
+  All values that are not equal to given value.
+  """
+  title_not: String
+  """
+  All values that are contained in given list.
+  """
+  title_in: [String!]
+  """
+  All values that are not contained in given list.
+  """
+  title_not_in: [String!]
+  """
+  All values less than the given value.
+  """
+  title_lt: String
+  """
+  All values less than or equal the given value.
+  """
+  title_lte: String
+  """
+  All values greater than the given value.
+  """
+  title_gt: String
+  """
+  All values greater than or equal the given value.
+  """
+  title_gte: String
+  """
+  All values containing the given string.
+  """
+  title_contains: String
+  """
+  All values not containing the given string.
+  """
+  title_not_contains: String
+  """
+  All values starting with the given string.
+  """
+  title_starts_with: String
+  """
+  All values not starting with the given string.
+  """
+  title_not_starts_with: String
+  """
+  All values ending with the given string.
+  """
+  title_ends_with: String
+  """
+  All values not ending with the given string.
+  """
+  title_not_ends_with: String
+  roles_every: RoleWhereInput
+  roles_some: RoleWhereInput
+  roles_none: RoleWhereInput
+  items_every: MenuItemWhereInput
+  items_some: MenuItemWhereInput
+  items_none: MenuItemWhereInput
+}
+
+enum MenuOrderByInput {
+  id_ASC
+  id_DESC
+  name_ASC
+  name_DESC
+  title_ASC
+  title_DESC
+  options_ASC
+  options_DESC
+  updatedAt_ASC
+  updatedAt_DESC
+  createdAt_ASC
+  createdAt_DESC
+}
+
+type Slider implements Node {
+  id: ID!
+  name: String!
+  title: String
+  items(where: SliderItemWhereInput, orderBy: SliderItemOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [SliderItem!]
+  options: Json!
+}
+
+input SliderWhereInput {
+  """
+  Logical AND on all given filters.
+  """
+  AND: [SliderWhereInput!]
+  """
+  Logical OR on all given filters.
+  """
+  OR: [SliderWhereInput!]
+  """
+  Logical NOT on all given filters combined by AND.
+  """
+  NOT: [SliderWhereInput!]
+  id: ID
+  """
+  All values that are not equal to given value.
+  """
+  id_not: ID
+  """
+  All values that are contained in given list.
+  """
+  id_in: [ID!]
+  """
+  All values that are not contained in given list.
+  """
+  id_not_in: [ID!]
+  """
+  All values less than the given value.
+  """
+  id_lt: ID
+  """
+  All values less than or equal the given value.
+  """
+  id_lte: ID
+  """
+  All values greater than the given value.
+  """
+  id_gt: ID
+  """
+  All values greater than or equal the given value.
+  """
+  id_gte: ID
+  """
+  All values containing the given string.
+  """
+  id_contains: ID
+  """
+  All values not containing the given string.
+  """
+  id_not_contains: ID
+  """
+  All values starting with the given string.
+  """
+  id_starts_with: ID
+  """
+  All values not starting with the given string.
+  """
+  id_not_starts_with: ID
+  """
+  All values ending with the given string.
+  """
+  id_ends_with: ID
+  """
+  All values not ending with the given string.
+  """
+  id_not_ends_with: ID
+  name: String
+  """
+  All values that are not equal to given value.
+  """
+  name_not: String
+  """
+  All values that are contained in given list.
+  """
+  name_in: [String!]
+  """
+  All values that are not contained in given list.
+  """
+  name_not_in: [String!]
+  """
+  All values less than the given value.
+  """
+  name_lt: String
+  """
+  All values less than or equal the given value.
+  """
+  name_lte: String
+  """
+  All values greater than the given value.
+  """
+  name_gt: String
+  """
+  All values greater than or equal the given value.
+  """
+  name_gte: String
+  """
+  All values containing the given string.
+  """
+  name_contains: String
+  """
+  All values not containing the given string.
+  """
+  name_not_contains: String
+  """
+  All values starting with the given string.
+  """
+  name_starts_with: String
+  """
+  All values not starting with the given string.
+  """
+  name_not_starts_with: String
+  """
+  All values ending with the given string.
+  """
+  name_ends_with: String
+  """
+  All values not ending with the given string.
+  """
+  name_not_ends_with: String
+  title: String
+  """
+  All values that are not equal to given value.
+  """
+  title_not: String
+  """
+  All values that are contained in given list.
+  """
+  title_in: [String!]
+  """
+  All values that are not contained in given list.
+  """
+  title_not_in: [String!]
+  """
+  All values less than the given value.
+  """
+  title_lt: String
+  """
+  All values less than or equal the given value.
+  """
+  title_lte: String
+  """
+  All values greater than the given value.
+  """
+  title_gt: String
+  """
+  All values greater than or equal the given value.
+  """
+  title_gte: String
+  """
+  All values containing the given string.
+  """
+  title_contains: String
+  """
+  All values not containing the given string.
+  """
+  title_not_contains: String
+  """
+  All values starting with the given string.
+  """
+  title_starts_with: String
+  """
+  All values not starting with the given string.
+  """
+  title_not_starts_with: String
+  """
+  All values ending with the given string.
+  """
+  title_ends_with: String
+  """
+  All values not ending with the given string.
+  """
+  title_not_ends_with: String
+  items_every: SliderItemWhereInput
+  items_some: SliderItemWhereInput
+  items_none: SliderItemWhereInput
+}
+
+enum SliderOrderByInput {
+  id_ASC
+  id_DESC
+  name_ASC
+  name_DESC
+  title_ASC
+  title_DESC
+  options_ASC
+  options_DESC
+  updatedAt_ASC
+  updatedAt_DESC
+  createdAt_ASC
+  createdAt_DESC
+}
+
+type TimelineItem implements Node {
+  id: ID!
+  title: String
+  subtitle: String
+  description: String
+  photoCredit: String
+  photo(where: FileWhereInput): File
+  date: Int!
+  displayDate: String!
+  options: Json
+  action: Json
+}
+
+input TimelineItemWhereInput {
+  """
+  Logical AND on all given filters.
+  """
+  AND: [TimelineItemWhereInput!]
+  """
+  Logical OR on all given filters.
+  """
+  OR: [TimelineItemWhereInput!]
+  """
+  Logical NOT on all given filters combined by AND.
+  """
+  NOT: [TimelineItemWhereInput!]
+  id: ID
+  """
+  All values that are not equal to given value.
+  """
+  id_not: ID
+  """
+  All values that are contained in given list.
+  """
+  id_in: [ID!]
+  """
+  All values that are not contained in given list.
+  """
+  id_not_in: [ID!]
+  """
+  All values less than the given value.
+  """
+  id_lt: ID
+  """
+  All values less than or equal the given value.
+  """
+  id_lte: ID
+  """
+  All values greater than the given value.
+  """
+  id_gt: ID
+  """
+  All values greater than or equal the given value.
+  """
+  id_gte: ID
+  """
+  All values containing the given string.
+  """
+  id_contains: ID
+  """
+  All values not containing the given string.
+  """
+  id_not_contains: ID
+  """
+  All values starting with the given string.
+  """
+  id_starts_with: ID
+  """
+  All values not starting with the given string.
+  """
+  id_not_starts_with: ID
+  """
+  All values ending with the given string.
+  """
+  id_ends_with: ID
+  """
+  All values not ending with the given string.
+  """
+  id_not_ends_with: ID
+  title: String
+  """
+  All values that are not equal to given value.
+  """
+  title_not: String
+  """
+  All values that are contained in given list.
+  """
+  title_in: [String!]
+  """
+  All values that are not contained in given list.
+  """
+  title_not_in: [String!]
+  """
+  All values less than the given value.
+  """
+  title_lt: String
+  """
+  All values less than or equal the given value.
+  """
+  title_lte: String
+  """
+  All values greater than the given value.
+  """
+  title_gt: String
+  """
+  All values greater than or equal the given value.
+  """
+  title_gte: String
+  """
+  All values containing the given string.
+  """
+  title_contains: String
+  """
+  All values not containing the given string.
+  """
+  title_not_contains: String
+  """
+  All values starting with the given string.
+  """
+  title_starts_with: String
+  """
+  All values not starting with the given string.
+  """
+  title_not_starts_with: String
+  """
+  All values ending with the given string.
+  """
+  title_ends_with: String
+  """
+  All values not ending with the given string.
+  """
+  title_not_ends_with: String
+  subtitle: String
+  """
+  All values that are not equal to given value.
+  """
+  subtitle_not: String
+  """
+  All values that are contained in given list.
+  """
+  subtitle_in: [String!]
+  """
+  All values that are not contained in given list.
+  """
+  subtitle_not_in: [String!]
+  """
+  All values less than the given value.
+  """
+  subtitle_lt: String
+  """
+  All values less than or equal the given value.
+  """
+  subtitle_lte: String
+  """
+  All values greater than the given value.
+  """
+  subtitle_gt: String
+  """
+  All values greater than or equal the given value.
+  """
+  subtitle_gte: String
+  """
+  All values containing the given string.
+  """
+  subtitle_contains: String
+  """
+  All values not containing the given string.
+  """
+  subtitle_not_contains: String
+  """
+  All values starting with the given string.
+  """
+  subtitle_starts_with: String
+  """
+  All values not starting with the given string.
+  """
+  subtitle_not_starts_with: String
+  """
+  All values ending with the given string.
+  """
+  subtitle_ends_with: String
+  """
+  All values not ending with the given string.
+  """
+  subtitle_not_ends_with: String
+  description: String
+  """
+  All values that are not equal to given value.
+  """
+  description_not: String
+  """
+  All values that are contained in given list.
+  """
+  description_in: [String!]
+  """
+  All values that are not contained in given list.
+  """
+  description_not_in: [String!]
+  """
+  All values less than the given value.
+  """
+  description_lt: String
+  """
+  All values less than or equal the given value.
+  """
+  description_lte: String
+  """
+  All values greater than the given value.
+  """
+  description_gt: String
+  """
+  All values greater than or equal the given value.
+  """
+  description_gte: String
+  """
+  All values containing the given string.
+  """
+  description_contains: String
+  """
+  All values not containing the given string.
+  """
+  description_not_contains: String
+  """
+  All values starting with the given string.
+  """
+  description_starts_with: String
+  """
+  All values not starting with the given string.
+  """
+  description_not_starts_with: String
+  """
+  All values ending with the given string.
+  """
+  description_ends_with: String
+  """
+  All values not ending with the given string.
+  """
+  description_not_ends_with: String
+  photoCredit: String
+  """
+  All values that are not equal to given value.
+  """
+  photoCredit_not: String
+  """
+  All values that are contained in given list.
+  """
+  photoCredit_in: [String!]
+  """
+  All values that are not contained in given list.
+  """
+  photoCredit_not_in: [String!]
+  """
+  All values less than the given value.
+  """
+  photoCredit_lt: String
+  """
+  All values less than or equal the given value.
+  """
+  photoCredit_lte: String
+  """
+  All values greater than the given value.
+  """
+  photoCredit_gt: String
+  """
+  All values greater than or equal the given value.
+  """
+  photoCredit_gte: String
+  """
+  All values containing the given string.
+  """
+  photoCredit_contains: String
+  """
+  All values not containing the given string.
+  """
+  photoCredit_not_contains: String
+  """
+  All values starting with the given string.
+  """
+  photoCredit_starts_with: String
+  """
+  All values not starting with the given string.
+  """
+  photoCredit_not_starts_with: String
+  """
+  All values ending with the given string.
+  """
+  photoCredit_ends_with: String
+  """
+  All values not ending with the given string.
+  """
+  photoCredit_not_ends_with: String
+  date: Int
+  """
+  All values that are not equal to given value.
+  """
+  date_not: Int
+  """
+  All values that are contained in given list.
+  """
+  date_in: [Int!]
+  """
+  All values that are not contained in given list.
+  """
+  date_not_in: [Int!]
+  """
+  All values less than the given value.
+  """
+  date_lt: Int
+  """
+  All values less than or equal the given value.
+  """
+  date_lte: Int
+  """
+  All values greater than the given value.
+  """
+  date_gt: Int
+  """
+  All values greater than or equal the given value.
+  """
+  date_gte: Int
+  displayDate: String
+  """
+  All values that are not equal to given value.
+  """
+  displayDate_not: String
+  """
+  All values that are contained in given list.
+  """
+  displayDate_in: [String!]
+  """
+  All values that are not contained in given list.
+  """
+  displayDate_not_in: [String!]
+  """
+  All values less than the given value.
+  """
+  displayDate_lt: String
+  """
+  All values less than or equal the given value.
+  """
+  displayDate_lte: String
+  """
+  All values greater than the given value.
+  """
+  displayDate_gt: String
+  """
+  All values greater than or equal the given value.
+  """
+  displayDate_gte: String
+  """
+  All values containing the given string.
+  """
+  displayDate_contains: String
+  """
+  All values not containing the given string.
+  """
+  displayDate_not_contains: String
+  """
+  All values starting with the given string.
+  """
+  displayDate_starts_with: String
+  """
+  All values not starting with the given string.
+  """
+  displayDate_not_starts_with: String
+  """
+  All values ending with the given string.
+  """
+  displayDate_ends_with: String
+  """
+  All values not ending with the given string.
+  """
+  displayDate_not_ends_with: String
+  photo: FileWhereInput
+}
+
+enum TimelineItemOrderByInput {
+  id_ASC
+  id_DESC
+  title_ASC
+  title_DESC
+  subtitle_ASC
+  subtitle_DESC
+  description_ASC
+  description_DESC
+  photoCredit_ASC
+  photoCredit_DESC
+  date_ASC
+  date_DESC
+  displayDate_ASC
+  displayDate_DESC
+  options_ASC
+  options_DESC
+  action_ASC
+  action_DESC
+  updatedAt_ASC
+  updatedAt_DESC
+  createdAt_ASC
+  createdAt_DESC
+}
+
+type MenuItem implements Node {
+  id: ID!
+  type: MenuItemType!
+  content: String
+  url: String
+  icon: String
+  secondary: String
+  roles(where: RoleWhereInput, orderBy: RoleOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Role!]
+  items(where: MenuItemWhereInput, orderBy: MenuItemOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [MenuItem!]
+  options: Json!
+}
+
+input MenuItemWhereInput {
+  """
+  Logical AND on all given filters.
+  """
+  AND: [MenuItemWhereInput!]
+  """
+  Logical OR on all given filters.
+  """
+  OR: [MenuItemWhereInput!]
+  """
+  Logical NOT on all given filters combined by AND.
+  """
+  NOT: [MenuItemWhereInput!]
+  id: ID
+  """
+  All values that are not equal to given value.
+  """
+  id_not: ID
+  """
+  All values that are contained in given list.
+  """
+  id_in: [ID!]
+  """
+  All values that are not contained in given list.
+  """
+  id_not_in: [ID!]
+  """
+  All values less than the given value.
+  """
+  id_lt: ID
+  """
+  All values less than or equal the given value.
+  """
+  id_lte: ID
+  """
+  All values greater than the given value.
+  """
+  id_gt: ID
+  """
+  All values greater than or equal the given value.
+  """
+  id_gte: ID
+  """
+  All values containing the given string.
+  """
+  id_contains: ID
+  """
+  All values not containing the given string.
+  """
+  id_not_contains: ID
+  """
+  All values starting with the given string.
+  """
+  id_starts_with: ID
+  """
+  All values not starting with the given string.
+  """
+  id_not_starts_with: ID
+  """
+  All values ending with the given string.
+  """
+  id_ends_with: ID
+  """
+  All values not ending with the given string.
+  """
+  id_not_ends_with: ID
+  type: MenuItemType
+  """
+  All values that are not equal to given value.
+  """
+  type_not: MenuItemType
+  """
+  All values that are contained in given list.
+  """
+  type_in: [MenuItemType!]
+  """
+  All values that are not contained in given list.
+  """
+  type_not_in: [MenuItemType!]
+  content: String
+  """
+  All values that are not equal to given value.
+  """
+  content_not: String
+  """
+  All values that are contained in given list.
+  """
+  content_in: [String!]
+  """
+  All values that are not contained in given list.
+  """
+  content_not_in: [String!]
+  """
+  All values less than the given value.
+  """
+  content_lt: String
+  """
+  All values less than or equal the given value.
+  """
+  content_lte: String
+  """
+  All values greater than the given value.
+  """
+  content_gt: String
+  """
+  All values greater than or equal the given value.
+  """
+  content_gte: String
+  """
+  All values containing the given string.
+  """
+  content_contains: String
+  """
+  All values not containing the given string.
+  """
+  content_not_contains: String
+  """
+  All values starting with the given string.
+  """
+  content_starts_with: String
+  """
+  All values not starting with the given string.
+  """
+  content_not_starts_with: String
+  """
+  All values ending with the given string.
+  """
+  content_ends_with: String
+  """
+  All values not ending with the given string.
+  """
+  content_not_ends_with: String
+  url: String
+  """
+  All values that are not equal to given value.
+  """
+  url_not: String
+  """
+  All values that are contained in given list.
+  """
+  url_in: [String!]
+  """
+  All values that are not contained in given list.
+  """
+  url_not_in: [String!]
+  """
+  All values less than the given value.
+  """
+  url_lt: String
+  """
+  All values less than or equal the given value.
+  """
+  url_lte: String
+  """
+  All values greater than the given value.
+  """
+  url_gt: String
+  """
+  All values greater than or equal the given value.
+  """
+  url_gte: String
+  """
+  All values containing the given string.
+  """
+  url_contains: String
+  """
+  All values not containing the given string.
+  """
+  url_not_contains: String
+  """
+  All values starting with the given string.
+  """
+  url_starts_with: String
+  """
+  All values not starting with the given string.
+  """
+  url_not_starts_with: String
+  """
+  All values ending with the given string.
+  """
+  url_ends_with: String
+  """
+  All values not ending with the given string.
+  """
+  url_not_ends_with: String
+  icon: String
+  """
+  All values that are not equal to given value.
+  """
+  icon_not: String
+  """
+  All values that are contained in given list.
+  """
+  icon_in: [String!]
+  """
+  All values that are not contained in given list.
+  """
+  icon_not_in: [String!]
+  """
+  All values less than the given value.
+  """
+  icon_lt: String
+  """
+  All values less than or equal the given value.
+  """
+  icon_lte: String
+  """
+  All values greater than the given value.
+  """
+  icon_gt: String
+  """
+  All values greater than or equal the given value.
+  """
+  icon_gte: String
+  """
+  All values containing the given string.
+  """
+  icon_contains: String
+  """
+  All values not containing the given string.
+  """
+  icon_not_contains: String
+  """
+  All values starting with the given string.
+  """
+  icon_starts_with: String
+  """
+  All values not starting with the given string.
+  """
+  icon_not_starts_with: String
+  """
+  All values ending with the given string.
+  """
+  icon_ends_with: String
+  """
+  All values not ending with the given string.
+  """
+  icon_not_ends_with: String
+  secondary: String
+  """
+  All values that are not equal to given value.
+  """
+  secondary_not: String
+  """
+  All values that are contained in given list.
+  """
+  secondary_in: [String!]
+  """
+  All values that are not contained in given list.
+  """
+  secondary_not_in: [String!]
+  """
+  All values less than the given value.
+  """
+  secondary_lt: String
+  """
+  All values less than or equal the given value.
+  """
+  secondary_lte: String
+  """
+  All values greater than the given value.
+  """
+  secondary_gt: String
+  """
+  All values greater than or equal the given value.
+  """
+  secondary_gte: String
+  """
+  All values containing the given string.
+  """
+  secondary_contains: String
+  """
+  All values not containing the given string.
+  """
+  secondary_not_contains: String
+  """
+  All values starting with the given string.
+  """
+  secondary_starts_with: String
+  """
+  All values not starting with the given string.
+  """
+  secondary_not_starts_with: String
+  """
+  All values ending with the given string.
+  """
+  secondary_ends_with: String
+  """
+  All values not ending with the given string.
+  """
+  secondary_not_ends_with: String
+  roles_every: RoleWhereInput
+  roles_some: RoleWhereInput
+  roles_none: RoleWhereInput
+  items_every: MenuItemWhereInput
+  items_some: MenuItemWhereInput
+  items_none: MenuItemWhereInput
+}
+
+enum MenuItemOrderByInput {
+  id_ASC
+  id_DESC
+  type_ASC
+  type_DESC
+  content_ASC
+  content_DESC
+  url_ASC
+  url_DESC
+  icon_ASC
+  icon_DESC
+  secondary_ASC
+  secondary_DESC
+  options_ASC
+  options_DESC
+  updatedAt_ASC
+  updatedAt_DESC
+  createdAt_ASC
+  createdAt_DESC
+}
+
+type Permission implements Node {
+  id: ID!
+  name: String!
+  title: String!
+  description: String
+}
+
+input PermissionWhereInput {
+  """
+  Logical AND on all given filters.
+  """
+  AND: [PermissionWhereInput!]
+  """
+  Logical OR on all given filters.
+  """
+  OR: [PermissionWhereInput!]
+  """
+  Logical NOT on all given filters combined by AND.
+  """
+  NOT: [PermissionWhereInput!]
+  id: ID
+  """
+  All values that are not equal to given value.
+  """
+  id_not: ID
+  """
+  All values that are contained in given list.
+  """
+  id_in: [ID!]
+  """
+  All values that are not contained in given list.
+  """
+  id_not_in: [ID!]
+  """
+  All values less than the given value.
+  """
+  id_lt: ID
+  """
+  All values less than or equal the given value.
+  """
+  id_lte: ID
+  """
+  All values greater than the given value.
+  """
+  id_gt: ID
+  """
+  All values greater than or equal the given value.
+  """
+  id_gte: ID
+  """
+  All values containing the given string.
+  """
+  id_contains: ID
+  """
+  All values not containing the given string.
+  """
+  id_not_contains: ID
+  """
+  All values starting with the given string.
+  """
+  id_starts_with: ID
+  """
+  All values not starting with the given string.
+  """
+  id_not_starts_with: ID
+  """
+  All values ending with the given string.
+  """
+  id_ends_with: ID
+  """
+  All values not ending with the given string.
+  """
+  id_not_ends_with: ID
+  name: String
+  """
+  All values that are not equal to given value.
+  """
+  name_not: String
+  """
+  All values that are contained in given list.
+  """
+  name_in: [String!]
+  """
+  All values that are not contained in given list.
+  """
+  name_not_in: [String!]
+  """
+  All values less than the given value.
+  """
+  name_lt: String
+  """
+  All values less than or equal the given value.
+  """
+  name_lte: String
+  """
+  All values greater than the given value.
+  """
+  name_gt: String
+  """
+  All values greater than or equal the given value.
+  """
+  name_gte: String
+  """
+  All values containing the given string.
+  """
+  name_contains: String
+  """
+  All values not containing the given string.
+  """
+  name_not_contains: String
+  """
+  All values starting with the given string.
+  """
+  name_starts_with: String
+  """
+  All values not starting with the given string.
+  """
+  name_not_starts_with: String
+  """
+  All values ending with the given string.
+  """
+  name_ends_with: String
+  """
+  All values not ending with the given string.
+  """
+  name_not_ends_with: String
+  title: String
+  """
+  All values that are not equal to given value.
+  """
+  title_not: String
+  """
+  All values that are contained in given list.
+  """
+  title_in: [String!]
+  """
+  All values that are not contained in given list.
+  """
+  title_not_in: [String!]
+  """
+  All values less than the given value.
+  """
+  title_lt: String
+  """
+  All values less than or equal the given value.
+  """
+  title_lte: String
+  """
+  All values greater than the given value.
+  """
+  title_gt: String
+  """
+  All values greater than or equal the given value.
+  """
+  title_gte: String
+  """
+  All values containing the given string.
+  """
+  title_contains: String
+  """
+  All values not containing the given string.
+  """
+  title_not_contains: String
+  """
+  All values starting with the given string.
+  """
+  title_starts_with: String
+  """
+  All values not starting with the given string.
+  """
+  title_not_starts_with: String
+  """
+  All values ending with the given string.
+  """
+  title_ends_with: String
+  """
+  All values not ending with the given string.
+  """
+  title_not_ends_with: String
+  description: String
+  """
+  All values that are not equal to given value.
+  """
+  description_not: String
+  """
+  All values that are contained in given list.
+  """
+  description_in: [String!]
+  """
+  All values that are not contained in given list.
+  """
+  description_not_in: [String!]
+  """
+  All values less than the given value.
+  """
+  description_lt: String
+  """
+  All values less than or equal the given value.
+  """
+  description_lte: String
+  """
+  All values greater than the given value.
+  """
+  description_gt: String
+  """
+  All values greater than or equal the given value.
+  """
+  description_gte: String
+  """
+  All values containing the given string.
+  """
+  description_contains: String
+  """
+  All values not containing the given string.
+  """
+  description_not_contains: String
+  """
+  All values starting with the given string.
+  """
+  description_starts_with: String
+  """
+  All values not starting with the given string.
+  """
+  description_not_starts_with: String
+  """
+  All values ending with the given string.
+  """
+  description_ends_with: String
+  """
+  All values not ending with the given string.
+  """
+  description_not_ends_with: String
+}
+
+enum PermissionOrderByInput {
+  id_ASC
+  id_DESC
+  name_ASC
+  name_DESC
+  title_ASC
+  title_DESC
+  description_ASC
+  description_DESC
+  updatedAt_ASC
+  updatedAt_DESC
+  createdAt_ASC
+  createdAt_DESC
+}
+
+input UserWhereInput {
+  """
+  Logical AND on all given filters.
+  """
+  AND: [UserWhereInput!]
+  """
+  Logical OR on all given filters.
+  """
+  OR: [UserWhereInput!]
+  """
+  Logical NOT on all given filters combined by AND.
+  """
+  NOT: [UserWhereInput!]
+  id: ID
+  """
+  All values that are not equal to given value.
+  """
+  id_not: ID
+  """
+  All values that are contained in given list.
+  """
+  id_in: [ID!]
+  """
+  All values that are not contained in given list.
+  """
+  id_not_in: [ID!]
+  """
+  All values less than the given value.
+  """
+  id_lt: ID
+  """
+  All values less than or equal the given value.
+  """
+  id_lte: ID
+  """
+  All values greater than the given value.
+  """
+  id_gt: ID
+  """
+  All values greater than or equal the given value.
+  """
+  id_gte: ID
+  """
+  All values containing the given string.
+  """
+  id_contains: ID
+  """
+  All values not containing the given string.
+  """
+  id_not_contains: ID
+  """
+  All values starting with the given string.
+  """
+  id_starts_with: ID
+  """
+  All values not starting with the given string.
+  """
+  id_not_starts_with: ID
+  """
+  All values ending with the given string.
+  """
+  id_ends_with: ID
+  """
+  All values not ending with the given string.
+  """
+  id_not_ends_with: ID
+  email: String
+  """
+  All values that are not equal to given value.
+  """
+  email_not: String
+  """
+  All values that are contained in given list.
+  """
+  email_in: [String!]
+  """
+  All values that are not contained in given list.
+  """
+  email_not_in: [String!]
+  """
+  All values less than the given value.
+  """
+  email_lt: String
+  """
+  All values less than or equal the given value.
+  """
+  email_lte: String
+  """
+  All values greater than the given value.
+  """
+  email_gt: String
+  """
+  All values greater than or equal the given value.
+  """
+  email_gte: String
+  """
+  All values containing the given string.
+  """
+  email_contains: String
+  """
+  All values not containing the given string.
+  """
+  email_not_contains: String
+  """
+  All values starting with the given string.
+  """
+  email_starts_with: String
+  """
+  All values not starting with the given string.
+  """
+  email_not_starts_with: String
+  """
+  All values ending with the given string.
+  """
+  email_ends_with: String
+  """
+  All values not ending with the given string.
+  """
+  email_not_ends_with: String
+  password: String
+  """
+  All values that are not equal to given value.
+  """
+  password_not: String
+  """
+  All values that are contained in given list.
+  """
+  password_in: [String!]
+  """
+  All values that are not contained in given list.
+  """
+  password_not_in: [String!]
+  """
+  All values less than the given value.
+  """
+  password_lt: String
+  """
+  All values less than or equal the given value.
+  """
+  password_lte: String
+  """
+  All values greater than the given value.
+  """
+  password_gt: String
+  """
+  All values greater than or equal the given value.
+  """
+  password_gte: String
+  """
+  All values containing the given string.
+  """
+  password_contains: String
+  """
+  All values not containing the given string.
+  """
+  password_not_contains: String
+  """
+  All values starting with the given string.
+  """
+  password_starts_with: String
+  """
+  All values not starting with the given string.
+  """
+  password_not_starts_with: String
+  """
+  All values ending with the given string.
+  """
+  password_ends_with: String
+  """
+  All values not ending with the given string.
+  """
+  password_not_ends_with: String
+  name: String
+  """
+  All values that are not equal to given value.
+  """
+  name_not: String
+  """
+  All values that are contained in given list.
+  """
+  name_in: [String!]
+  """
+  All values that are not contained in given list.
+  """
+  name_not_in: [String!]
+  """
+  All values less than the given value.
+  """
+  name_lt: String
+  """
+  All values less than or equal the given value.
+  """
+  name_lte: String
+  """
+  All values greater than the given value.
+  """
+  name_gt: String
+  """
+  All values greater than or equal the given value.
+  """
+  name_gte: String
+  """
+  All values containing the given string.
+  """
+  name_contains: String
+  """
+  All values not containing the given string.
+  """
+  name_not_contains: String
+  """
+  All values starting with the given string.
+  """
+  name_starts_with: String
+  """
+  All values not starting with the given string.
+  """
+  name_not_starts_with: String
+  """
+  All values ending with the given string.
+  """
+  name_ends_with: String
+  """
+  All values not ending with the given string.
+  """
+  name_not_ends_with: String
+  inviteToken: String
+  """
+  All values that are not equal to given value.
+  """
+  inviteToken_not: String
+  """
+  All values that are contained in given list.
+  """
+  inviteToken_in: [String!]
+  """
+  All values that are not contained in given list.
+  """
+  inviteToken_not_in: [String!]
+  """
+  All values less than the given value.
+  """
+  inviteToken_lt: String
+  """
+  All values less than or equal the given value.
+  """
+  inviteToken_lte: String
+  """
+  All values greater than the given value.
+  """
+  inviteToken_gt: String
+  """
+  All values greater than or equal the given value.
+  """
+  inviteToken_gte: String
+  """
+  All values containing the given string.
+  """
+  inviteToken_contains: String
+  """
+  All values not containing the given string.
+  """
+  inviteToken_not_contains: String
+  """
+  All values starting with the given string.
+  """
+  inviteToken_starts_with: String
+  """
+  All values not starting with the given string.
+  """
+  inviteToken_not_starts_with: String
+  """
+  All values ending with the given string.
+  """
+  inviteToken_ends_with: String
+  """
+  All values not ending with the given string.
+  """
+  inviteToken_not_ends_with: String
+  inviteAccepted: Boolean
+  """
+  All values that are not equal to given value.
+  """
+  inviteAccepted_not: Boolean
+  emailConfirmed: Boolean
+  """
+  All values that are not equal to given value.
+  """
+  emailConfirmed_not: Boolean
+  emailConfirmToken: String
+  """
+  All values that are not equal to given value.
+  """
+  emailConfirmToken_not: String
+  """
+  All values that are contained in given list.
+  """
+  emailConfirmToken_in: [String!]
+  """
+  All values that are not contained in given list.
+  """
+  emailConfirmToken_not_in: [String!]
+  """
+  All values less than the given value.
+  """
+  emailConfirmToken_lt: String
+  """
+  All values less than or equal the given value.
+  """
+  emailConfirmToken_lte: String
+  """
+  All values greater than the given value.
+  """
+  emailConfirmToken_gt: String
+  """
+  All values greater than or equal the given value.
+  """
+  emailConfirmToken_gte: String
+  """
+  All values containing the given string.
+  """
+  emailConfirmToken_contains: String
+  """
+  All values not containing the given string.
+  """
+  emailConfirmToken_not_contains: String
+  """
+  All values starting with the given string.
+  """
+  emailConfirmToken_starts_with: String
+  """
+  All values not starting with the given string.
+  """
+  emailConfirmToken_not_starts_with: String
+  """
+  All values ending with the given string.
+  """
+  emailConfirmToken_ends_with: String
+  """
+  All values not ending with the given string.
+  """
+  emailConfirmToken_not_ends_with: String
+  resetToken: String
+  """
+  All values that are not equal to given value.
+  """
+  resetToken_not: String
+  """
+  All values that are contained in given list.
+  """
+  resetToken_in: [String!]
+  """
+  All values that are not contained in given list.
+  """
+  resetToken_not_in: [String!]
+  """
+  All values less than the given value.
+  """
+  resetToken_lt: String
+  """
+  All values less than or equal the given value.
+  """
+  resetToken_lte: String
+  """
+  All values greater than the given value.
+  """
+  resetToken_gt: String
+  """
+  All values greater than or equal the given value.
+  """
+  resetToken_gte: String
+  """
+  All values containing the given string.
+  """
+  resetToken_contains: String
+  """
+  All values not containing the given string.
+  """
+  resetToken_not_contains: String
+  """
+  All values starting with the given string.
+  """
+  resetToken_starts_with: String
+  """
+  All values not starting with the given string.
+  """
+  resetToken_not_starts_with: String
+  """
+  All values ending with the given string.
+  """
+  resetToken_ends_with: String
+  """
+  All values not ending with the given string.
+  """
+  resetToken_not_ends_with: String
+  resetExpires: DateTime
+  """
+  All values that are not equal to given value.
+  """
+  resetExpires_not: DateTime
+  """
+  All values that are contained in given list.
+  """
+  resetExpires_in: [DateTime!]
+  """
+  All values that are not contained in given list.
+  """
+  resetExpires_not_in: [DateTime!]
+  """
+  All values less than the given value.
+  """
+  resetExpires_lt: DateTime
+  """
+  All values less than or equal the given value.
+  """
+  resetExpires_lte: DateTime
+  """
+  All values greater than the given value.
+  """
+  resetExpires_gt: DateTime
+  """
+  All values greater than or equal the given value.
+  """
+  resetExpires_gte: DateTime
+  deletedAt: DateTime
+  """
+  All values that are not equal to given value.
+  """
+  deletedAt_not: DateTime
+  """
+  All values that are contained in given list.
+  """
+  deletedAt_in: [DateTime!]
+  """
+  All values that are not contained in given list.
+  """
+  deletedAt_not_in: [DateTime!]
+  """
+  All values less than the given value.
+  """
+  deletedAt_lt: DateTime
+  """
+  All values less than or equal the given value.
+  """
+  deletedAt_lte: DateTime
+  """
+  All values greater than the given value.
+  """
+  deletedAt_gt: DateTime
+  """
+  All values greater than or equal the given value.
+  """
+  deletedAt_gte: DateTime
+  lastLogin: DateTime
+  """
+  All values that are not equal to given value.
+  """
+  lastLogin_not: DateTime
+  """
+  All values that are contained in given list.
+  """
+  lastLogin_in: [DateTime!]
+  """
+  All values that are not contained in given list.
+  """
+  lastLogin_not_in: [DateTime!]
+  """
+  All values less than the given value.
+  """
+  lastLogin_lt: DateTime
+  """
+  All values less than or equal the given value.
+  """
+  lastLogin_lte: DateTime
+  """
+  All values greater than the given value.
+  """
+  lastLogin_gt: DateTime
+  """
+  All values greater than or equal the given value.
+  """
+  lastLogin_gte: DateTime
+  joinedAt: DateTime
+  """
+  All values that are not equal to given value.
+  """
+  joinedAt_not: DateTime
+  """
+  All values that are contained in given list.
+  """
+  joinedAt_in: [DateTime!]
+  """
+  All values that are not contained in given list.
+  """
+  joinedAt_not_in: [DateTime!]
+  """
+  All values less than the given value.
+  """
+  joinedAt_lt: DateTime
+  """
+  All values less than or equal the given value.
+  """
+  joinedAt_lte: DateTime
+  """
+  All values greater than the given value.
+  """
+  joinedAt_gt: DateTime
+  """
+  All values greater than or equal the given value.
+  """
+  joinedAt_gte: DateTime
+  roles_every: RoleWhereInput
+  roles_some: RoleWhereInput
+  roles_none: RoleWhereInput
+}
+
+enum UserOrderByInput {
+  id_ASC
+  id_DESC
+  email_ASC
+  email_DESC
+  password_ASC
+  password_DESC
+  name_ASC
+  name_DESC
+  inviteToken_ASC
+  inviteToken_DESC
+  inviteAccepted_ASC
+  inviteAccepted_DESC
+  emailConfirmed_ASC
+  emailConfirmed_DESC
+  emailConfirmToken_ASC
+  emailConfirmToken_DESC
+  resetToken_ASC
+  resetToken_DESC
+  resetExpires_ASC
+  resetExpires_DESC
+  deletedAt_ASC
+  deletedAt_DESC
+  lastLogin_ASC
+  lastLogin_DESC
+  joinedAt_ASC
+  joinedAt_DESC
+  updatedAt_ASC
+  updatedAt_DESC
+  createdAt_ASC
+  createdAt_DESC
+}
+
+type Post implements Node {
+  id: ID!
+  title: String!
+  name: String!
+  url: String
+  bodyHtml: String
+  bodyJson: Json
+  summary: String
+  options: Json!
+  images(where: FileWhereInput, orderBy: FileOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [File!]
+  files(where: FileWhereInput, orderBy: FileOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [File!]
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  tags(where: TagWhereInput, orderBy: TagOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Tag!]
+  user(where: UserWhereInput): User!
+  roles(where: RoleWhereInput, orderBy: RoleOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Role!]
+}
+
+input PostWhereInput {
+  """
+  Logical AND on all given filters.
+  """
+  AND: [PostWhereInput!]
+  """
+  Logical OR on all given filters.
+  """
+  OR: [PostWhereInput!]
+  """
+  Logical NOT on all given filters combined by AND.
+  """
+  NOT: [PostWhereInput!]
+  id: ID
+  """
+  All values that are not equal to given value.
+  """
+  id_not: ID
+  """
+  All values that are contained in given list.
+  """
+  id_in: [ID!]
+  """
+  All values that are not contained in given list.
+  """
+  id_not_in: [ID!]
+  """
+  All values less than the given value.
+  """
+  id_lt: ID
+  """
+  All values less than or equal the given value.
+  """
+  id_lte: ID
+  """
+  All values greater than the given value.
+  """
+  id_gt: ID
+  """
+  All values greater than or equal the given value.
+  """
+  id_gte: ID
+  """
+  All values containing the given string.
+  """
+  id_contains: ID
+  """
+  All values not containing the given string.
+  """
+  id_not_contains: ID
+  """
+  All values starting with the given string.
+  """
+  id_starts_with: ID
+  """
+  All values not starting with the given string.
+  """
+  id_not_starts_with: ID
+  """
+  All values ending with the given string.
+  """
+  id_ends_with: ID
+  """
+  All values not ending with the given string.
+  """
+  id_not_ends_with: ID
+  title: String
+  """
+  All values that are not equal to given value.
+  """
+  title_not: String
+  """
+  All values that are contained in given list.
+  """
+  title_in: [String!]
+  """
+  All values that are not contained in given list.
+  """
+  title_not_in: [String!]
+  """
+  All values less than the given value.
+  """
+  title_lt: String
+  """
+  All values less than or equal the given value.
+  """
+  title_lte: String
+  """
+  All values greater than the given value.
+  """
+  title_gt: String
+  """
+  All values greater than or equal the given value.
+  """
+  title_gte: String
+  """
+  All values containing the given string.
+  """
+  title_contains: String
+  """
+  All values not containing the given string.
+  """
+  title_not_contains: String
+  """
+  All values starting with the given string.
+  """
+  title_starts_with: String
+  """
+  All values not starting with the given string.
+  """
+  title_not_starts_with: String
+  """
+  All values ending with the given string.
+  """
+  title_ends_with: String
+  """
+  All values not ending with the given string.
+  """
+  title_not_ends_with: String
+  name: String
+  """
+  All values that are not equal to given value.
+  """
+  name_not: String
+  """
+  All values that are contained in given list.
+  """
+  name_in: [String!]
+  """
+  All values that are not contained in given list.
+  """
+  name_not_in: [String!]
+  """
+  All values less than the given value.
+  """
+  name_lt: String
+  """
+  All values less than or equal the given value.
+  """
+  name_lte: String
+  """
+  All values greater than the given value.
+  """
+  name_gt: String
+  """
+  All values greater than or equal the given value.
+  """
+  name_gte: String
+  """
+  All values containing the given string.
+  """
+  name_contains: String
+  """
+  All values not containing the given string.
+  """
+  name_not_contains: String
+  """
+  All values starting with the given string.
+  """
+  name_starts_with: String
+  """
+  All values not starting with the given string.
+  """
+  name_not_starts_with: String
+  """
+  All values ending with the given string.
+  """
+  name_ends_with: String
+  """
+  All values not ending with the given string.
+  """
+  name_not_ends_with: String
+  url: String
+  """
+  All values that are not equal to given value.
+  """
+  url_not: String
+  """
+  All values that are contained in given list.
+  """
+  url_in: [String!]
+  """
+  All values that are not contained in given list.
+  """
+  url_not_in: [String!]
+  """
+  All values less than the given value.
+  """
+  url_lt: String
+  """
+  All values less than or equal the given value.
+  """
+  url_lte: String
+  """
+  All values greater than the given value.
+  """
+  url_gt: String
+  """
+  All values greater than or equal the given value.
+  """
+  url_gte: String
+  """
+  All values containing the given string.
+  """
+  url_contains: String
+  """
+  All values not containing the given string.
+  """
+  url_not_contains: String
+  """
+  All values starting with the given string.
+  """
+  url_starts_with: String
+  """
+  All values not starting with the given string.
+  """
+  url_not_starts_with: String
+  """
+  All values ending with the given string.
+  """
+  url_ends_with: String
+  """
+  All values not ending with the given string.
+  """
+  url_not_ends_with: String
+  bodyHtml: String
+  """
+  All values that are not equal to given value.
+  """
+  bodyHtml_not: String
+  """
+  All values that are contained in given list.
+  """
+  bodyHtml_in: [String!]
+  """
+  All values that are not contained in given list.
+  """
+  bodyHtml_not_in: [String!]
+  """
+  All values less than the given value.
+  """
+  bodyHtml_lt: String
+  """
+  All values less than or equal the given value.
+  """
+  bodyHtml_lte: String
+  """
+  All values greater than the given value.
+  """
+  bodyHtml_gt: String
+  """
+  All values greater than or equal the given value.
+  """
+  bodyHtml_gte: String
+  """
+  All values containing the given string.
+  """
+  bodyHtml_contains: String
+  """
+  All values not containing the given string.
+  """
+  bodyHtml_not_contains: String
+  """
+  All values starting with the given string.
+  """
+  bodyHtml_starts_with: String
+  """
+  All values not starting with the given string.
+  """
+  bodyHtml_not_starts_with: String
+  """
+  All values ending with the given string.
+  """
+  bodyHtml_ends_with: String
+  """
+  All values not ending with the given string.
+  """
+  bodyHtml_not_ends_with: String
+  summary: String
+  """
+  All values that are not equal to given value.
+  """
+  summary_not: String
+  """
+  All values that are contained in given list.
+  """
+  summary_in: [String!]
+  """
+  All values that are not contained in given list.
+  """
+  summary_not_in: [String!]
+  """
+  All values less than the given value.
+  """
+  summary_lt: String
+  """
+  All values less than or equal the given value.
+  """
+  summary_lte: String
+  """
+  All values greater than the given value.
+  """
+  summary_gt: String
+  """
+  All values greater than or equal the given value.
+  """
+  summary_gte: String
+  """
+  All values containing the given string.
+  """
+  summary_contains: String
+  """
+  All values not containing the given string.
+  """
+  summary_not_contains: String
+  """
+  All values starting with the given string.
+  """
+  summary_starts_with: String
+  """
+  All values not starting with the given string.
+  """
+  summary_not_starts_with: String
+  """
+  All values ending with the given string.
+  """
+  summary_ends_with: String
+  """
+  All values not ending with the given string.
+  """
+  summary_not_ends_with: String
+  createdAt: DateTime
+  """
+  All values that are not equal to given value.
+  """
+  createdAt_not: DateTime
+  """
+  All values that are contained in given list.
+  """
+  createdAt_in: [DateTime!]
+  """
+  All values that are not contained in given list.
+  """
+  createdAt_not_in: [DateTime!]
+  """
+  All values less than the given value.
+  """
+  createdAt_lt: DateTime
+  """
+  All values less than or equal the given value.
+  """
+  createdAt_lte: DateTime
+  """
+  All values greater than the given value.
+  """
+  createdAt_gt: DateTime
+  """
+  All values greater than or equal the given value.
+  """
+  createdAt_gte: DateTime
+  updatedAt: DateTime
+  """
+  All values that are not equal to given value.
+  """
+  updatedAt_not: DateTime
+  """
+  All values that are contained in given list.
+  """
+  updatedAt_in: [DateTime!]
+  """
+  All values that are not contained in given list.
+  """
+  updatedAt_not_in: [DateTime!]
+  """
+  All values less than the given value.
+  """
+  updatedAt_lt: DateTime
+  """
+  All values less than or equal the given value.
+  """
+  updatedAt_lte: DateTime
+  """
+  All values greater than the given value.
+  """
+  updatedAt_gt: DateTime
+  """
+  All values greater than or equal the given value.
+  """
+  updatedAt_gte: DateTime
+  images_every: FileWhereInput
+  images_some: FileWhereInput
+  images_none: FileWhereInput
+  files_every: FileWhereInput
+  files_some: FileWhereInput
+  files_none: FileWhereInput
+  tags_every: TagWhereInput
+  tags_some: TagWhereInput
+  tags_none: TagWhereInput
+  user: UserWhereInput
+  roles_every: RoleWhereInput
+  roles_some: RoleWhereInput
+  roles_none: RoleWhereInput
+}
+
+enum PostOrderByInput {
+  id_ASC
+  id_DESC
+  title_ASC
+  title_DESC
+  name_ASC
+  name_DESC
+  url_ASC
+  url_DESC
+  bodyHtml_ASC
+  bodyHtml_DESC
+  bodyJson_ASC
+  bodyJson_DESC
+  summary_ASC
+  summary_DESC
+  options_ASC
+  options_DESC
+  createdAt_ASC
+  createdAt_DESC
+  updatedAt_ASC
+  updatedAt_DESC
+}
+
+input RoleWhereInput {
+  """
+  Logical AND on all given filters.
+  """
+  AND: [RoleWhereInput!]
+  """
+  Logical OR on all given filters.
+  """
+  OR: [RoleWhereInput!]
+  """
+  Logical NOT on all given filters combined by AND.
+  """
+  NOT: [RoleWhereInput!]
+  id: ID
+  """
+  All values that are not equal to given value.
+  """
+  id_not: ID
+  """
+  All values that are contained in given list.
+  """
+  id_in: [ID!]
+  """
+  All values that are not contained in given list.
+  """
+  id_not_in: [ID!]
+  """
+  All values less than the given value.
+  """
+  id_lt: ID
+  """
+  All values less than or equal the given value.
+  """
+  id_lte: ID
+  """
+  All values greater than the given value.
+  """
+  id_gt: ID
+  """
+  All values greater than or equal the given value.
+  """
+  id_gte: ID
+  """
+  All values containing the given string.
+  """
+  id_contains: ID
+  """
+  All values not containing the given string.
+  """
+  id_not_contains: ID
+  """
+  All values starting with the given string.
+  """
+  id_starts_with: ID
+  """
+  All values not starting with the given string.
+  """
+  id_not_starts_with: ID
+  """
+  All values ending with the given string.
+  """
+  id_ends_with: ID
+  """
+  All values not ending with the given string.
+  """
+  id_not_ends_with: ID
+  name: String
+  """
+  All values that are not equal to given value.
+  """
+  name_not: String
+  """
+  All values that are contained in given list.
+  """
+  name_in: [String!]
+  """
+  All values that are not contained in given list.
+  """
+  name_not_in: [String!]
+  """
+  All values less than the given value.
+  """
+  name_lt: String
+  """
+  All values less than or equal the given value.
+  """
+  name_lte: String
+  """
+  All values greater than the given value.
+  """
+  name_gt: String
+  """
+  All values greater than or equal the given value.
+  """
+  name_gte: String
+  """
+  All values containing the given string.
+  """
+  name_contains: String
+  """
+  All values not containing the given string.
+  """
+  name_not_contains: String
+  """
+  All values starting with the given string.
+  """
+  name_starts_with: String
+  """
+  All values not starting with the given string.
+  """
+  name_not_starts_with: String
+  """
+  All values ending with the given string.
+  """
+  name_ends_with: String
+  """
+  All values not ending with the given string.
+  """
+  name_not_ends_with: String
+  title: String
+  """
+  All values that are not equal to given value.
+  """
+  title_not: String
+  """
+  All values that are contained in given list.
+  """
+  title_in: [String!]
+  """
+  All values that are not contained in given list.
+  """
+  title_not_in: [String!]
+  """
+  All values less than the given value.
+  """
+  title_lt: String
+  """
+  All values less than or equal the given value.
+  """
+  title_lte: String
+  """
+  All values greater than the given value.
+  """
+  title_gt: String
+  """
+  All values greater than or equal the given value.
+  """
+  title_gte: String
+  """
+  All values containing the given string.
+  """
+  title_contains: String
+  """
+  All values not containing the given string.
+  """
+  title_not_contains: String
+  """
+  All values starting with the given string.
+  """
+  title_starts_with: String
+  """
+  All values not starting with the given string.
+  """
+  title_not_starts_with: String
+  """
+  All values ending with the given string.
+  """
+  title_ends_with: String
+  """
+  All values not ending with the given string.
+  """
+  title_not_ends_with: String
+  description: String
+  """
+  All values that are not equal to given value.
+  """
+  description_not: String
+  """
+  All values that are contained in given list.
+  """
+  description_in: [String!]
+  """
+  All values that are not contained in given list.
+  """
+  description_not_in: [String!]
+  """
+  All values less than the given value.
+  """
+  description_lt: String
+  """
+  All values less than or equal the given value.
+  """
+  description_lte: String
+  """
+  All values greater than the given value.
+  """
+  description_gt: String
+  """
+  All values greater than or equal the given value.
+  """
+  description_gte: String
+  """
+  All values containing the given string.
+  """
+  description_contains: String
+  """
+  All values not containing the given string.
+  """
+  description_not_contains: String
+  """
+  All values starting with the given string.
+  """
+  description_starts_with: String
+  """
+  All values not starting with the given string.
+  """
+  description_not_starts_with: String
+  """
+  All values ending with the given string.
+  """
+  description_ends_with: String
+  """
+  All values not ending with the given string.
+  """
+  description_not_ends_with: String
+  roles_every: RoleWhereInput
+  roles_some: RoleWhereInput
+  roles_none: RoleWhereInput
+  permissions_every: PermissionWhereInput
+  permissions_some: PermissionWhereInput
+  permissions_none: PermissionWhereInput
+}
+
+enum RoleOrderByInput {
+  id_ASC
+  id_DESC
+  name_ASC
+  name_DESC
+  title_ASC
+  title_DESC
+  description_ASC
+  description_DESC
+  updatedAt_ASC
+  updatedAt_DESC
+  createdAt_ASC
+  createdAt_DESC
+}
+
+type Tag implements Node {
+  id: ID!
+  label: String!
+  icon: String
+  description: String
+}
+
+input TagWhereInput {
+  """
+  Logical AND on all given filters.
+  """
+  AND: [TagWhereInput!]
+  """
+  Logical OR on all given filters.
+  """
+  OR: [TagWhereInput!]
+  """
+  Logical NOT on all given filters combined by AND.
+  """
+  NOT: [TagWhereInput!]
+  id: ID
+  """
+  All values that are not equal to given value.
+  """
+  id_not: ID
+  """
+  All values that are contained in given list.
+  """
+  id_in: [ID!]
+  """
+  All values that are not contained in given list.
+  """
+  id_not_in: [ID!]
+  """
+  All values less than the given value.
+  """
+  id_lt: ID
+  """
+  All values less than or equal the given value.
+  """
+  id_lte: ID
+  """
+  All values greater than the given value.
+  """
+  id_gt: ID
+  """
+  All values greater than or equal the given value.
+  """
+  id_gte: ID
+  """
+  All values containing the given string.
+  """
+  id_contains: ID
+  """
+  All values not containing the given string.
+  """
+  id_not_contains: ID
+  """
+  All values starting with the given string.
+  """
+  id_starts_with: ID
+  """
+  All values not starting with the given string.
+  """
+  id_not_starts_with: ID
+  """
+  All values ending with the given string.
+  """
+  id_ends_with: ID
+  """
+  All values not ending with the given string.
+  """
+  id_not_ends_with: ID
+  label: String
+  """
+  All values that are not equal to given value.
+  """
+  label_not: String
+  """
+  All values that are contained in given list.
+  """
+  label_in: [String!]
+  """
+  All values that are not contained in given list.
+  """
+  label_not_in: [String!]
+  """
+  All values less than the given value.
+  """
+  label_lt: String
+  """
+  All values less than or equal the given value.
+  """
+  label_lte: String
+  """
+  All values greater than the given value.
+  """
+  label_gt: String
+  """
+  All values greater than or equal the given value.
+  """
+  label_gte: String
+  """
+  All values containing the given string.
+  """
+  label_contains: String
+  """
+  All values not containing the given string.
+  """
+  label_not_contains: String
+  """
+  All values starting with the given string.
+  """
+  label_starts_with: String
+  """
+  All values not starting with the given string.
+  """
+  label_not_starts_with: String
+  """
+  All values ending with the given string.
+  """
+  label_ends_with: String
+  """
+  All values not ending with the given string.
+  """
+  label_not_ends_with: String
+  icon: String
+  """
+  All values that are not equal to given value.
+  """
+  icon_not: String
+  """
+  All values that are contained in given list.
+  """
+  icon_in: [String!]
+  """
+  All values that are not contained in given list.
+  """
+  icon_not_in: [String!]
+  """
+  All values less than the given value.
+  """
+  icon_lt: String
+  """
+  All values less than or equal the given value.
+  """
+  icon_lte: String
+  """
+  All values greater than the given value.
+  """
+  icon_gt: String
+  """
+  All values greater than or equal the given value.
+  """
+  icon_gte: String
+  """
+  All values containing the given string.
+  """
+  icon_contains: String
+  """
+  All values not containing the given string.
+  """
+  icon_not_contains: String
+  """
+  All values starting with the given string.
+  """
+  icon_starts_with: String
+  """
+  All values not starting with the given string.
+  """
+  icon_not_starts_with: String
+  """
+  All values ending with the given string.
+  """
+  icon_ends_with: String
+  """
+  All values not ending with the given string.
+  """
+  icon_not_ends_with: String
+  description: String
+  """
+  All values that are not equal to given value.
+  """
+  description_not: String
+  """
+  All values that are contained in given list.
+  """
+  description_in: [String!]
+  """
+  All values that are not contained in given list.
+  """
+  description_not_in: [String!]
+  """
+  All values less than the given value.
+  """
+  description_lt: String
+  """
+  All values less than or equal the given value.
+  """
+  description_lte: String
+  """
+  All values greater than the given value.
+  """
+  description_gt: String
+  """
+  All values greater than or equal the given value.
+  """
+  description_gte: String
+  """
+  All values containing the given string.
+  """
+  description_contains: String
+  """
+  All values not containing the given string.
+  """
+  description_not_contains: String
+  """
+  All values starting with the given string.
+  """
+  description_starts_with: String
+  """
+  All values not starting with the given string.
+  """
+  description_not_starts_with: String
+  """
+  All values ending with the given string.
+  """
+  description_ends_with: String
+  """
+  All values not ending with the given string.
+  """
+  description_not_ends_with: String
+}
+
+enum TagOrderByInput {
+  id_ASC
+  id_DESC
+  label_ASC
+  label_DESC
+  icon_ASC
+  icon_DESC
+  description_ASC
+  description_DESC
+  updatedAt_ASC
+  updatedAt_DESC
+  createdAt_ASC
+  createdAt_DESC
+}
+
+type File implements Node {
+  id: ID!
+  uuid: String!
+  filename: String!
+  mimetype: String!
+  encoding: String!
+  etag: String
+  location: String!
+  s3Key: String
+  s3VersionId: String
+  s3Bucket: String
+  options: Json!
+  type: FileType!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  tags(where: TagWhereInput, orderBy: TagOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Tag!]
+  user(where: UserWhereInput): User!
+  roles(where: RoleWhereInput, orderBy: RoleOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Role!]
+}
+
+input FileWhereInput {
+  """
+  Logical AND on all given filters.
+  """
+  AND: [FileWhereInput!]
+  """
+  Logical OR on all given filters.
+  """
+  OR: [FileWhereInput!]
+  """
+  Logical NOT on all given filters combined by AND.
+  """
+  NOT: [FileWhereInput!]
+  id: ID
+  """
+  All values that are not equal to given value.
+  """
+  id_not: ID
+  """
+  All values that are contained in given list.
+  """
+  id_in: [ID!]
+  """
+  All values that are not contained in given list.
+  """
+  id_not_in: [ID!]
+  """
+  All values less than the given value.
+  """
+  id_lt: ID
+  """
+  All values less than or equal the given value.
+  """
+  id_lte: ID
+  """
+  All values greater than the given value.
+  """
+  id_gt: ID
+  """
+  All values greater than or equal the given value.
+  """
+  id_gte: ID
+  """
+  All values containing the given string.
+  """
+  id_contains: ID
+  """
+  All values not containing the given string.
+  """
+  id_not_contains: ID
+  """
+  All values starting with the given string.
+  """
+  id_starts_with: ID
+  """
+  All values not starting with the given string.
+  """
+  id_not_starts_with: ID
+  """
+  All values ending with the given string.
+  """
+  id_ends_with: ID
+  """
+  All values not ending with the given string.
+  """
+  id_not_ends_with: ID
+  uuid: String
+  """
+  All values that are not equal to given value.
+  """
+  uuid_not: String
+  """
+  All values that are contained in given list.
+  """
+  uuid_in: [String!]
+  """
+  All values that are not contained in given list.
+  """
+  uuid_not_in: [String!]
+  """
+  All values less than the given value.
+  """
+  uuid_lt: String
+  """
+  All values less than or equal the given value.
+  """
+  uuid_lte: String
+  """
+  All values greater than the given value.
+  """
+  uuid_gt: String
+  """
+  All values greater than or equal the given value.
+  """
+  uuid_gte: String
+  """
+  All values containing the given string.
+  """
+  uuid_contains: String
+  """
+  All values not containing the given string.
+  """
+  uuid_not_contains: String
+  """
+  All values starting with the given string.
+  """
+  uuid_starts_with: String
+  """
+  All values not starting with the given string.
+  """
+  uuid_not_starts_with: String
+  """
+  All values ending with the given string.
+  """
+  uuid_ends_with: String
+  """
+  All values not ending with the given string.
+  """
+  uuid_not_ends_with: String
+  filename: String
+  """
+  All values that are not equal to given value.
+  """
+  filename_not: String
+  """
+  All values that are contained in given list.
+  """
+  filename_in: [String!]
+  """
+  All values that are not contained in given list.
+  """
+  filename_not_in: [String!]
+  """
+  All values less than the given value.
+  """
+  filename_lt: String
+  """
+  All values less than or equal the given value.
+  """
+  filename_lte: String
+  """
+  All values greater than the given value.
+  """
+  filename_gt: String
+  """
+  All values greater than or equal the given value.
+  """
+  filename_gte: String
+  """
+  All values containing the given string.
+  """
+  filename_contains: String
+  """
+  All values not containing the given string.
+  """
+  filename_not_contains: String
+  """
+  All values starting with the given string.
+  """
+  filename_starts_with: String
+  """
+  All values not starting with the given string.
+  """
+  filename_not_starts_with: String
+  """
+  All values ending with the given string.
+  """
+  filename_ends_with: String
+  """
+  All values not ending with the given string.
+  """
+  filename_not_ends_with: String
+  mimetype: String
+  """
+  All values that are not equal to given value.
+  """
+  mimetype_not: String
+  """
+  All values that are contained in given list.
+  """
+  mimetype_in: [String!]
+  """
+  All values that are not contained in given list.
+  """
+  mimetype_not_in: [String!]
+  """
+  All values less than the given value.
+  """
+  mimetype_lt: String
+  """
+  All values less than or equal the given value.
+  """
+  mimetype_lte: String
+  """
+  All values greater than the given value.
+  """
+  mimetype_gt: String
+  """
+  All values greater than or equal the given value.
+  """
+  mimetype_gte: String
+  """
+  All values containing the given string.
+  """
+  mimetype_contains: String
+  """
+  All values not containing the given string.
+  """
+  mimetype_not_contains: String
+  """
+  All values starting with the given string.
+  """
+  mimetype_starts_with: String
+  """
+  All values not starting with the given string.
+  """
+  mimetype_not_starts_with: String
+  """
+  All values ending with the given string.
+  """
+  mimetype_ends_with: String
+  """
+  All values not ending with the given string.
+  """
+  mimetype_not_ends_with: String
+  encoding: String
+  """
+  All values that are not equal to given value.
+  """
+  encoding_not: String
+  """
+  All values that are contained in given list.
+  """
+  encoding_in: [String!]
+  """
+  All values that are not contained in given list.
+  """
+  encoding_not_in: [String!]
+  """
+  All values less than the given value.
+  """
+  encoding_lt: String
+  """
+  All values less than or equal the given value.
+  """
+  encoding_lte: String
+  """
+  All values greater than the given value.
+  """
+  encoding_gt: String
+  """
+  All values greater than or equal the given value.
+  """
+  encoding_gte: String
+  """
+  All values containing the given string.
+  """
+  encoding_contains: String
+  """
+  All values not containing the given string.
+  """
+  encoding_not_contains: String
+  """
+  All values starting with the given string.
+  """
+  encoding_starts_with: String
+  """
+  All values not starting with the given string.
+  """
+  encoding_not_starts_with: String
+  """
+  All values ending with the given string.
+  """
+  encoding_ends_with: String
+  """
+  All values not ending with the given string.
+  """
+  encoding_not_ends_with: String
+  etag: String
+  """
+  All values that are not equal to given value.
+  """
+  etag_not: String
+  """
+  All values that are contained in given list.
+  """
+  etag_in: [String!]
+  """
+  All values that are not contained in given list.
+  """
+  etag_not_in: [String!]
+  """
+  All values less than the given value.
+  """
+  etag_lt: String
+  """
+  All values less than or equal the given value.
+  """
+  etag_lte: String
+  """
+  All values greater than the given value.
+  """
+  etag_gt: String
+  """
+  All values greater than or equal the given value.
+  """
+  etag_gte: String
+  """
+  All values containing the given string.
+  """
+  etag_contains: String
+  """
+  All values not containing the given string.
+  """
+  etag_not_contains: String
+  """
+  All values starting with the given string.
+  """
+  etag_starts_with: String
+  """
+  All values not starting with the given string.
+  """
+  etag_not_starts_with: String
+  """
+  All values ending with the given string.
+  """
+  etag_ends_with: String
+  """
+  All values not ending with the given string.
+  """
+  etag_not_ends_with: String
+  location: String
+  """
+  All values that are not equal to given value.
+  """
+  location_not: String
+  """
+  All values that are contained in given list.
+  """
+  location_in: [String!]
+  """
+  All values that are not contained in given list.
+  """
+  location_not_in: [String!]
+  """
+  All values less than the given value.
+  """
+  location_lt: String
+  """
+  All values less than or equal the given value.
+  """
+  location_lte: String
+  """
+  All values greater than the given value.
+  """
+  location_gt: String
+  """
+  All values greater than or equal the given value.
+  """
+  location_gte: String
+  """
+  All values containing the given string.
+  """
+  location_contains: String
+  """
+  All values not containing the given string.
+  """
+  location_not_contains: String
+  """
+  All values starting with the given string.
+  """
+  location_starts_with: String
+  """
+  All values not starting with the given string.
+  """
+  location_not_starts_with: String
+  """
+  All values ending with the given string.
+  """
+  location_ends_with: String
+  """
+  All values not ending with the given string.
+  """
+  location_not_ends_with: String
+  s3Key: String
+  """
+  All values that are not equal to given value.
+  """
+  s3Key_not: String
+  """
+  All values that are contained in given list.
+  """
+  s3Key_in: [String!]
+  """
+  All values that are not contained in given list.
+  """
+  s3Key_not_in: [String!]
+  """
+  All values less than the given value.
+  """
+  s3Key_lt: String
+  """
+  All values less than or equal the given value.
+  """
+  s3Key_lte: String
+  """
+  All values greater than the given value.
+  """
+  s3Key_gt: String
+  """
+  All values greater than or equal the given value.
+  """
+  s3Key_gte: String
+  """
+  All values containing the given string.
+  """
+  s3Key_contains: String
+  """
+  All values not containing the given string.
+  """
+  s3Key_not_contains: String
+  """
+  All values starting with the given string.
+  """
+  s3Key_starts_with: String
+  """
+  All values not starting with the given string.
+  """
+  s3Key_not_starts_with: String
+  """
+  All values ending with the given string.
+  """
+  s3Key_ends_with: String
+  """
+  All values not ending with the given string.
+  """
+  s3Key_not_ends_with: String
+  s3VersionId: String
+  """
+  All values that are not equal to given value.
+  """
+  s3VersionId_not: String
+  """
+  All values that are contained in given list.
+  """
+  s3VersionId_in: [String!]
+  """
+  All values that are not contained in given list.
+  """
+  s3VersionId_not_in: [String!]
+  """
+  All values less than the given value.
+  """
+  s3VersionId_lt: String
+  """
+  All values less than or equal the given value.
+  """
+  s3VersionId_lte: String
+  """
+  All values greater than the given value.
+  """
+  s3VersionId_gt: String
+  """
+  All values greater than or equal the given value.
+  """
+  s3VersionId_gte: String
+  """
+  All values containing the given string.
+  """
+  s3VersionId_contains: String
+  """
+  All values not containing the given string.
+  """
+  s3VersionId_not_contains: String
+  """
+  All values starting with the given string.
+  """
+  s3VersionId_starts_with: String
+  """
+  All values not starting with the given string.
+  """
+  s3VersionId_not_starts_with: String
+  """
+  All values ending with the given string.
+  """
+  s3VersionId_ends_with: String
+  """
+  All values not ending with the given string.
+  """
+  s3VersionId_not_ends_with: String
+  s3Bucket: String
+  """
+  All values that are not equal to given value.
+  """
+  s3Bucket_not: String
+  """
+  All values that are contained in given list.
+  """
+  s3Bucket_in: [String!]
+  """
+  All values that are not contained in given list.
+  """
+  s3Bucket_not_in: [String!]
+  """
+  All values less than the given value.
+  """
+  s3Bucket_lt: String
+  """
+  All values less than or equal the given value.
+  """
+  s3Bucket_lte: String
+  """
+  All values greater than the given value.
+  """
+  s3Bucket_gt: String
+  """
+  All values greater than or equal the given value.
+  """
+  s3Bucket_gte: String
+  """
+  All values containing the given string.
+  """
+  s3Bucket_contains: String
+  """
+  All values not containing the given string.
+  """
+  s3Bucket_not_contains: String
+  """
+  All values starting with the given string.
+  """
+  s3Bucket_starts_with: String
+  """
+  All values not starting with the given string.
+  """
+  s3Bucket_not_starts_with: String
+  """
+  All values ending with the given string.
+  """
+  s3Bucket_ends_with: String
+  """
+  All values not ending with the given string.
+  """
+  s3Bucket_not_ends_with: String
+  type: FileType
+  """
+  All values that are not equal to given value.
+  """
+  type_not: FileType
+  """
+  All values that are contained in given list.
+  """
+  type_in: [FileType!]
+  """
+  All values that are not contained in given list.
+  """
+  type_not_in: [FileType!]
+  createdAt: DateTime
+  """
+  All values that are not equal to given value.
+  """
+  createdAt_not: DateTime
+  """
+  All values that are contained in given list.
+  """
+  createdAt_in: [DateTime!]
+  """
+  All values that are not contained in given list.
+  """
+  createdAt_not_in: [DateTime!]
+  """
+  All values less than the given value.
+  """
+  createdAt_lt: DateTime
+  """
+  All values less than or equal the given value.
+  """
+  createdAt_lte: DateTime
+  """
+  All values greater than the given value.
+  """
+  createdAt_gt: DateTime
+  """
+  All values greater than or equal the given value.
+  """
+  createdAt_gte: DateTime
+  updatedAt: DateTime
+  """
+  All values that are not equal to given value.
+  """
+  updatedAt_not: DateTime
+  """
+  All values that are contained in given list.
+  """
+  updatedAt_in: [DateTime!]
+  """
+  All values that are not contained in given list.
+  """
+  updatedAt_not_in: [DateTime!]
+  """
+  All values less than the given value.
+  """
+  updatedAt_lt: DateTime
+  """
+  All values less than or equal the given value.
+  """
+  updatedAt_lte: DateTime
+  """
+  All values greater than the given value.
+  """
+  updatedAt_gt: DateTime
+  """
+  All values greater than or equal the given value.
+  """
+  updatedAt_gte: DateTime
+  tags_every: TagWhereInput
+  tags_some: TagWhereInput
+  tags_none: TagWhereInput
+  user: UserWhereInput
+  roles_every: RoleWhereInput
+  roles_some: RoleWhereInput
+  roles_none: RoleWhereInput
+}
+
+enum FileOrderByInput {
+  id_ASC
+  id_DESC
+  uuid_ASC
+  uuid_DESC
+  filename_ASC
+  filename_DESC
+  mimetype_ASC
+  mimetype_DESC
+  encoding_ASC
+  encoding_DESC
+  etag_ASC
+  etag_DESC
+  location_ASC
+  location_DESC
+  s3Key_ASC
+  s3Key_DESC
+  s3VersionId_ASC
+  s3VersionId_DESC
+  s3Bucket_ASC
+  s3Bucket_DESC
+  options_ASC
+  options_DESC
+  type_ASC
+  type_DESC
+  createdAt_ASC
+  createdAt_DESC
+  updatedAt_ASC
+  updatedAt_DESC
+}
+
+type SliderItem implements Node {
+  id: ID!
+  title: String
+  subtitle: String
+  description: String
+  action: Json
+  photoCredit: String
+  options: Json
+  image(where: FileWhereInput): File
+  post(where: PostWhereInput): Post
+}
+
+input SliderItemWhereInput {
+  """
+  Logical AND on all given filters.
+  """
+  AND: [SliderItemWhereInput!]
+  """
+  Logical OR on all given filters.
+  """
+  OR: [SliderItemWhereInput!]
+  """
+  Logical NOT on all given filters combined by AND.
+  """
+  NOT: [SliderItemWhereInput!]
+  id: ID
+  """
+  All values that are not equal to given value.
+  """
+  id_not: ID
+  """
+  All values that are contained in given list.
+  """
+  id_in: [ID!]
+  """
+  All values that are not contained in given list.
+  """
+  id_not_in: [ID!]
+  """
+  All values less than the given value.
+  """
+  id_lt: ID
+  """
+  All values less than or equal the given value.
+  """
+  id_lte: ID
+  """
+  All values greater than the given value.
+  """
+  id_gt: ID
+  """
+  All values greater than or equal the given value.
+  """
+  id_gte: ID
+  """
+  All values containing the given string.
+  """
+  id_contains: ID
+  """
+  All values not containing the given string.
+  """
+  id_not_contains: ID
+  """
+  All values starting with the given string.
+  """
+  id_starts_with: ID
+  """
+  All values not starting with the given string.
+  """
+  id_not_starts_with: ID
+  """
+  All values ending with the given string.
+  """
+  id_ends_with: ID
+  """
+  All values not ending with the given string.
+  """
+  id_not_ends_with: ID
+  title: String
+  """
+  All values that are not equal to given value.
+  """
+  title_not: String
+  """
+  All values that are contained in given list.
+  """
+  title_in: [String!]
+  """
+  All values that are not contained in given list.
+  """
+  title_not_in: [String!]
+  """
+  All values less than the given value.
+  """
+  title_lt: String
+  """
+  All values less than or equal the given value.
+  """
+  title_lte: String
+  """
+  All values greater than the given value.
+  """
+  title_gt: String
+  """
+  All values greater than or equal the given value.
+  """
+  title_gte: String
+  """
+  All values containing the given string.
+  """
+  title_contains: String
+  """
+  All values not containing the given string.
+  """
+  title_not_contains: String
+  """
+  All values starting with the given string.
+  """
+  title_starts_with: String
+  """
+  All values not starting with the given string.
+  """
+  title_not_starts_with: String
+  """
+  All values ending with the given string.
+  """
+  title_ends_with: String
+  """
+  All values not ending with the given string.
+  """
+  title_not_ends_with: String
+  subtitle: String
+  """
+  All values that are not equal to given value.
+  """
+  subtitle_not: String
+  """
+  All values that are contained in given list.
+  """
+  subtitle_in: [String!]
+  """
+  All values that are not contained in given list.
+  """
+  subtitle_not_in: [String!]
+  """
+  All values less than the given value.
+  """
+  subtitle_lt: String
+  """
+  All values less than or equal the given value.
+  """
+  subtitle_lte: String
+  """
+  All values greater than the given value.
+  """
+  subtitle_gt: String
+  """
+  All values greater than or equal the given value.
+  """
+  subtitle_gte: String
+  """
+  All values containing the given string.
+  """
+  subtitle_contains: String
+  """
+  All values not containing the given string.
+  """
+  subtitle_not_contains: String
+  """
+  All values starting with the given string.
+  """
+  subtitle_starts_with: String
+  """
+  All values not starting with the given string.
+  """
+  subtitle_not_starts_with: String
+  """
+  All values ending with the given string.
+  """
+  subtitle_ends_with: String
+  """
+  All values not ending with the given string.
+  """
+  subtitle_not_ends_with: String
+  description: String
+  """
+  All values that are not equal to given value.
+  """
+  description_not: String
+  """
+  All values that are contained in given list.
+  """
+  description_in: [String!]
+  """
+  All values that are not contained in given list.
+  """
+  description_not_in: [String!]
+  """
+  All values less than the given value.
+  """
+  description_lt: String
+  """
+  All values less than or equal the given value.
+  """
+  description_lte: String
+  """
+  All values greater than the given value.
+  """
+  description_gt: String
+  """
+  All values greater than or equal the given value.
+  """
+  description_gte: String
+  """
+  All values containing the given string.
+  """
+  description_contains: String
+  """
+  All values not containing the given string.
+  """
+  description_not_contains: String
+  """
+  All values starting with the given string.
+  """
+  description_starts_with: String
+  """
+  All values not starting with the given string.
+  """
+  description_not_starts_with: String
+  """
+  All values ending with the given string.
+  """
+  description_ends_with: String
+  """
+  All values not ending with the given string.
+  """
+  description_not_ends_with: String
+  photoCredit: String
+  """
+  All values that are not equal to given value.
+  """
+  photoCredit_not: String
+  """
+  All values that are contained in given list.
+  """
+  photoCredit_in: [String!]
+  """
+  All values that are not contained in given list.
+  """
+  photoCredit_not_in: [String!]
+  """
+  All values less than the given value.
+  """
+  photoCredit_lt: String
+  """
+  All values less than or equal the given value.
+  """
+  photoCredit_lte: String
+  """
+  All values greater than the given value.
+  """
+  photoCredit_gt: String
+  """
+  All values greater than or equal the given value.
+  """
+  photoCredit_gte: String
+  """
+  All values containing the given string.
+  """
+  photoCredit_contains: String
+  """
+  All values not containing the given string.
+  """
+  photoCredit_not_contains: String
+  """
+  All values starting with the given string.
+  """
+  photoCredit_starts_with: String
+  """
+  All values not starting with the given string.
+  """
+  photoCredit_not_starts_with: String
+  """
+  All values ending with the given string.
+  """
+  photoCredit_ends_with: String
+  """
+  All values not ending with the given string.
+  """
+  photoCredit_not_ends_with: String
+  image: FileWhereInput
+  post: PostWhereInput
+}
+
+enum SliderItemOrderByInput {
+  id_ASC
+  id_DESC
+  title_ASC
+  title_DESC
+  subtitle_ASC
+  subtitle_DESC
+  description_ASC
+  description_DESC
+  action_ASC
+  action_DESC
+  photoCredit_ASC
+  photoCredit_DESC
+  options_ASC
+  options_DESC
+  updatedAt_ASC
+  updatedAt_DESC
+  createdAt_ASC
+  createdAt_DESC
+}
+
+input MenuWhereUniqueInput {
+  id: ID
+  name: String
+}
+
+input SliderWhereUniqueInput {
+  id: ID
+  name: String
+}
+
+input TimelineItemWhereUniqueInput {
+  id: ID
+}
+
+input MenuItemWhereUniqueInput {
+  id: ID
+}
+
+input PermissionWhereUniqueInput {
+  id: ID
+  name: String
+  title: String
+}
+
+input UserWhereUniqueInput {
+  id: ID
+  email: String
+}
+
+input PostWhereUniqueInput {
+  id: ID
+  name: String
+  url: String
+}
+
+input RoleWhereUniqueInput {
+  id: ID
+  name: String
+  title: String
+}
+
+input TagWhereUniqueInput {
+  id: ID
+  label: String
+}
+
+input FileWhereUniqueInput {
+  id: ID
+  uuid: String
+  location: String
+}
+
+input SliderItemWhereUniqueInput {
+  id: ID
+}
+
+"""
+A connection to a list of items.
+"""
+type MenuConnection {
+  """
+  Information to aid in pagination.
+  """
+  pageInfo: PageInfo!
+  """
+  A list of edges.
+  """
+  edges: [MenuEdge]!
+  aggregate: AggregateMenu!
+}
+
+"""
+A connection to a list of items.
+"""
+type SliderConnection {
+  """
+  Information to aid in pagination.
+  """
+  pageInfo: PageInfo!
+  """
+  A list of edges.
+  """
+  edges: [SliderEdge]!
+  aggregate: AggregateSlider!
+}
+
+"""
+A connection to a list of items.
+"""
+type TimelineItemConnection {
+  """
+  Information to aid in pagination.
+  """
+  pageInfo: PageInfo!
+  """
+  A list of edges.
+  """
+  edges: [TimelineItemEdge]!
+  aggregate: AggregateTimelineItem!
+}
+
+"""
+A connection to a list of items.
+"""
+type MenuItemConnection {
+  """
+  Information to aid in pagination.
+  """
+  pageInfo: PageInfo!
+  """
+  A list of edges.
+  """
+  edges: [MenuItemEdge]!
+  aggregate: AggregateMenuItem!
+}
+
+"""
+A connection to a list of items.
+"""
+type PermissionConnection {
+  """
+  Information to aid in pagination.
+  """
+  pageInfo: PageInfo!
+  """
+  A list of edges.
+  """
+  edges: [PermissionEdge]!
+  aggregate: AggregatePermission!
+}
+
+"""
+A connection to a list of items.
+"""
+type UserConnection {
+  """
+  Information to aid in pagination.
+  """
+  pageInfo: PageInfo!
+  """
+  A list of edges.
+  """
+  edges: [UserEdge]!
+  aggregate: AggregateUser!
+}
+
+"""
+A connection to a list of items.
+"""
+type PostConnection {
+  """
+  Information to aid in pagination.
+  """
+  pageInfo: PageInfo!
+  """
+  A list of edges.
+  """
+  edges: [PostEdge]!
+  aggregate: AggregatePost!
+}
+
+"""
+A connection to a list of items.
+"""
+type RoleConnection {
+  """
+  Information to aid in pagination.
+  """
+  pageInfo: PageInfo!
+  """
+  A list of edges.
+  """
+  edges: [RoleEdge]!
+  aggregate: AggregateRole!
+}
+
+"""
+A connection to a list of items.
+"""
+type TagConnection {
+  """
+  Information to aid in pagination.
+  """
+  pageInfo: PageInfo!
+  """
+  A list of edges.
+  """
+  edges: [TagEdge]!
+  aggregate: AggregateTag!
+}
+
+"""
+A connection to a list of items.
+"""
+type FileConnection {
+  """
+  Information to aid in pagination.
+  """
+  pageInfo: PageInfo!
+  """
+  A list of edges.
+  """
+  edges: [FileEdge]!
+  aggregate: AggregateFile!
+}
+
+"""
+A connection to a list of items.
+"""
+type SliderItemConnection {
+  """
+  Information to aid in pagination.
+  """
+  pageInfo: PageInfo!
+  """
+  A list of edges.
+  """
+  edges: [SliderItemEdge]!
+  aggregate: AggregateSliderItem!
+}
+
+input MenuCreateInput {
+  name: String!
+  title: String!
+  options: Json!
+  roles: RoleCreateManyInput
+  items: MenuItemCreateManyInput
+}
+
+input SliderCreateInput {
+  name: String!
+  title: String
+  options: Json!
+  items: SliderItemCreateManyInput
+}
+
+input MenuItemCreateInput {
+  type: MenuItemType
+  content: String
+  url: String
+  icon: String
+  secondary: String
+  options: Json!
+  roles: RoleCreateManyInput
+  items: MenuItemCreateManyInput
+}
+
+input PermissionCreateInput {
+  name: String!
+  title: String!
+  description: String
+}
+
+input UserCreateInput {
+  email: String!
+  password: String!
+  name: String!
+  inviteToken: String
+  inviteAccepted: Boolean
+  emailConfirmed: Boolean
+  emailConfirmToken: String
+  resetToken: String
+  resetExpires: DateTime
+  deletedAt: DateTime
+  lastLogin: DateTime
+  joinedAt: DateTime!
+  roles: RoleCreateManyInput
+}
+
+input RoleCreateInput {
+  name: String!
+  title: String!
+  description: String
+  roles: RoleCreateManyInput
+  permissions: PermissionCreateManyInput
+}
+
+input TagCreateInput {
+  label: String!
+  icon: String
+  description: String
+}
+
+input FileCreateInput {
+  uuid: String!
+  filename: String!
+  mimetype: String!
+  encoding: String!
+  etag: String
+  location: String!
+  s3Key: String
+  s3VersionId: String
+  s3Bucket: String
+  options: Json!
+  type: FileType!
+  tags: TagCreateManyInput
+  user: UserCreateOneInput!
+  roles: RoleCreateManyInput
+}
+
+input SliderItemCreateInput {
+  title: String
+  subtitle: String
+  description: String
+  action: Json
+  photoCredit: String
+  options: Json
+  image: FileCreateOneInput
+  post: PostCreateOneInput
+}
+
+input MenuUpdateInput {
+  name: String
+  title: String
+  options: Json
+  roles: RoleUpdateManyInput
+  items: MenuItemUpdateManyInput
+}
+
+input SliderUpdateInput {
+  name: String
+  title: String
+  options: Json
+  items: SliderItemUpdateManyInput
+}
+
+input MenuItemUpdateInput {
+  type: MenuItemType
+  content: String
+  url: String
+  icon: String
+  secondary: String
+  options: Json
+  roles: RoleUpdateManyInput
+  items: MenuItemUpdateManyInput
+}
+
+input PermissionUpdateInput {
+  name: String
+  title: String
+  description: String
+}
+
+input UserUpdateInput {
+  email: String
+  name: String
+}
+
+input PostUpdateInput {
+  title: String
+  name: String
+  url: String
+  bodyHtml: String
+  bodyJson: Json
+  summary: String
+  options: Json
+  images: FileUpdateManyInput
+  files: FileUpdateManyInput
+  tags: TagUpdateManyInput
+  user: UserUpdateOneInput
+  roles: RoleUpdateManyInput
+}
+
+input RoleUpdateInput {
+  name: String
+  title: String
+  description: String
+  roles: RoleUpdateManyInput
+  permissions: PermissionUpdateManyInput
+}
+
+input TagUpdateInput {
+  label: String
+  icon: String
+  description: String
+}
+
+input FileUpdateInput {
+  uuid: String
+  filename: String
+  mimetype: String
+  encoding: String
+  etag: String
+  location: String
+  s3Key: String
+  s3VersionId: String
+  s3Bucket: String
+  options: Json
+  type: FileType
+  tags: TagUpdateManyInput
+  user: UserUpdateOneInput
+  roles: RoleUpdateManyInput
+}
+
+input SliderItemUpdateInput {
+  title: String
+  subtitle: String
+  description: String
+  action: Json
+  photoCredit: String
+  options: Json
+  image: FileUpdateOneInput
+  post: PostUpdateOneInput
+}
+
+type BatchPayload {
+  """
+  The number of nodes that have been affected by the Batch operation.
+  """
+  count: Long!
+}
+
+input SignupByInviteInput {
+  email: String!
+  inviteToken: String!
+  password: String!
+  name: String!
+}
+
+input SignupInput {
+  email: String!
+  password: String!
+  name: String!
+}
+
+type TriggerPasswordResetPayload {
+  ok: Boolean!
+}
+
+"""
+An object with an ID
+"""
+interface Node {
+  """
+  The id of the object.
+  """
+  id: ID!
+}
+
+input FileUpdateDataInput {
+  uuid: String
+  filename: String
+  mimetype: String
+  encoding: String
+  etag: String
+  location: String
+  s3Key: String
+  s3VersionId: String
+  s3Bucket: String
+  options: Json
+  type: FileType
+  tags: TagUpdateManyInput
+  user: UserUpdateOneInput
+  roles: RoleUpdateManyInput
+}
+
+input FileUpsertNestedInput {
+  update: FileUpdateDataInput!
+  create: FileCreateInput!
+}
+
+enum MenuItemType {
+  PARENT
+  LINK
+  ACTION
+  DIVIDER
+  HEADING
+  BREAK
+}
+
+enum FileType {
+  IMAGE
+  VIDEO
+  PDF
+  DOC
+  SPREADSHEET
+  OTHER
+}
+
+"""
+Information about pagination in a connection.
+"""
+type PageInfo {
+  """
+  When paginating forwards, are there more items?
+  """
+  hasNextPage: Boolean!
+  """
+  When paginating backwards, are there more items?
+  """
+  hasPreviousPage: Boolean!
+  """
+  When paginating backwards, the cursor to continue.
+  """
+  startCursor: String
+  """
+  When paginating forwards, the cursor to continue.
+  """
+  endCursor: String
+}
+
+"""
+An edge in a connection.
+"""
+type MenuEdge {
+  """
+  The item at the end of the edge.
+  """
+  node: Menu!
+  """
+  A cursor for use in pagination.
+  """
+  cursor: String!
+}
+
+type AggregateMenu {
+  count: Int!
+}
+
+"""
+An edge in a connection.
+"""
+type SliderEdge {
+  """
+  The item at the end of the edge.
+  """
+  node: Slider!
+  """
+  A cursor for use in pagination.
+  """
+  cursor: String!
+}
+
+type AggregateSlider {
+  count: Int!
+}
+
+"""
+An edge in a connection.
+"""
+type TimelineItemEdge {
+  """
+  The item at the end of the edge.
+  """
+  node: TimelineItem!
+  """
+  A cursor for use in pagination.
+  """
+  cursor: String!
+}
+
+type AggregateTimelineItem {
+  count: Int!
+}
+
+"""
+An edge in a connection.
+"""
+type MenuItemEdge {
+  """
+  The item at the end of the edge.
+  """
+  node: MenuItem!
+  """
+  A cursor for use in pagination.
+  """
+  cursor: String!
+}
+
+type AggregateMenuItem {
+  count: Int!
+}
+
+"""
+An edge in a connection.
+"""
+type PermissionEdge {
+  """
+  The item at the end of the edge.
+  """
+  node: Permission!
+  """
+  A cursor for use in pagination.
+  """
+  cursor: String!
+}
+
+type AggregatePermission {
+  count: Int!
+}
+
+"""
+An edge in a connection.
+"""
+type UserEdge {
+  """
+  The item at the end of the edge.
+  """
+  node: User!
+  """
+  A cursor for use in pagination.
+  """
+  cursor: String!
+}
+
+type AggregateUser {
+  count: Int!
+}
+
+"""
+An edge in a connection.
+"""
+type PostEdge {
+  """
+  The item at the end of the edge.
+  """
+  node: Post!
+  """
+  A cursor for use in pagination.
+  """
+  cursor: String!
+}
+
+type AggregatePost {
+  count: Int!
+}
+
+"""
+An edge in a connection.
+"""
+type RoleEdge {
+  """
+  The item at the end of the edge.
+  """
+  node: Role!
+  """
+  A cursor for use in pagination.
+  """
+  cursor: String!
+}
+
+type AggregateRole {
+  count: Int!
+}
+
+"""
+An edge in a connection.
+"""
+type TagEdge {
+  """
+  The item at the end of the edge.
+  """
+  node: Tag!
+  """
+  A cursor for use in pagination.
+  """
+  cursor: String!
+}
+
+type AggregateTag {
+  count: Int!
+}
+
+"""
+An edge in a connection.
+"""
+type FileEdge {
+  """
+  The item at the end of the edge.
+  """
+  node: File!
+  """
+  A cursor for use in pagination.
+  """
+  cursor: String!
+}
+
+type AggregateFile {
+  count: Int!
+}
+
+"""
+An edge in a connection.
+"""
+type SliderItemEdge {
+  """
+  The item at the end of the edge.
+  """
+  node: SliderItem!
+  """
+  A cursor for use in pagination.
+  """
+  cursor: String!
+}
+
+type AggregateSliderItem {
+  count: Int!
+}
+
+input MenuItemCreateManyInput {
+  create: [MenuItemCreateInput!]
+  connect: [MenuItemWhereUniqueInput!]
+}
+
+input SliderItemCreateManyInput {
+  create: [SliderItemCreateInput!]
+  connect: [SliderItemWhereUniqueInput!]
+}
+
+input PermissionCreateManyInput {
+  create: [PermissionCreateInput!]
+  connect: [PermissionWhereUniqueInput!]
+}
+
+input UserCreateOneInput {
+  create: UserCreateInput
+  connect: UserWhereUniqueInput
+}
+
+input PostCreateOneInput {
+  create: PostCreateInput
+  connect: PostWhereUniqueInput
+}
+
+input RoleUpdateManyInput {
+  create: [RoleCreateInput!]
+  connect: [RoleWhereUniqueInput!]
+  disconnect: [RoleWhereUniqueInput!]
+  delete: [RoleWhereUniqueInput!]
+  update: [RoleUpdateWithWhereUniqueNestedInput!]
+  upsert: [RoleUpsertWithWhereUniqueNestedInput!]
+}
+
+input MenuItemUpdateManyInput {
+  create: [MenuItemCreateInput!]
+  connect: [MenuItemWhereUniqueInput!]
+  disconnect: [MenuItemWhereUniqueInput!]
+  delete: [MenuItemWhereUniqueInput!]
+  update: [MenuItemUpdateWithWhereUniqueNestedInput!]
+  upsert: [MenuItemUpsertWithWhereUniqueNestedInput!]
+}
+
+input SliderItemUpdateManyInput {
+  create: [SliderItemCreateInput!]
+  connect: [SliderItemWhereUniqueInput!]
+  disconnect: [SliderItemWhereUniqueInput!]
+  delete: [SliderItemWhereUniqueInput!]
+  update: [SliderItemUpdateWithWhereUniqueNestedInput!]
+  upsert: [SliderItemUpsertWithWhereUniqueNestedInput!]
+}
+
+input FileUpdateManyInput {
+  create: [FileCreateInput!]
+  connect: [FileWhereUniqueInput!]
+  disconnect: [FileWhereUniqueInput!]
+  delete: [FileWhereUniqueInput!]
+  update: [FileUpdateWithWhereUniqueNestedInput!]
+  upsert: [FileUpsertWithWhereUniqueNestedInput!]
+}
+
+input TagUpdateManyInput {
+  create: [TagCreateInput!]
+  connect: [TagWhereUniqueInput!]
+  disconnect: [TagWhereUniqueInput!]
+  delete: [TagWhereUniqueInput!]
+  update: [TagUpdateWithWhereUniqueNestedInput!]
+  upsert: [TagUpsertWithWhereUniqueNestedInput!]
+}
+
+input UserUpdateOneInput {
+  create: UserCreateInput
+  connect: UserWhereUniqueInput
+  delete: Boolean
+  update: UserUpdateDataInput
+  upsert: UserUpsertNestedInput
+}
+
+input PermissionUpdateManyInput {
+  create: [PermissionCreateInput!]
+  connect: [PermissionWhereUniqueInput!]
+  disconnect: [PermissionWhereUniqueInput!]
+  delete: [PermissionWhereUniqueInput!]
+  update: [PermissionUpdateWithWhereUniqueNestedInput!]
+  upsert: [PermissionUpsertWithWhereUniqueNestedInput!]
+}
+
+input PostUpdateOneInput {
+  create: PostCreateInput
+  connect: PostWhereUniqueInput
+  disconnect: Boolean
+  delete: Boolean
+  update: PostUpdateDataInput
+  upsert: PostUpsertNestedInput
+}
+
+"""
+The `Long` scalar type represents non-fractional signed whole numeric values.
+Long can represent values between -(2^63) and 2^63 - 1.
+"""
+scalar Long
+
+input RoleUpdateWithWhereUniqueNestedInput {
+  where: RoleWhereUniqueInput!
+  data: RoleUpdateDataInput!
+}
+
+input RoleUpsertWithWhereUniqueNestedInput {
+  where: RoleWhereUniqueInput!
+  update: RoleUpdateDataInput!
+  create: RoleCreateInput!
+}
+
+input MenuItemUpdateWithWhereUniqueNestedInput {
+  where: MenuItemWhereUniqueInput!
+  data: MenuItemUpdateDataInput!
+}
+
+input MenuItemUpsertWithWhereUniqueNestedInput {
+  where: MenuItemWhereUniqueInput!
+  update: MenuItemUpdateDataInput!
+  create: MenuItemCreateInput!
+}
+
+input SliderItemUpdateWithWhereUniqueNestedInput {
+  where: SliderItemWhereUniqueInput!
+  data: SliderItemUpdateDataInput!
+}
+
+input SliderItemUpsertWithWhereUniqueNestedInput {
+  where: SliderItemWhereUniqueInput!
+  update: SliderItemUpdateDataInput!
+  create: SliderItemCreateInput!
+}
+
+input FileUpdateWithWhereUniqueNestedInput {
+  where: FileWhereUniqueInput!
+  data: FileUpdateDataInput!
+}
+
+input FileUpsertWithWhereUniqueNestedInput {
+  where: FileWhereUniqueInput!
+  update: FileUpdateDataInput!
+  create: FileCreateInput!
+}
+
+input TagUpdateWithWhereUniqueNestedInput {
+  where: TagWhereUniqueInput!
+  data: TagUpdateDataInput!
+}
+
+input TagUpsertWithWhereUniqueNestedInput {
+  where: TagWhereUniqueInput!
+  update: TagUpdateDataInput!
+  create: TagCreateInput!
+}
+
+input UserUpdateDataInput {
+  email: String
+  password: String
+  name: String
+  inviteToken: String
+  inviteAccepted: Boolean
+  emailConfirmed: Boolean
+  emailConfirmToken: String
+  resetToken: String
+  resetExpires: DateTime
+  deletedAt: DateTime
+  lastLogin: DateTime
+  joinedAt: DateTime
+  roles: RoleUpdateManyInput
+}
+
+input UserUpsertNestedInput {
+  update: UserUpdateDataInput!
+  create: UserCreateInput!
+}
+
+input PermissionUpdateWithWhereUniqueNestedInput {
+  where: PermissionWhereUniqueInput!
+  data: PermissionUpdateDataInput!
+}
+
+input PermissionUpsertWithWhereUniqueNestedInput {
+  where: PermissionWhereUniqueInput!
+  update: PermissionUpdateDataInput!
+  create: PermissionCreateInput!
+}
+
+input PostUpdateDataInput {
+  title: String
+  name: String
+  url: String
+  bodyHtml: String
+  bodyJson: Json
+  summary: String
+  options: Json
+  images: FileUpdateManyInput
+  files: FileUpdateManyInput
+  tags: TagUpdateManyInput
+  user: UserUpdateOneInput
+  roles: RoleUpdateManyInput
+}
+
+input PostUpsertNestedInput {
+  update: PostUpdateDataInput!
+  create: PostCreateInput!
+}
+
+input RoleUpdateDataInput {
+  name: String
+  title: String
+  description: String
+  roles: RoleUpdateManyInput
+  permissions: PermissionUpdateManyInput
+}
+
+input MenuItemUpdateDataInput {
+  type: MenuItemType
+  content: String
+  url: String
+  icon: String
+  secondary: String
+  options: Json
+  roles: RoleUpdateManyInput
+  items: MenuItemUpdateManyInput
+}
+
+input SliderItemUpdateDataInput {
+  title: String
+  subtitle: String
+  description: String
+  action: Json
+  photoCredit: String
+  options: Json
+  image: FileUpdateOneInput
+  post: PostUpdateOneInput
+}
+
+input TagUpdateDataInput {
+  label: String
+  icon: String
+  description: String
+}
+
+input PermissionUpdateDataInput {
+  name: String
+  title: String
+  description: String
+}

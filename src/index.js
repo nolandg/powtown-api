@@ -8,6 +8,8 @@ const { Prisma } = require('prisma-binding');
 const nodemailer = require('nodemailer');
 const postmarkTransport = require('nodemailer-postmark-transport');
 const userAgentParser = require('ua-parser-js');
+const { mergeTypes } = require('merge-graphql-schemas');
+const fs = require('fs');
 
 const { settings } = require('./utils.js');
 const { generatePermissionsMiddleware, getUser } = require('./auth');
@@ -47,8 +49,13 @@ const graphqlAuthentication = {
   requiredConfirmedEmailForLogin: false,
 };
 
+// const prismaTypes = importSchema('# import * from "src/generated/prisma.graphql"');
+// const myTypes = importSchema('# import * from "src/schema/schema.graphql"');
 const typeDefs = importSchema(path.resolve('src/schema/schema.graphql'));
+fs.writeFileSync(path.resolve('src/schema/generated_merged_typdefs.graphql'), typeDefs);
+// const typeDefs = mergeTypes([prismaTypes, myTypes]);
 const schema = makeExecutableSchema({
+  // mergedTypes,
   typeDefs,
   resolvers,
   resolverValidationOptions: {

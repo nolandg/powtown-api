@@ -1,5 +1,5 @@
 # source: http://localhost:4466/powtown-graphql-api/v1
-# timestamp: Tue Oct 02 2018 00:41:17 GMT-0700 (Pacific Daylight Time)
+# timestamp: Thu Oct 04 2018 21:01:23 GMT-0700 (Pacific Daylight Time)
 
 type AggregateFile {
   count: Int!
@@ -54,6 +54,7 @@ scalar DateTime
 
 type File implements Node {
   id: ID!
+  uuid: String!
   filename: String!
   mimetype: String!
   encoding: String!
@@ -82,6 +83,7 @@ type FileConnection {
 }
 
 input FileCreateInput {
+  uuid: String!
   filename: String!
   mimetype: String!
   encoding: String!
@@ -119,6 +121,8 @@ type FileEdge {
 enum FileOrderByInput {
   id_ASC
   id_DESC
+  uuid_ASC
+  uuid_DESC
   filename_ASC
   filename_DESC
   mimetype_ASC
@@ -147,6 +151,7 @@ enum FileOrderByInput {
 
 type FilePreviousValues {
   id: ID!
+  uuid: String!
   filename: String!
   mimetype: String!
   encoding: String!
@@ -210,6 +215,7 @@ enum FileType {
 }
 
 input FileUpdateDataInput {
+  uuid: String
   filename: String
   mimetype: String
   encoding: String
@@ -226,6 +232,7 @@ input FileUpdateDataInput {
 }
 
 input FileUpdateInput {
+  uuid: String
   filename: String
   mimetype: String
   encoding: String
@@ -324,6 +331,46 @@ input FileWhereInput {
 
   """All values not ending with the given string."""
   id_not_ends_with: ID
+  uuid: String
+
+  """All values that are not equal to given value."""
+  uuid_not: String
+
+  """All values that are contained in given list."""
+  uuid_in: [String!]
+
+  """All values that are not contained in given list."""
+  uuid_not_in: [String!]
+
+  """All values less than the given value."""
+  uuid_lt: String
+
+  """All values less than or equal the given value."""
+  uuid_lte: String
+
+  """All values greater than the given value."""
+  uuid_gt: String
+
+  """All values greater than or equal the given value."""
+  uuid_gte: String
+
+  """All values containing the given string."""
+  uuid_contains: String
+
+  """All values not containing the given string."""
+  uuid_not_contains: String
+
+  """All values starting with the given string."""
+  uuid_starts_with: String
+
+  """All values not starting with the given string."""
+  uuid_not_starts_with: String
+
+  """All values ending with the given string."""
+  uuid_ends_with: String
+
+  """All values not ending with the given string."""
+  uuid_not_ends_with: String
   filename: String
 
   """All values that are not equal to given value."""
@@ -709,6 +756,7 @@ input FileWhereInput {
 
 input FileWhereUniqueInput {
   id: ID
+  uuid: String
   location: String
 }
 
