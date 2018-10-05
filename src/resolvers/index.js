@@ -123,50 +123,60 @@ const uploadFile = (parent, { file }, ctx, info) => new Promise(async (resolve, 
   });
 });
 
-const createTimelineItem = (parent, args, ctx, info) => new Promise(async (resolve, reject) => {
-  const photoArg = args.data.photo;
-  if(photoArg && photoArg.upload) {
-    const file = photoArg.upload;
+const transformOneFileArg = async (arg, parent, ctx) => {
+  if(arg && arg.upload) {
+    const file = arg.upload;
     const [uploadError, dbFile] = await qatch(uploadFile(parent, { file }, ctx, '{id}'));
     if(uploadError) {
-      reject(uploadError);
+      throw uploadError;
     }
-    args.data.photo = { connect: { id: dbFile.id } };
-  }else if(photoArg && photoArg.oneFileConnection) {
-    args.data.photo = photoArg.oneFileConnection;
+    arg.connect = { id: dbFile.id };
+  } else if(arg && arg.oneFileConnection) {
+    arg = arg.oneFileConnection;
   }
 
-  const [error, item] = await qatch(ctx.db.mutation.createTimelineItem(args, info));
+  delete arg.oneFileConnection;
+  delete arg.upload;
+  return arg;
+};
 
-  if(error) {
-    reject(error);
-  }else{
-    resolve(item);
-  }
-});
-
-const updateTimelineItem = (parent, args, ctx, info) => new Promise(async (resolve, reject) => {
-  const photoArg = args.data.photo;
-  if(photoArg && photoArg.upload) {
-    const file = photoArg.upload;
+const transformManyFilesArg = async (arg, parent, ctx) => {
+  if(arg && arg.upload) {
+    const file = arg.upload;
     const [uploadError, dbFile] = await qatch(uploadFile(parent, { file }, ctx, '{id}'));
     if(uploadError) {
-      reject(uploadError);
+      throw uploadError;
     }
-    args.data.photo = { connect: { id: dbFile.id } };
-  }else if(photoArg && photoArg.oneFileConnection) {
-    args.data.photo = photoArg.oneFileConnection;
+    arg.connect = { id: dbFile.id };
+  } else if(arg && arg.oneFileConnection) {
+    arg = arg.oneFileConnection;
   }
 
-  const [error, item] = await qatch(ctx.db.mutation.updateTimelineItem(args, info));
+  delete arg.oneFileConnection;
+  delete arg.upload;
+  return arg;
+};
 
-  if(error) {
-    reject(error);
+const resolverWithFiles = (mutation, { oneFields = [], manyFields = [] }) => (parent, args, ctx, info) => new Promise(async (resolve, reject) => {
+  for(const fieldName of oneFields) {
+    const [transformError, result] = await qatch(transformOneFileArg(args.data[fieldName], parent, ctx));
+    if(transformError) { reject(transformError); return; }
+    args.data[fieldName] = result;
+  }
+  for(const fieldName of oneFields) {
+    const [transformError, result] = await qatch(transformManyFilesArg(args.data[fieldName], parent, ctx));
+    if(transformError) { reject(transformError); return; }
+    args.data[fieldName] = result;
+  }
+
+  const [dbError, doc] = await qatch(ctx.db.mutation[mutation](args, info));
+
+  if(dbError) {
+    reject(dbError);
   }else{
-    resolve(item);
+    resolve(doc);
   }
 });
-
 
 const resolvers = {
   Upload: GraphQLUpload,
@@ -216,8 +226,8 @@ const resolvers = {
     createMenu: forward,
     updateMenu: forward,
     deleteMenu: forward,
-    createTimelineItem,
-    updateTimelineItem,
+    createTimelineItem: resolverWithFiles('createTimelineItem', { oneFields: ['photo'] }),
+    updateTimelineItem: resolverWithFiles('updateTimelineItem', { oneFields: ['photo'] }),
     deleteTimelineItem: forward,
     createSlider: forward,
     updateSlider: forward,

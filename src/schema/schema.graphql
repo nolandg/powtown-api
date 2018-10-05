@@ -45,6 +45,16 @@ input UploadFileCreateOneInput {
   oneFileConnection: FileCreateOneInput
 }
 
+input UploadFileUpdateManyInput {
+  uploads: [Upload]
+  manyFilesConnection: FileUpdateManyInput
+}
+
+input UploadFileCreateManyInput {
+  uploads: [Upload]
+  manyFilesConnection: FileCreateManyInput
+}
+
 input TimelineItemCreateInput {
   title: String
   subtitle: String
@@ -111,13 +121,15 @@ type Mutation {
   uploadFile(file: Upload!): File!
   createTimelineItem(data: TimelineItemCreateInput!): TimelineItem!
   updateTimelineItem(data: TimelineItemUpdateInput!, where: TimelineItemWhereUniqueInput!): TimelineItem
+  createPost(data: PostCreateInput!): Post!
+  updatePost(data: PostUpdateInput!, where: PostWhereUniqueInput!): Post
+
 
   createMenu(data: MenuCreateInput!): Menu!
   createSlider(data: SliderCreateInput!): Slider!
   createMenuItem(data: MenuItemCreateInput!): MenuItem!
   createPermission(data: PermissionCreateInput!): Permission!
   createUser(data: UserCreateInput!): User!
-  createPost(data: PostCreateInput!): Post!
   createRole(data: RoleCreateInput!): Role!
   createTag(data: TagCreateInput!): Tag!
   createFile(data: FileCreateInput!): File!
@@ -127,7 +139,6 @@ type Mutation {
   updateMenuItem(data: MenuItemUpdateInput!, where: MenuItemWhereUniqueInput!): MenuItem
   updatePermission(data: PermissionUpdateInput!, where: PermissionWhereUniqueInput!): Permission
   updateUser(data: UserUpdateInput!, where: UserWhereUniqueInput!): User
-  updatePost(data: PostUpdateInput!, where: PostWhereUniqueInput!): Post
   updateRole(data: RoleUpdateInput!, where: RoleWhereUniqueInput!): Role
   updateTag(data: TagUpdateInput!, where: TagWhereUniqueInput!): Tag
   updateFile(data: FileUpdateInput!, where: FileWhereUniqueInput!): File

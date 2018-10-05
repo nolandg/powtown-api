@@ -2,6 +2,8 @@
   extends: 'eslint-config-airbnb',
   parser: "babel-eslint",
   rules: {
+    no-restricted-syntax: 0,
+    no-await-in-loop: 0,
     strict: 0,
     no-unused-vars: [1, {"args": "none", "ignoreRestSiblings": true}],
     jsx-a11y/href-no-hash: 0,
