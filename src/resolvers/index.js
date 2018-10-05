@@ -132,11 +132,33 @@ const createTimelineItem = (parent, args, ctx, info) => new Promise(async (resol
       reject(uploadError);
     }
     args.data.photo = { connect: { id: dbFile.id } };
-  }else if(photoArg && photoArg.fileCreateOne) {
-    args.data.photo = photoArg.fileCreateOne;
+  }else if(photoArg && photoArg.oneFileConnection) {
+    args.data.photo = photoArg.oneFileConnection;
   }
 
   const [error, item] = await qatch(ctx.db.mutation.createTimelineItem(args, info));
+
+  if(error) {
+    reject(error);
+  }else{
+    resolve(item);
+  }
+});
+
+const updateTimelineItem = (parent, args, ctx, info) => new Promise(async (resolve, reject) => {
+  const photoArg = args.data.photo;
+  if(photoArg && photoArg.upload) {
+    const file = photoArg.upload;
+    const [uploadError, dbFile] = await qatch(uploadFile(parent, { file }, ctx, '{id}'));
+    if(uploadError) {
+      reject(uploadError);
+    }
+    args.data.photo = { connect: { id: dbFile.id } };
+  }else if(photoArg && photoArg.oneFileConnection) {
+    args.data.photo = photoArg.oneFileConnection;
+  }
+
+  const [error, item] = await qatch(ctx.db.mutation.updateTimelineItem(args, info));
 
   if(error) {
     reject(error);
@@ -195,7 +217,7 @@ const resolvers = {
     updateMenu: forward,
     deleteMenu: forward,
     createTimelineItem,
-    updateTimelineItem: forward,
+    updateTimelineItem,
     deleteTimelineItem: forward,
     createSlider: forward,
     updateSlider: forward,
