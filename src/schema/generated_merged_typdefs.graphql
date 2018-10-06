@@ -140,8 +140,22 @@ input PostCreateInput {
   bodyJson: Json
   summary: String
   options: Json!
-  images: FileCreateManyInput
-  files: FileCreateManyInput
+  images: UploadFileCreateManyInput
+  files: UploadFileCreateManyInput
+  tags: TagCreateManyInput
+  roles: RoleCreateManyInput
+}
+
+input PostUpdateInput {
+  title: String!
+  name: String!
+  url: String
+  bodyHtml: String
+  bodyJson: Json
+  summary: String
+  options: Json!
+  images: UploadFileUpdateManyInput
+  files: UploadFileUpdateManyInput
   tags: TagCreateManyInput
   roles: RoleCreateManyInput
 }
@@ -208,11 +222,6 @@ Raw JSON value
 """
 scalar Json
 
-input FileCreateManyInput {
-  create: [FileCreateInput!]
-  connect: [FileWhereUniqueInput!]
-}
-
 input TagCreateManyInput {
   create: [TagCreateInput!]
   connect: [TagWhereUniqueInput!]
@@ -244,6 +253,11 @@ input FileUpdateManyInput {
   delete: [FileWhereUniqueInput!]
   update: [FileUpdateWithWhereUniqueNestedInput!]
   upsert: [FileUpsertWithWhereUniqueNestedInput!]
+}
+
+input FileCreateManyInput {
+  create: [FileCreateInput!]
+  connect: [FileWhereUniqueInput!]
 }
 
 type Menu implements Node {
@@ -4332,21 +4346,6 @@ type SliderItemConnection {
   aggregate: AggregateSliderItem!
 }
 
-input PostUpdateInput {
-  title: String
-  name: String
-  url: String
-  bodyHtml: String
-  bodyJson: Json
-  summary: String
-  options: Json
-  images: FileUpdateManyInput
-  files: FileUpdateManyInput
-  tags: TagUpdateManyInput
-  user: UserUpdateOneInput
-  roles: RoleUpdateManyInput
-}
-
 input MenuCreateInput {
   name: String!
   title: String!
@@ -4821,32 +4820,6 @@ type AggregateSliderItem {
   count: Int!
 }
 
-input TagUpdateManyInput {
-  create: [TagCreateInput!]
-  connect: [TagWhereUniqueInput!]
-  disconnect: [TagWhereUniqueInput!]
-  delete: [TagWhereUniqueInput!]
-  update: [TagUpdateWithWhereUniqueNestedInput!]
-  upsert: [TagUpsertWithWhereUniqueNestedInput!]
-}
-
-input UserUpdateOneInput {
-  create: UserCreateInput
-  connect: UserWhereUniqueInput
-  delete: Boolean
-  update: UserUpdateDataInput
-  upsert: UserUpsertNestedInput
-}
-
-input RoleUpdateManyInput {
-  create: [RoleCreateInput!]
-  connect: [RoleWhereUniqueInput!]
-  disconnect: [RoleWhereUniqueInput!]
-  delete: [RoleWhereUniqueInput!]
-  update: [RoleUpdateWithWhereUniqueNestedInput!]
-  upsert: [RoleUpsertWithWhereUniqueNestedInput!]
-}
-
 input MenuItemCreateManyInput {
   create: [MenuItemCreateInput!]
   connect: [MenuItemWhereUniqueInput!]
@@ -4870,6 +4843,15 @@ input UserCreateOneInput {
 input PostCreateOneInput {
   create: PostCreateInput
   connect: PostWhereUniqueInput
+}
+
+input RoleUpdateManyInput {
+  create: [RoleCreateInput!]
+  connect: [RoleWhereUniqueInput!]
+  disconnect: [RoleWhereUniqueInput!]
+  delete: [RoleWhereUniqueInput!]
+  update: [RoleUpdateWithWhereUniqueNestedInput!]
+  upsert: [RoleUpsertWithWhereUniqueNestedInput!]
 }
 
 input MenuItemUpdateManyInput {
@@ -4899,6 +4881,23 @@ input PermissionUpdateManyInput {
   upsert: [PermissionUpsertWithWhereUniqueNestedInput!]
 }
 
+input TagUpdateManyInput {
+  create: [TagCreateInput!]
+  connect: [TagWhereUniqueInput!]
+  disconnect: [TagWhereUniqueInput!]
+  delete: [TagWhereUniqueInput!]
+  update: [TagUpdateWithWhereUniqueNestedInput!]
+  upsert: [TagUpsertWithWhereUniqueNestedInput!]
+}
+
+input UserUpdateOneInput {
+  create: UserCreateInput
+  connect: UserWhereUniqueInput
+  delete: Boolean
+  update: UserUpdateDataInput
+  upsert: UserUpsertNestedInput
+}
+
 input PostUpdateOneInput {
   create: PostCreateInput
   connect: PostWhereUniqueInput
@@ -4913,38 +4912,6 @@ The `Long` scalar type represents non-fractional signed whole numeric values.
 Long can represent values between -(2^63) and 2^63 - 1.
 """
 scalar Long
-
-input TagUpdateWithWhereUniqueNestedInput {
-  where: TagWhereUniqueInput!
-  data: TagUpdateDataInput!
-}
-
-input TagUpsertWithWhereUniqueNestedInput {
-  where: TagWhereUniqueInput!
-  update: TagUpdateDataInput!
-  create: TagCreateInput!
-}
-
-input UserUpdateDataInput {
-  email: String
-  password: String
-  name: String
-  inviteToken: String
-  inviteAccepted: Boolean
-  emailConfirmed: Boolean
-  emailConfirmToken: String
-  resetToken: String
-  resetExpires: DateTime
-  deletedAt: DateTime
-  lastLogin: DateTime
-  joinedAt: DateTime
-  roles: RoleUpdateManyInput
-}
-
-input UserUpsertNestedInput {
-  update: UserUpdateDataInput!
-  create: UserCreateInput!
-}
 
 input RoleUpdateWithWhereUniqueNestedInput {
   where: RoleWhereUniqueInput!
@@ -4990,6 +4957,38 @@ input PermissionUpsertWithWhereUniqueNestedInput {
   create: PermissionCreateInput!
 }
 
+input TagUpdateWithWhereUniqueNestedInput {
+  where: TagWhereUniqueInput!
+  data: TagUpdateDataInput!
+}
+
+input TagUpsertWithWhereUniqueNestedInput {
+  where: TagWhereUniqueInput!
+  update: TagUpdateDataInput!
+  create: TagCreateInput!
+}
+
+input UserUpdateDataInput {
+  email: String
+  password: String
+  name: String
+  inviteToken: String
+  inviteAccepted: Boolean
+  emailConfirmed: Boolean
+  emailConfirmToken: String
+  resetToken: String
+  resetExpires: DateTime
+  deletedAt: DateTime
+  lastLogin: DateTime
+  joinedAt: DateTime
+  roles: RoleUpdateManyInput
+}
+
+input UserUpsertNestedInput {
+  update: UserUpdateDataInput!
+  create: UserCreateInput!
+}
+
 input PostUpdateDataInput {
   title: String
   name: String
@@ -5008,12 +5007,6 @@ input PostUpdateDataInput {
 input PostUpsertNestedInput {
   update: PostUpdateDataInput!
   create: PostCreateInput!
-}
-
-input TagUpdateDataInput {
-  label: String
-  icon: String
-  description: String
 }
 
 input RoleUpdateDataInput {
@@ -5049,5 +5042,11 @@ input SliderItemUpdateDataInput {
 input PermissionUpdateDataInput {
   name: String
   title: String
+  description: String
+}
+
+input TagUpdateDataInput {
+  label: String
+  icon: String
   description: String
 }

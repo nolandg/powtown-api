@@ -27,8 +27,22 @@ input PostCreateInput {
   bodyJson: Json
   summary: String
   options: Json!
-  images: FileCreateManyInput
-  files: FileCreateManyInput
+  images: UploadFileCreateManyInput
+  files: UploadFileCreateManyInput
+  tags: TagCreateManyInput
+  roles: RoleCreateManyInput
+}
+
+input PostUpdateInput {
+  title: String!
+  name: String!
+  url: String
+  bodyHtml: String
+  bodyJson: Json
+  summary: String
+  options: Json!
+  images: UploadFileUpdateManyInput
+  files: UploadFileUpdateManyInput
   tags: TagCreateManyInput
   roles: RoleCreateManyInput
 }

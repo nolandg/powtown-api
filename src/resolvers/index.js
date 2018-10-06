@@ -5,6 +5,7 @@ const { GraphQLUpload } = require('apollo-server');
 const { forwardTo: forwardToPrisma } = require('prisma-binding');
 const AWS = require('aws-sdk');
 const { v4: uuid } = require('uuid');
+const _ = require('lodash');
 
 const iCompassResolvers = require('./iCompass');
 const { mutations: authMutations } = require('../auth/mutations');
@@ -19,21 +20,6 @@ const delayPromise = (promise, time) => Promise.all([
   new Promise(resolve => setTimeout(resolve, time)),
 ]).then(([response]) => response);
 
-const forwardToConnectUser = async (root, args, { user, db }, info) => {
-  const delayed = delayPromise(db.mutation.createPost(
-    {
-      data: {
-        ...args.data,
-        user: {
-          connect: { id: user.id },
-        },
-      },
-    },
-    info,
-  ), REQUEST_DELAY);
-
-  return delayed;
-};
 
 function forward(...args) {
   return delayPromise(forwardToPrismaDb(...args), REQUEST_DELAY);
@@ -127,9 +113,7 @@ const transformOneFileArg = async (arg, parent, ctx) => {
   if(arg && arg.upload) {
     const file = arg.upload;
     const [uploadError, dbFile] = await qatch(uploadFile(parent, { file }, ctx, '{id}'));
-    if(uploadError) {
-      throw uploadError;
-    }
+    if(uploadError) throw uploadError;
     arg.connect = { id: dbFile.id };
   } else if(arg && arg.oneFileConnection) {
     arg = arg.oneFileConnection;
@@ -141,23 +125,29 @@ const transformOneFileArg = async (arg, parent, ctx) => {
 };
 
 const transformManyFilesArg = async (arg, parent, ctx) => {
-  if(arg && arg.upload) {
-    const file = arg.upload;
-    const [uploadError, dbFile] = await qatch(uploadFile(parent, { file }, ctx, '{id}'));
-    if(uploadError) {
-      throw uploadError;
-    }
-    arg.connect = { id: dbFile.id };
-  } else if(arg && arg.oneFileConnection) {
-    arg = arg.oneFileConnection;
+  if(!arg) return arg;
+
+  if(arg.manyFilesConnection) arg = arg.manyFilesConnection;
+
+  let connections = _.get(arg, 'manyFilesConnection.connect', []);
+
+  if(arg.uploads) {
+    const uploadPromises = arg.uploads.map(file => uploadFile(parent, { file }, ctx, '{id}'));
+
+    const [error, dbFiles] = await qatch(Promise.all(uploadPromises));
+    if(error) throw error;
+    connections = [...connections, dbFiles.map(({ id }) => ({ id }))];
   }
+
+  arg.connect = connections;
+
 
   delete arg.oneFileConnection;
   delete arg.upload;
   return arg;
 };
 
-const resolverWithFiles = (mutation, { oneFields = [], manyFields = [] }) => (parent, args, ctx, info) => new Promise(async (resolve, reject) => {
+const resolverWithFiles = (mutation, { oneFields = [], manyFields = [], connectUser = false }) => (parent, args, ctx, info) => new Promise(async (resolve, reject) => {
   for(const fieldName of oneFields) {
     const [transformError, result] = await qatch(transformOneFileArg(args.data[fieldName], parent, ctx));
     if(transformError) { reject(transformError); return; }
@@ -167,6 +157,12 @@ const resolverWithFiles = (mutation, { oneFields = [], manyFields = [] }) => (pa
     const [transformError, result] = await qatch(transformManyFilesArg(args.data[fieldName], parent, ctx));
     if(transformError) { reject(transformError); return; }
     args.data[fieldName] = result;
+  }
+
+  if(connectUser) {
+    args.data.user = {
+      connect: { id: ctx.user.id },
+    };
   }
 
   const [dbError, doc] = await qatch(ctx.db.mutation[mutation](args, info));
@@ -236,8 +232,8 @@ const resolvers = {
     updateSliderItem: forward,
     deleteSliderItem: forward,
 
-    createPost: forwardToConnectUser,
-    updatePost: forward,
+    createPost: resolverWithFiles('createPost', { oneFields: ['photo'], connectUser: true }),
+    updatePost: resolverWithFiles('updatePost', { oneFields: ['photo'] }),
     deletePost: forward,
   },
 };
