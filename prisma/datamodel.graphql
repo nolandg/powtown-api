@@ -75,8 +75,8 @@ type Post {
   url: String @unique
   bodyHtml: String
   bodyJson: Json
-  summary: String! @default(value: '')
-  keywords: String! @default(value: '')
+  summary: String! @default(value: "")
+  keywords: String! @default(value: "")
   options: Json!
   images: [File!]! @relation(name: "PostImages")
   files: [File!]! @relation(name: "PostFiles")
