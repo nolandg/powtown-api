@@ -1073,6 +1073,7 @@ type MenuItem implements Node {
   roles(where: RoleWhereInput, orderBy: RoleOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Role!]
   items(where: MenuItemWhereInput, orderBy: MenuItemOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [MenuItem!]
   options: Json!
+  weight: Int!
 }
 
 input MenuItemWhereInput {
@@ -1366,6 +1367,35 @@ input MenuItemWhereInput {
   All values not ending with the given string.
   """
   secondary_not_ends_with: String
+  weight: Int
+  """
+  All values that are not equal to given value.
+  """
+  weight_not: Int
+  """
+  All values that are contained in given list.
+  """
+  weight_in: [Int!]
+  """
+  All values that are not contained in given list.
+  """
+  weight_not_in: [Int!]
+  """
+  All values less than the given value.
+  """
+  weight_lt: Int
+  """
+  All values less than or equal the given value.
+  """
+  weight_lte: Int
+  """
+  All values greater than the given value.
+  """
+  weight_gt: Int
+  """
+  All values greater than or equal the given value.
+  """
+  weight_gte: Int
   roles_every: RoleWhereInput
   roles_some: RoleWhereInput
   roles_none: RoleWhereInput
@@ -1389,6 +1419,8 @@ enum MenuItemOrderByInput {
   secondary_DESC
   options_ASC
   options_DESC
+  weight_ASC
+  weight_DESC
   updatedAt_ASC
   updatedAt_DESC
   createdAt_ASC
@@ -2198,7 +2230,8 @@ type Post implements Node {
   url: String
   bodyHtml: String
   bodyJson: Json
-  summary: String
+  summary: String!
+  keywords: String!
   options: Json!
   images(where: FileWhereInput, orderBy: FileOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [File!]
   files(where: FileWhereInput, orderBy: FileOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [File!]
@@ -2487,6 +2520,59 @@ input PostWhereInput {
   All values not ending with the given string.
   """
   summary_not_ends_with: String
+  keywords: String
+  """
+  All values that are not equal to given value.
+  """
+  keywords_not: String
+  """
+  All values that are contained in given list.
+  """
+  keywords_in: [String!]
+  """
+  All values that are not contained in given list.
+  """
+  keywords_not_in: [String!]
+  """
+  All values less than the given value.
+  """
+  keywords_lt: String
+  """
+  All values less than or equal the given value.
+  """
+  keywords_lte: String
+  """
+  All values greater than the given value.
+  """
+  keywords_gt: String
+  """
+  All values greater than or equal the given value.
+  """
+  keywords_gte: String
+  """
+  All values containing the given string.
+  """
+  keywords_contains: String
+  """
+  All values not containing the given string.
+  """
+  keywords_not_contains: String
+  """
+  All values starting with the given string.
+  """
+  keywords_starts_with: String
+  """
+  All values not starting with the given string.
+  """
+  keywords_not_starts_with: String
+  """
+  All values ending with the given string.
+  """
+  keywords_ends_with: String
+  """
+  All values not ending with the given string.
+  """
+  keywords_not_ends_with: String
   createdAt: DateTime
   """
   All values that are not equal to given value.
@@ -2573,6 +2659,8 @@ enum PostOrderByInput {
   bodyJson_DESC
   summary_ASC
   summary_DESC
+  keywords_ASC
+  keywords_DESC
   options_ASC
   options_DESC
   createdAt_ASC
@@ -4309,6 +4397,7 @@ input MenuItemCreateInput {
   icon: String
   secondary: String
   options: Json!
+  weight: Int
   roles: RoleCreateManyInput
   items: MenuItemCreateManyInput
 }
@@ -4399,6 +4488,7 @@ input MenuItemUpdateInput {
   icon: String
   secondary: String
   options: Json
+  weight: Int
   roles: RoleUpdateManyInput
   items: MenuItemUpdateManyInput
 }
@@ -4936,6 +5026,7 @@ input PostUpdateDataInput {
   bodyHtml: String
   bodyJson: Json
   summary: String
+  keywords: String
   options: Json
   images: FileUpdateManyInput
   files: FileUpdateManyInput
@@ -4964,6 +5055,7 @@ input MenuItemUpdateDataInput {
   icon: String
   secondary: String
   options: Json
+  weight: Int
   roles: RoleUpdateManyInput
   items: MenuItemUpdateManyInput
 }

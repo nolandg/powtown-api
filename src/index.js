@@ -41,7 +41,6 @@ const db = new Prisma({
 });
 
 const graphqlAuthentication = {
-  // adapter: new AuthPrismaAdapter(),
   secret: settings.jwtAuthSecret,
   mailer,
   tokenCookieName: 'lapki_auth_token',
@@ -49,11 +48,8 @@ const graphqlAuthentication = {
   requiredConfirmedEmailForLogin: false,
 };
 
-// const prismaTypes = importSchema('# import * from "src/generated/prisma.graphql"');
-// const myTypes = importSchema('# import * from "src/schema/schema.graphql"');
 const typeDefs = importSchema(path.resolve('src/schema/schema.graphql'));
 fs.writeFileSync(path.resolve('src/schema/generated_merged_typdefs.graphql'), typeDefs);
-// const typeDefs = mergeTypes([prismaTypes, myTypes]);
 const schema = makeExecutableSchema({
   // mergedTypes,
   typeDefs,
