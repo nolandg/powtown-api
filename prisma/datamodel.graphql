@@ -97,6 +97,7 @@ type MenuItem {
   roles: [Role!]!
   items: [MenuItem!]!
   options: Json!
+  weight: Int! @default(value: 0)
 }
 
 enum MenuItemType {
