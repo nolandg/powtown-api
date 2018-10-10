@@ -1,5 +1,5 @@
 # source: http://localhost:4466/powtown-graphql-api/v1
-# timestamp: Thu Oct 04 2018 21:01:23 GMT-0700 (Pacific Daylight Time)
+# timestamp: Sat Oct 06 2018 14:46:25 GMT-0700 (Pacific Daylight Time)
 
 type AggregateFile {
   count: Int!
@@ -1821,7 +1821,6 @@ input PermissionWhereUniqueInput {
 type Post implements Node {
   id: ID!
   title: String!
-  name: String!
   url: String
   bodyHtml: String
   bodyJson: Json
@@ -1848,7 +1847,6 @@ type PostConnection {
 
 input PostCreateInput {
   title: String!
-  name: String!
   url: String
   bodyHtml: String
   bodyJson: Json
@@ -1880,8 +1878,6 @@ enum PostOrderByInput {
   id_DESC
   title_ASC
   title_DESC
-  name_ASC
-  name_DESC
   url_ASC
   url_DESC
   bodyHtml_ASC
@@ -1901,7 +1897,6 @@ enum PostOrderByInput {
 type PostPreviousValues {
   id: ID!
   title: String!
-  name: String!
   url: String
   bodyHtml: String
   bodyJson: Json
@@ -1952,7 +1947,6 @@ input PostSubscriptionWhereInput {
 
 input PostUpdateDataInput {
   title: String
-  name: String
   url: String
   bodyHtml: String
   bodyJson: Json
@@ -1967,7 +1961,6 @@ input PostUpdateDataInput {
 
 input PostUpdateInput {
   title: String
-  name: String
   url: String
   bodyHtml: String
   bodyJson: Json
@@ -2083,46 +2076,6 @@ input PostWhereInput {
 
   """All values not ending with the given string."""
   title_not_ends_with: String
-  name: String
-
-  """All values that are not equal to given value."""
-  name_not: String
-
-  """All values that are contained in given list."""
-  name_in: [String!]
-
-  """All values that are not contained in given list."""
-  name_not_in: [String!]
-
-  """All values less than the given value."""
-  name_lt: String
-
-  """All values less than or equal the given value."""
-  name_lte: String
-
-  """All values greater than the given value."""
-  name_gt: String
-
-  """All values greater than or equal the given value."""
-  name_gte: String
-
-  """All values containing the given string."""
-  name_contains: String
-
-  """All values not containing the given string."""
-  name_not_contains: String
-
-  """All values starting with the given string."""
-  name_starts_with: String
-
-  """All values not starting with the given string."""
-  name_not_starts_with: String
-
-  """All values ending with the given string."""
-  name_ends_with: String
-
-  """All values not ending with the given string."""
-  name_not_ends_with: String
   url: String
 
   """All values that are not equal to given value."""
@@ -2304,7 +2257,6 @@ input PostWhereInput {
 
 input PostWhereUniqueInput {
   id: ID
-  name: String
   url: String
 }
 

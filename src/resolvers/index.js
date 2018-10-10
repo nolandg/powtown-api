@@ -110,12 +110,14 @@ const uploadFile = (parent, { file }, ctx, info) => new Promise(async (resolve, 
 });
 
 const transformOneFileArg = async (arg, parent, ctx) => {
-  if(arg && arg.upload) {
+  if(!arg) return arg;
+
+  if(arg.upload) {
     const file = arg.upload;
     const [uploadError, dbFile] = await qatch(uploadFile(parent, { file }, ctx, '{id}'));
     if(uploadError) throw uploadError;
     arg.connect = { id: dbFile.id };
-  } else if(arg && arg.oneFileConnection) {
+  } else if(arg.oneFileConnection) {
     arg = arg.oneFileConnection;
   }
 
@@ -127,23 +129,26 @@ const transformOneFileArg = async (arg, parent, ctx) => {
 const transformManyFilesArg = async (arg, parent, ctx) => {
   if(!arg) return arg;
 
-  if(arg.manyFilesConnection) arg = arg.manyFilesConnection;
-
+  // Start with existing connections
   let connections = _.get(arg, 'manyFilesConnection.connect', []);
-
+  // Add new connections by uploading the files and grabbing their IDs
   if(arg.uploads) {
     const uploadPromises = arg.uploads.map(file => uploadFile(parent, { file }, ctx, '{id}'));
 
     const [error, dbFiles] = await qatch(Promise.all(uploadPromises));
     if(error) throw error;
-    connections = [...connections, dbFiles.map(({ id }) => ({ id }))];
+    connections = [...connections, ...dbFiles.map(({ id }) => ({ id }))];
   }
 
-  arg.connect = connections;
+  arg = {
+    ...arg.manyFilesConnection,
+    connect: connections,
+  };
 
+  // // Remove no longer needed props that will make graphql barf
+  // delete arg.oneFileConnection;
+  // delete arg.upload;
 
-  delete arg.oneFileConnection;
-  delete arg.upload;
   return arg;
 };
 
@@ -153,7 +158,7 @@ const resolverWithFiles = (mutation, { oneFields = [], manyFields = [], connectU
     if(transformError) { reject(transformError); return; }
     args.data[fieldName] = result;
   }
-  for(const fieldName of oneFields) {
+  for(const fieldName of manyFields) {
     const [transformError, result] = await qatch(transformManyFilesArg(args.data[fieldName], parent, ctx));
     if(transformError) { reject(transformError); return; }
     args.data[fieldName] = result;
@@ -232,8 +237,8 @@ const resolvers = {
     updateSliderItem: forward,
     deleteSliderItem: forward,
 
-    createPost: resolverWithFiles('createPost', { oneFields: ['photo'], connectUser: true }),
-    updatePost: resolverWithFiles('updatePost', { oneFields: ['photo'] }),
+    createPost: resolverWithFiles('createPost', { manyFields: ['files', 'images'], connectUser: true }),
+    updatePost: resolverWithFiles('updatePost', { manyFields: ['files', 'images'] }),
     deletePost: forward,
   },
 };

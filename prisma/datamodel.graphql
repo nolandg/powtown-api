@@ -72,11 +72,11 @@ type File {
 type Post {
   id: ID! @unique
   title: String!
-  name: String! @unique
   url: String @unique
   bodyHtml: String
   bodyJson: Json
-  summary: String
+  summary: String! @default(value: '')
+  keywords: String! @default(value: '')
   options: Json!
   images: [File!]! @relation(name: "PostImages")
   files: [File!]! @relation(name: "PostFiles")

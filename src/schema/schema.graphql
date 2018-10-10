@@ -21,7 +21,6 @@ type iCompassDoc {
 
 input PostCreateInput {
   title: String!
-  name: String!
   url: String
   bodyHtml: String
   bodyJson: Json
@@ -35,7 +34,6 @@ input PostCreateInput {
 
 input PostUpdateInput {
   title: String!
-  name: String!
   url: String
   bodyHtml: String
   bodyJson: Json
