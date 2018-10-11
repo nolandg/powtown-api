@@ -25,6 +25,7 @@ input PostCreateInput {
   bodyHtml: String
   bodyJson: Json
   summary: String
+  keywords: String
   options: Json!
   images: UploadFileCreateManyInput
   files: UploadFileCreateManyInput
@@ -38,6 +39,7 @@ input PostUpdateInput {
   bodyHtml: String
   bodyJson: Json
   summary: String
+  keywords: String
   options: Json!
   images: UploadFileUpdateManyInput
   files: UploadFileUpdateManyInput

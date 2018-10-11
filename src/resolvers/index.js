@@ -82,7 +82,7 @@ const uploadFile = (parent, { file }, ctx, info) => new Promise(async (resolve, 
   const tempFolder = path.join('temp');
   file.uuid = uuid();
   const tempFilePath = path.join(tempFolder, file.uuid);
-  const key = `uploads/${file.uuid}`;
+  const key = `uploads/${file.uuid}/${filename}`;
 
   const writeStream = fs.createWriteStream(tempFilePath, { });
 
@@ -144,10 +144,6 @@ const transformManyFilesArg = async (arg, parent, ctx) => {
     ...arg.manyFilesConnection,
     connect: connections,
   };
-
-  // // Remove no longer needed props that will make graphql barf
-  // delete arg.oneFileConnection;
-  // delete arg.upload;
 
   return arg;
 };
