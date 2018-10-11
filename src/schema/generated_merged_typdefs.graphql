@@ -670,7 +670,7 @@ type TimelineItem implements Node {
   subtitle: String
   description: String
   photoCredit: String
-  photo(where: FileWhereInput): File
+  photo: File
   date: Int!
   displayDate: String!
   options: Json
@@ -1075,6 +1075,8 @@ type MenuItem implements Node {
   roles(where: RoleWhereInput, orderBy: RoleOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Role!]
   items(where: MenuItemWhereInput, orderBy: MenuItemOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [MenuItem!]
   options: Json!
+  menu: Menu!
+  item: MenuItem
   weight: Int!
 }
 
@@ -1404,6 +1406,8 @@ input MenuItemWhereInput {
   items_every: MenuItemWhereInput
   items_some: MenuItemWhereInput
   items_none: MenuItemWhereInput
+  menu: MenuWhereInput
+  item: MenuItemWhereInput
 }
 
 enum MenuItemOrderByInput {
@@ -2240,7 +2244,7 @@ type Post implements Node {
   createdAt: DateTime!
   updatedAt: DateTime!
   tags(where: TagWhereInput, orderBy: TagOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Tag!]
-  user(where: UserWhereInput): User!
+  user: User!
   roles(where: RoleWhereInput, orderBy: RoleOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Role!]
 }
 
@@ -3184,7 +3188,7 @@ type File implements Node {
   createdAt: DateTime!
   updatedAt: DateTime!
   tags(where: TagWhereInput, orderBy: TagOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Tag!]
-  user(where: UserWhereInput): User!
+  user: User!
   roles(where: RoleWhereInput, orderBy: RoleOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Role!]
 }
 
@@ -3850,8 +3854,8 @@ type SliderItem implements Node {
   action: Json
   photoCredit: String
   options: Json
-  image(where: FileWhereInput): File
-  post(where: PostWhereInput): Post
+  image: File
+  post: Post
 }
 
 input SliderItemWhereInput {
@@ -4382,7 +4386,7 @@ input MenuCreateInput {
   title: String!
   options: Json!
   roles: RoleCreateManyInput
-  items: MenuItemCreateManyInput
+  items: MenuItemCreateManyWithoutMenuInput
 }
 
 input SliderCreateInput {
@@ -4402,6 +4406,8 @@ input MenuItemCreateInput {
   weight: Int
   roles: RoleCreateManyInput
   items: MenuItemCreateManyInput
+  menu: MenuCreateOneWithoutItemsInput!
+  item: MenuItemCreateOneInput
 }
 
 input PermissionCreateInput {
@@ -4473,7 +4479,7 @@ input MenuUpdateInput {
   title: String
   options: Json
   roles: RoleUpdateManyInput
-  items: MenuItemUpdateManyInput
+  items: MenuItemUpdateManyWithoutMenuInput
 }
 
 input SliderUpdateInput {
@@ -4493,6 +4499,8 @@ input MenuItemUpdateInput {
   weight: Int
   roles: RoleUpdateManyInput
   items: MenuItemUpdateManyInput
+  menu: MenuUpdateOneRequiredWithoutItemsInput
+  item: MenuItemUpdateOneInput
 }
 
 input PermissionUpdateInput {
@@ -4533,7 +4541,7 @@ input FileUpdateInput {
   options: Json
   type: FileType
   tags: TagUpdateManyInput
-  user: UserUpdateOneInput
+  user: UserUpdateOneRequiredInput
   roles: RoleUpdateManyInput
 }
 
@@ -4595,7 +4603,7 @@ input FileUpdateDataInput {
   options: Json
   type: FileType
   tags: TagUpdateManyInput
-  user: UserUpdateOneInput
+  user: UserUpdateOneRequiredInput
   roles: RoleUpdateManyInput
 }
 
@@ -4853,14 +4861,29 @@ type AggregateSliderItem {
   count: Int!
 }
 
-input MenuItemCreateManyInput {
-  create: [MenuItemCreateInput!]
+input MenuItemCreateManyWithoutMenuInput {
+  create: [MenuItemCreateWithoutMenuInput!]
   connect: [MenuItemWhereUniqueInput!]
 }
 
 input SliderItemCreateManyInput {
   create: [SliderItemCreateInput!]
   connect: [SliderItemWhereUniqueInput!]
+}
+
+input MenuItemCreateManyInput {
+  create: [MenuItemCreateInput!]
+  connect: [MenuItemWhereUniqueInput!]
+}
+
+input MenuCreateOneWithoutItemsInput {
+  create: MenuCreateWithoutItemsInput
+  connect: MenuWhereUniqueInput
+}
+
+input MenuItemCreateOneInput {
+  create: MenuItemCreateInput
+  connect: MenuItemWhereUniqueInput
 }
 
 input PermissionCreateManyInput {
@@ -4887,13 +4910,13 @@ input RoleUpdateManyInput {
   upsert: [RoleUpsertWithWhereUniqueNestedInput!]
 }
 
-input MenuItemUpdateManyInput {
-  create: [MenuItemCreateInput!]
+input MenuItemUpdateManyWithoutMenuInput {
+  create: [MenuItemCreateWithoutMenuInput!]
   connect: [MenuItemWhereUniqueInput!]
   disconnect: [MenuItemWhereUniqueInput!]
   delete: [MenuItemWhereUniqueInput!]
-  update: [MenuItemUpdateWithWhereUniqueNestedInput!]
-  upsert: [MenuItemUpsertWithWhereUniqueNestedInput!]
+  update: [MenuItemUpdateWithWhereUniqueWithoutMenuInput!]
+  upsert: [MenuItemUpsertWithWhereUniqueWithoutMenuInput!]
 }
 
 input SliderItemUpdateManyInput {
@@ -4903,6 +4926,31 @@ input SliderItemUpdateManyInput {
   delete: [SliderItemWhereUniqueInput!]
   update: [SliderItemUpdateWithWhereUniqueNestedInput!]
   upsert: [SliderItemUpsertWithWhereUniqueNestedInput!]
+}
+
+input MenuItemUpdateManyInput {
+  create: [MenuItemCreateInput!]
+  connect: [MenuItemWhereUniqueInput!]
+  disconnect: [MenuItemWhereUniqueInput!]
+  delete: [MenuItemWhereUniqueInput!]
+  update: [MenuItemUpdateWithWhereUniqueNestedInput!]
+  upsert: [MenuItemUpsertWithWhereUniqueNestedInput!]
+}
+
+input MenuUpdateOneRequiredWithoutItemsInput {
+  create: MenuCreateWithoutItemsInput
+  connect: MenuWhereUniqueInput
+  update: MenuUpdateWithoutItemsDataInput
+  upsert: MenuUpsertWithoutItemsInput
+}
+
+input MenuItemUpdateOneInput {
+  create: MenuItemCreateInput
+  connect: MenuItemWhereUniqueInput
+  disconnect: Boolean
+  delete: Boolean
+  update: MenuItemUpdateDataInput
+  upsert: MenuItemUpsertNestedInput
 }
 
 input PermissionUpdateManyInput {
@@ -4923,10 +4971,9 @@ input TagUpdateManyInput {
   upsert: [TagUpsertWithWhereUniqueNestedInput!]
 }
 
-input UserUpdateOneInput {
+input UserUpdateOneRequiredInput {
   create: UserCreateInput
   connect: UserWhereUniqueInput
-  delete: Boolean
   update: UserUpdateDataInput
   upsert: UserUpsertNestedInput
 }
@@ -4946,6 +4993,26 @@ Long can represent values between -(2^63) and 2^63 - 1.
 """
 scalar Long
 
+input MenuItemCreateWithoutMenuInput {
+  type: MenuItemType
+  content: String
+  url: String
+  icon: String
+  secondary: String
+  options: Json!
+  weight: Int
+  roles: RoleCreateManyInput
+  items: MenuItemCreateManyInput
+  item: MenuItemCreateOneInput
+}
+
+input MenuCreateWithoutItemsInput {
+  name: String!
+  title: String!
+  options: Json!
+  roles: RoleCreateManyInput
+}
+
 input RoleUpdateWithWhereUniqueNestedInput {
   where: RoleWhereUniqueInput!
   data: RoleUpdateDataInput!
@@ -4955,6 +5022,28 @@ input RoleUpsertWithWhereUniqueNestedInput {
   where: RoleWhereUniqueInput!
   update: RoleUpdateDataInput!
   create: RoleCreateInput!
+}
+
+input MenuItemUpdateWithWhereUniqueWithoutMenuInput {
+  where: MenuItemWhereUniqueInput!
+  data: MenuItemUpdateWithoutMenuDataInput!
+}
+
+input MenuItemUpsertWithWhereUniqueWithoutMenuInput {
+  where: MenuItemWhereUniqueInput!
+  update: MenuItemUpdateWithoutMenuDataInput!
+  create: MenuItemCreateWithoutMenuInput!
+}
+
+input SliderItemUpdateWithWhereUniqueNestedInput {
+  where: SliderItemWhereUniqueInput!
+  data: SliderItemUpdateDataInput!
+}
+
+input SliderItemUpsertWithWhereUniqueNestedInput {
+  where: SliderItemWhereUniqueInput!
+  update: SliderItemUpdateDataInput!
+  create: SliderItemCreateInput!
 }
 
 input MenuItemUpdateWithWhereUniqueNestedInput {
@@ -4968,15 +5057,35 @@ input MenuItemUpsertWithWhereUniqueNestedInput {
   create: MenuItemCreateInput!
 }
 
-input SliderItemUpdateWithWhereUniqueNestedInput {
-  where: SliderItemWhereUniqueInput!
-  data: SliderItemUpdateDataInput!
+input MenuUpdateWithoutItemsDataInput {
+  name: String
+  title: String
+  options: Json
+  roles: RoleUpdateManyInput
 }
 
-input SliderItemUpsertWithWhereUniqueNestedInput {
-  where: SliderItemWhereUniqueInput!
-  update: SliderItemUpdateDataInput!
-  create: SliderItemCreateInput!
+input MenuUpsertWithoutItemsInput {
+  update: MenuUpdateWithoutItemsDataInput!
+  create: MenuCreateWithoutItemsInput!
+}
+
+input MenuItemUpdateDataInput {
+  type: MenuItemType
+  content: String
+  url: String
+  icon: String
+  secondary: String
+  options: Json
+  weight: Int
+  roles: RoleUpdateManyInput
+  items: MenuItemUpdateManyInput
+  menu: MenuUpdateOneRequiredWithoutItemsInput
+  item: MenuItemUpdateOneInput
+}
+
+input MenuItemUpsertNestedInput {
+  update: MenuItemUpdateDataInput!
+  create: MenuItemCreateInput!
 }
 
 input PermissionUpdateWithWhereUniqueNestedInput {
@@ -5033,7 +5142,7 @@ input PostUpdateDataInput {
   images: FileUpdateManyInput
   files: FileUpdateManyInput
   tags: TagUpdateManyInput
-  user: UserUpdateOneInput
+  user: UserUpdateOneRequiredInput
   roles: RoleUpdateManyInput
 }
 
@@ -5050,7 +5159,7 @@ input RoleUpdateDataInput {
   permissions: PermissionUpdateManyInput
 }
 
-input MenuItemUpdateDataInput {
+input MenuItemUpdateWithoutMenuDataInput {
   type: MenuItemType
   content: String
   url: String
@@ -5060,6 +5169,7 @@ input MenuItemUpdateDataInput {
   weight: Int
   roles: RoleUpdateManyInput
   items: MenuItemUpdateManyInput
+  item: MenuItemUpdateOneInput
 }
 
 input SliderItemUpdateDataInput {

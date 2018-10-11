@@ -95,8 +95,10 @@ type MenuItem {
   icon: String
   secondary: String
   roles: [Role!]!
-  items: [MenuItem!]!
+  items: [MenuItem!]! @relation(name: "Items")
   options: Json!
+  menu: Menu!
+  item: MenuItem @relation(name: "Item")
   weight: Int! @default(value: 0)
 }
 

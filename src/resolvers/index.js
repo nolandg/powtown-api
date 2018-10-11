@@ -191,17 +191,35 @@ const resolvers = {
       return user;
     },
 
-    postsConnection: forward,
+    post: forward,
     posts: forward,
-    users: forward,
+    postsConnection: forward,
+
     user: forward,
-    tags: forward,
-    roles: forward,
+    users: forward,
+    usersConnection: forward,
+
     role: forward,
+    roles: forward,
+    rolesConnection: forward,
     permission: forward,
     permissions: forward,
+    permissionsConnection: forward,
+
     menu: forward,
     menus: forward,
+    menusConnection: forward,
+    menuItem: forward,
+    menuItems: forward,
+    menuItemsConnection: forward,
+
+    slider: forward,
+    sliders: forward,
+    slidersConnection: forward,
+    sliderItem: forward,
+    sliderItems: forward,
+    sliderItemsConnection: forward,
+
     timelineItem: forward,
     timelineItems: forward,
     timelineItemsConnection: forward,
@@ -213,19 +231,24 @@ const resolvers = {
 
     uploadFile,
 
-    createTag: forward,
-    deleteTag: forward,
     createRole: forward,
+    updateRole: forward,
     deleteRole: forward,
     createPermission: forward,
+    updatePermission: forward,
     deletePermission: forward,
-    updateRole: forward,
+
     createMenu: forward,
     updateMenu: forward,
     deleteMenu: forward,
+    createMenuItem: forward,
+    updateMenuItem: forward,
+    deleteMenuItem: forward,
+
     createTimelineItem: resolverWithFiles('createTimelineItem', { oneFields: ['photo'] }),
     updateTimelineItem: resolverWithFiles('updateTimelineItem', { oneFields: ['photo'] }),
     deleteTimelineItem: forward,
+
     createSlider: forward,
     updateSlider: forward,
     deleteSlider: forward,

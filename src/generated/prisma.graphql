@@ -1,5 +1,5 @@
 # source: http://localhost:4466/powtown-graphql-api/v1
-# timestamp: Wed Oct 10 2018 15:08:07 GMT-0700 (Pacific Daylight Time)
+# timestamp: Thu Oct 11 2018 16:22:36 GMT-0700 (Pacific Daylight Time)
 
 type AggregateFile {
   count: Int!
@@ -68,7 +68,7 @@ type File implements Node {
   createdAt: DateTime!
   updatedAt: DateTime!
   tags(where: TagWhereInput, orderBy: TagOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Tag!]
-  user(where: UserWhereInput): User!
+  user: User!
   roles(where: RoleWhereInput, orderBy: RoleOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Role!]
 }
 
@@ -227,7 +227,7 @@ input FileUpdateDataInput {
   options: Json
   type: FileType
   tags: TagUpdateManyInput
-  user: UserUpdateOneInput
+  user: UserUpdateOneRequiredInput
   roles: RoleUpdateManyInput
 }
 
@@ -244,7 +244,7 @@ input FileUpdateInput {
   options: Json
   type: FileType
   tags: TagUpdateManyInput
-  user: UserUpdateOneInput
+  user: UserUpdateOneRequiredInput
   roles: RoleUpdateManyInput
 }
 
@@ -793,7 +793,19 @@ input MenuCreateInput {
   title: String!
   options: Json!
   roles: RoleCreateManyInput
-  items: MenuItemCreateManyInput
+  items: MenuItemCreateManyWithoutMenuInput
+}
+
+input MenuCreateOneWithoutItemsInput {
+  create: MenuCreateWithoutItemsInput
+  connect: MenuWhereUniqueInput
+}
+
+input MenuCreateWithoutItemsInput {
+  name: String!
+  title: String!
+  options: Json!
+  roles: RoleCreateManyInput
 }
 
 """An edge in a connection."""
@@ -815,6 +827,8 @@ type MenuItem implements Node {
   roles(where: RoleWhereInput, orderBy: RoleOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Role!]
   items(where: MenuItemWhereInput, orderBy: MenuItemOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [MenuItem!]
   options: Json!
+  menu: Menu!
+  item: MenuItem
   weight: Int!
 }
 
@@ -838,11 +852,36 @@ input MenuItemCreateInput {
   weight: Int
   roles: RoleCreateManyInput
   items: MenuItemCreateManyInput
+  menu: MenuCreateOneWithoutItemsInput!
+  item: MenuItemCreateOneInput
 }
 
 input MenuItemCreateManyInput {
   create: [MenuItemCreateInput!]
   connect: [MenuItemWhereUniqueInput!]
+}
+
+input MenuItemCreateManyWithoutMenuInput {
+  create: [MenuItemCreateWithoutMenuInput!]
+  connect: [MenuItemWhereUniqueInput!]
+}
+
+input MenuItemCreateOneInput {
+  create: MenuItemCreateInput
+  connect: MenuItemWhereUniqueInput
+}
+
+input MenuItemCreateWithoutMenuInput {
+  type: MenuItemType
+  content: String
+  url: String
+  icon: String
+  secondary: String
+  options: Json!
+  weight: Int
+  roles: RoleCreateManyInput
+  items: MenuItemCreateManyInput
+  item: MenuItemCreateOneInput
 }
 
 """An edge in a connection."""
@@ -946,6 +985,8 @@ input MenuItemUpdateDataInput {
   weight: Int
   roles: RoleUpdateManyInput
   items: MenuItemUpdateManyInput
+  menu: MenuUpdateOneRequiredWithoutItemsInput
+  item: MenuItemUpdateOneInput
 }
 
 input MenuItemUpdateInput {
@@ -958,6 +999,8 @@ input MenuItemUpdateInput {
   weight: Int
   roles: RoleUpdateManyInput
   items: MenuItemUpdateManyInput
+  menu: MenuUpdateOneRequiredWithoutItemsInput
+  item: MenuItemUpdateOneInput
 }
 
 input MenuItemUpdateManyInput {
@@ -969,15 +1012,62 @@ input MenuItemUpdateManyInput {
   upsert: [MenuItemUpsertWithWhereUniqueNestedInput!]
 }
 
+input MenuItemUpdateManyWithoutMenuInput {
+  create: [MenuItemCreateWithoutMenuInput!]
+  connect: [MenuItemWhereUniqueInput!]
+  disconnect: [MenuItemWhereUniqueInput!]
+  delete: [MenuItemWhereUniqueInput!]
+  update: [MenuItemUpdateWithWhereUniqueWithoutMenuInput!]
+  upsert: [MenuItemUpsertWithWhereUniqueWithoutMenuInput!]
+}
+
+input MenuItemUpdateOneInput {
+  create: MenuItemCreateInput
+  connect: MenuItemWhereUniqueInput
+  disconnect: Boolean
+  delete: Boolean
+  update: MenuItemUpdateDataInput
+  upsert: MenuItemUpsertNestedInput
+}
+
+input MenuItemUpdateWithoutMenuDataInput {
+  type: MenuItemType
+  content: String
+  url: String
+  icon: String
+  secondary: String
+  options: Json
+  weight: Int
+  roles: RoleUpdateManyInput
+  items: MenuItemUpdateManyInput
+  item: MenuItemUpdateOneInput
+}
+
 input MenuItemUpdateWithWhereUniqueNestedInput {
   where: MenuItemWhereUniqueInput!
   data: MenuItemUpdateDataInput!
+}
+
+input MenuItemUpdateWithWhereUniqueWithoutMenuInput {
+  where: MenuItemWhereUniqueInput!
+  data: MenuItemUpdateWithoutMenuDataInput!
+}
+
+input MenuItemUpsertNestedInput {
+  update: MenuItemUpdateDataInput!
+  create: MenuItemCreateInput!
 }
 
 input MenuItemUpsertWithWhereUniqueNestedInput {
   where: MenuItemWhereUniqueInput!
   update: MenuItemUpdateDataInput!
   create: MenuItemCreateInput!
+}
+
+input MenuItemUpsertWithWhereUniqueWithoutMenuInput {
+  where: MenuItemWhereUniqueInput!
+  update: MenuItemUpdateWithoutMenuDataInput!
+  create: MenuItemCreateWithoutMenuInput!
 }
 
 input MenuItemWhereInput {
@@ -1227,6 +1317,8 @@ input MenuItemWhereInput {
   items_every: MenuItemWhereInput
   items_some: MenuItemWhereInput
   items_none: MenuItemWhereInput
+  menu: MenuWhereInput
+  item: MenuItemWhereInput
 }
 
 input MenuItemWhereUniqueInput {
@@ -1299,7 +1391,26 @@ input MenuUpdateInput {
   title: String
   options: Json
   roles: RoleUpdateManyInput
-  items: MenuItemUpdateManyInput
+  items: MenuItemUpdateManyWithoutMenuInput
+}
+
+input MenuUpdateOneRequiredWithoutItemsInput {
+  create: MenuCreateWithoutItemsInput
+  connect: MenuWhereUniqueInput
+  update: MenuUpdateWithoutItemsDataInput
+  upsert: MenuUpsertWithoutItemsInput
+}
+
+input MenuUpdateWithoutItemsDataInput {
+  name: String
+  title: String
+  options: Json
+  roles: RoleUpdateManyInput
+}
+
+input MenuUpsertWithoutItemsInput {
+  update: MenuUpdateWithoutItemsDataInput!
+  create: MenuCreateWithoutItemsInput!
 }
 
 input MenuWhereInput {
@@ -1448,10 +1559,10 @@ type Mutation {
   createMenu(data: MenuCreateInput!): Menu!
   createSlider(data: SliderCreateInput!): Slider!
   createTimelineItem(data: TimelineItemCreateInput!): TimelineItem!
-  createMenuItem(data: MenuItemCreateInput!): MenuItem!
   createPermission(data: PermissionCreateInput!): Permission!
   createUser(data: UserCreateInput!): User!
   createPost(data: PostCreateInput!): Post!
+  createMenuItem(data: MenuItemCreateInput!): MenuItem!
   createRole(data: RoleCreateInput!): Role!
   createTag(data: TagCreateInput!): Tag!
   createFile(data: FileCreateInput!): File!
@@ -1459,10 +1570,10 @@ type Mutation {
   updateMenu(data: MenuUpdateInput!, where: MenuWhereUniqueInput!): Menu
   updateSlider(data: SliderUpdateInput!, where: SliderWhereUniqueInput!): Slider
   updateTimelineItem(data: TimelineItemUpdateInput!, where: TimelineItemWhereUniqueInput!): TimelineItem
-  updateMenuItem(data: MenuItemUpdateInput!, where: MenuItemWhereUniqueInput!): MenuItem
   updatePermission(data: PermissionUpdateInput!, where: PermissionWhereUniqueInput!): Permission
   updateUser(data: UserUpdateInput!, where: UserWhereUniqueInput!): User
   updatePost(data: PostUpdateInput!, where: PostWhereUniqueInput!): Post
+  updateMenuItem(data: MenuItemUpdateInput!, where: MenuItemWhereUniqueInput!): MenuItem
   updateRole(data: RoleUpdateInput!, where: RoleWhereUniqueInput!): Role
   updateTag(data: TagUpdateInput!, where: TagWhereUniqueInput!): Tag
   updateFile(data: FileUpdateInput!, where: FileWhereUniqueInput!): File
@@ -1470,10 +1581,10 @@ type Mutation {
   deleteMenu(where: MenuWhereUniqueInput!): Menu
   deleteSlider(where: SliderWhereUniqueInput!): Slider
   deleteTimelineItem(where: TimelineItemWhereUniqueInput!): TimelineItem
-  deleteMenuItem(where: MenuItemWhereUniqueInput!): MenuItem
   deletePermission(where: PermissionWhereUniqueInput!): Permission
   deleteUser(where: UserWhereUniqueInput!): User
   deletePost(where: PostWhereUniqueInput!): Post
+  deleteMenuItem(where: MenuItemWhereUniqueInput!): MenuItem
   deleteRole(where: RoleWhereUniqueInput!): Role
   deleteTag(where: TagWhereUniqueInput!): Tag
   deleteFile(where: FileWhereUniqueInput!): File
@@ -1481,10 +1592,10 @@ type Mutation {
   upsertMenu(where: MenuWhereUniqueInput!, create: MenuCreateInput!, update: MenuUpdateInput!): Menu!
   upsertSlider(where: SliderWhereUniqueInput!, create: SliderCreateInput!, update: SliderUpdateInput!): Slider!
   upsertTimelineItem(where: TimelineItemWhereUniqueInput!, create: TimelineItemCreateInput!, update: TimelineItemUpdateInput!): TimelineItem!
-  upsertMenuItem(where: MenuItemWhereUniqueInput!, create: MenuItemCreateInput!, update: MenuItemUpdateInput!): MenuItem!
   upsertPermission(where: PermissionWhereUniqueInput!, create: PermissionCreateInput!, update: PermissionUpdateInput!): Permission!
   upsertUser(where: UserWhereUniqueInput!, create: UserCreateInput!, update: UserUpdateInput!): User!
   upsertPost(where: PostWhereUniqueInput!, create: PostCreateInput!, update: PostUpdateInput!): Post!
+  upsertMenuItem(where: MenuItemWhereUniqueInput!, create: MenuItemCreateInput!, update: MenuItemUpdateInput!): MenuItem!
   upsertRole(where: RoleWhereUniqueInput!, create: RoleCreateInput!, update: RoleUpdateInput!): Role!
   upsertTag(where: TagWhereUniqueInput!, create: TagCreateInput!, update: TagUpdateInput!): Tag!
   upsertFile(where: FileWhereUniqueInput!, create: FileCreateInput!, update: FileUpdateInput!): File!
@@ -1492,10 +1603,10 @@ type Mutation {
   updateManyMenus(data: MenuUpdateInput!, where: MenuWhereInput): BatchPayload!
   updateManySliders(data: SliderUpdateInput!, where: SliderWhereInput): BatchPayload!
   updateManyTimelineItems(data: TimelineItemUpdateInput!, where: TimelineItemWhereInput): BatchPayload!
-  updateManyMenuItems(data: MenuItemUpdateInput!, where: MenuItemWhereInput): BatchPayload!
   updateManyPermissions(data: PermissionUpdateInput!, where: PermissionWhereInput): BatchPayload!
   updateManyUsers(data: UserUpdateInput!, where: UserWhereInput): BatchPayload!
   updateManyPosts(data: PostUpdateInput!, where: PostWhereInput): BatchPayload!
+  updateManyMenuItems(data: MenuItemUpdateInput!, where: MenuItemWhereInput): BatchPayload!
   updateManyRoles(data: RoleUpdateInput!, where: RoleWhereInput): BatchPayload!
   updateManyTags(data: TagUpdateInput!, where: TagWhereInput): BatchPayload!
   updateManyFiles(data: FileUpdateInput!, where: FileWhereInput): BatchPayload!
@@ -1503,10 +1614,10 @@ type Mutation {
   deleteManyMenus(where: MenuWhereInput): BatchPayload!
   deleteManySliders(where: SliderWhereInput): BatchPayload!
   deleteManyTimelineItems(where: TimelineItemWhereInput): BatchPayload!
-  deleteManyMenuItems(where: MenuItemWhereInput): BatchPayload!
   deleteManyPermissions(where: PermissionWhereInput): BatchPayload!
   deleteManyUsers(where: UserWhereInput): BatchPayload!
   deleteManyPosts(where: PostWhereInput): BatchPayload!
+  deleteManyMenuItems(where: MenuItemWhereInput): BatchPayload!
   deleteManyRoles(where: RoleWhereInput): BatchPayload!
   deleteManyTags(where: TagWhereInput): BatchPayload!
   deleteManyFiles(where: FileWhereInput): BatchPayload!
@@ -1861,7 +1972,7 @@ type Post implements Node {
   createdAt: DateTime!
   updatedAt: DateTime!
   tags(where: TagWhereInput, orderBy: TagOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Tag!]
-  user(where: UserWhereInput): User!
+  user: User!
   roles(where: RoleWhereInput, orderBy: RoleOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Role!]
 }
 
@@ -1990,7 +2101,7 @@ input PostUpdateDataInput {
   images: FileUpdateManyInput
   files: FileUpdateManyInput
   tags: TagUpdateManyInput
-  user: UserUpdateOneInput
+  user: UserUpdateOneRequiredInput
   roles: RoleUpdateManyInput
 }
 
@@ -2005,7 +2116,7 @@ input PostUpdateInput {
   images: FileUpdateManyInput
   files: FileUpdateManyInput
   tags: TagUpdateManyInput
-  user: UserUpdateOneInput
+  user: UserUpdateOneRequiredInput
   roles: RoleUpdateManyInput
 }
 
@@ -2340,10 +2451,10 @@ type Query {
   menus(where: MenuWhereInput, orderBy: MenuOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Menu]!
   sliders(where: SliderWhereInput, orderBy: SliderOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Slider]!
   timelineItems(where: TimelineItemWhereInput, orderBy: TimelineItemOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [TimelineItem]!
-  menuItems(where: MenuItemWhereInput, orderBy: MenuItemOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [MenuItem]!
   permissions(where: PermissionWhereInput, orderBy: PermissionOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Permission]!
   users(where: UserWhereInput, orderBy: UserOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [User]!
   posts(where: PostWhereInput, orderBy: PostOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Post]!
+  menuItems(where: MenuItemWhereInput, orderBy: MenuItemOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [MenuItem]!
   roles(where: RoleWhereInput, orderBy: RoleOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Role]!
   tags(where: TagWhereInput, orderBy: TagOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Tag]!
   files(where: FileWhereInput, orderBy: FileOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [File]!
@@ -2351,10 +2462,10 @@ type Query {
   menu(where: MenuWhereUniqueInput!): Menu
   slider(where: SliderWhereUniqueInput!): Slider
   timelineItem(where: TimelineItemWhereUniqueInput!): TimelineItem
-  menuItem(where: MenuItemWhereUniqueInput!): MenuItem
   permission(where: PermissionWhereUniqueInput!): Permission
   user(where: UserWhereUniqueInput!): User
   post(where: PostWhereUniqueInput!): Post
+  menuItem(where: MenuItemWhereUniqueInput!): MenuItem
   role(where: RoleWhereUniqueInput!): Role
   tag(where: TagWhereUniqueInput!): Tag
   file(where: FileWhereUniqueInput!): File
@@ -2362,10 +2473,10 @@ type Query {
   menusConnection(where: MenuWhereInput, orderBy: MenuOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): MenuConnection!
   slidersConnection(where: SliderWhereInput, orderBy: SliderOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): SliderConnection!
   timelineItemsConnection(where: TimelineItemWhereInput, orderBy: TimelineItemOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): TimelineItemConnection!
-  menuItemsConnection(where: MenuItemWhereInput, orderBy: MenuItemOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): MenuItemConnection!
   permissionsConnection(where: PermissionWhereInput, orderBy: PermissionOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): PermissionConnection!
   usersConnection(where: UserWhereInput, orderBy: UserOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): UserConnection!
   postsConnection(where: PostWhereInput, orderBy: PostOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): PostConnection!
+  menuItemsConnection(where: MenuItemWhereInput, orderBy: MenuItemOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): MenuItemConnection!
   rolesConnection(where: RoleWhereInput, orderBy: RoleOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): RoleConnection!
   tagsConnection(where: TagWhereInput, orderBy: TagOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): TagConnection!
   filesConnection(where: FileWhereInput, orderBy: FileOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): FileConnection!
@@ -2741,8 +2852,8 @@ type SliderItem implements Node {
   action: Json
   photoCredit: String
   options: Json
-  image(where: FileWhereInput): File
-  post(where: PostWhereInput): Post
+  image: File
+  post: Post
 }
 
 """A connection to a list of items."""
@@ -3320,10 +3431,10 @@ type Subscription {
   menu(where: MenuSubscriptionWhereInput): MenuSubscriptionPayload
   slider(where: SliderSubscriptionWhereInput): SliderSubscriptionPayload
   timelineItem(where: TimelineItemSubscriptionWhereInput): TimelineItemSubscriptionPayload
-  menuItem(where: MenuItemSubscriptionWhereInput): MenuItemSubscriptionPayload
   permission(where: PermissionSubscriptionWhereInput): PermissionSubscriptionPayload
   user(where: UserSubscriptionWhereInput): UserSubscriptionPayload
   post(where: PostSubscriptionWhereInput): PostSubscriptionPayload
+  menuItem(where: MenuItemSubscriptionWhereInput): MenuItemSubscriptionPayload
   role(where: RoleSubscriptionWhereInput): RoleSubscriptionPayload
   tag(where: TagSubscriptionWhereInput): TagSubscriptionPayload
   file(where: FileSubscriptionWhereInput): FileSubscriptionPayload
@@ -3642,7 +3753,7 @@ type TimelineItem implements Node {
   subtitle: String
   description: String
   photoCredit: String
-  photo(where: FileWhereInput): File
+  photo: File
   date: Int!
   displayDate: String!
   options: Json
@@ -4223,10 +4334,9 @@ input UserUpdateInput {
   roles: RoleUpdateManyInput
 }
 
-input UserUpdateOneInput {
+input UserUpdateOneRequiredInput {
   create: UserCreateInput
   connect: UserWhereUniqueInput
-  delete: Boolean
   update: UserUpdateDataInput
   upsert: UserUpsertNestedInput
 }
