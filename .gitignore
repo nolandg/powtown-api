@@ -1,5 +1,5 @@
 src/generated/
-src/schema/generated
+src/schema/generated_merged_typdefs.graphql
 temp
 generated
 settings.json
