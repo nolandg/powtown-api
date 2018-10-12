@@ -1,5 +1,5 @@
 # source: http://localhost:4466/powtown-graphql-api/v1
-# timestamp: Thu Oct 11 2018 16:22:36 GMT-0700 (Pacific Daylight Time)
+# timestamp: Thu Oct 11 2018 17:44:56 GMT-0700 (Pacific Daylight Time)
 
 type AggregateFile {
   count: Int!
@@ -826,9 +826,9 @@ type MenuItem implements Node {
   secondary: String
   roles(where: RoleWhereInput, orderBy: RoleOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Role!]
   items(where: MenuItemWhereInput, orderBy: MenuItemOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [MenuItem!]
-  options: Json!
-  menu: Menu!
   item: MenuItem
+  options: Json!
+  menu: Menu
   weight: Int!
 }
 
@@ -852,8 +852,8 @@ input MenuItemCreateInput {
   weight: Int
   roles: RoleCreateManyInput
   items: MenuItemCreateManyInput
-  menu: MenuCreateOneWithoutItemsInput!
   item: MenuItemCreateOneInput
+  menu: MenuCreateOneWithoutItemsInput
 }
 
 input MenuItemCreateManyInput {
@@ -985,8 +985,8 @@ input MenuItemUpdateDataInput {
   weight: Int
   roles: RoleUpdateManyInput
   items: MenuItemUpdateManyInput
-  menu: MenuUpdateOneRequiredWithoutItemsInput
   item: MenuItemUpdateOneInput
+  menu: MenuUpdateOneWithoutItemsInput
 }
 
 input MenuItemUpdateInput {
@@ -999,8 +999,8 @@ input MenuItemUpdateInput {
   weight: Int
   roles: RoleUpdateManyInput
   items: MenuItemUpdateManyInput
-  menu: MenuUpdateOneRequiredWithoutItemsInput
   item: MenuItemUpdateOneInput
+  menu: MenuUpdateOneWithoutItemsInput
 }
 
 input MenuItemUpdateManyInput {
@@ -1317,8 +1317,8 @@ input MenuItemWhereInput {
   items_every: MenuItemWhereInput
   items_some: MenuItemWhereInput
   items_none: MenuItemWhereInput
-  menu: MenuWhereInput
   item: MenuItemWhereInput
+  menu: MenuWhereInput
 }
 
 input MenuItemWhereUniqueInput {
@@ -1394,9 +1394,11 @@ input MenuUpdateInput {
   items: MenuItemUpdateManyWithoutMenuInput
 }
 
-input MenuUpdateOneRequiredWithoutItemsInput {
+input MenuUpdateOneWithoutItemsInput {
   create: MenuCreateWithoutItemsInput
   connect: MenuWhereUniqueInput
+  disconnect: Boolean
+  delete: Boolean
   update: MenuUpdateWithoutItemsDataInput
   upsert: MenuUpsertWithoutItemsInput
 }

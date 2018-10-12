@@ -96,9 +96,9 @@ type MenuItem {
   secondary: String
   roles: [Role!]!
   items: [MenuItem!]! @relation(name: "Items")
-  options: Json!
-  menu: Menu!
   item: MenuItem @relation(name: "Item")
+  options: Json!
+  menu: Menu
   weight: Int! @default(value: 0)
 }
 

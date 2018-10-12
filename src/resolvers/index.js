@@ -175,6 +175,32 @@ const resolverWithFiles = (mutation, { oneFields = [], manyFields = [], connectU
   }
 });
 
+const createMenuItem = async (parent, args, ctx, info) => new Promise(async (resolve, reject) => {
+  const [createItemError, newItem] = await qatch(ctx.db.mutation.createMenuItem(args, info));
+  if(createItemError) { reject(createItemError); return; }
+
+  const { data: { item: parentItemInput } } = args;
+
+  if(!parentItemInput) {
+    // No parent item, nothing else to do
+    resolve(newItem);
+    return;
+  }
+
+  // We are creating an item who has a parent item
+  // so we need to add this item to the parent item items list
+  const updateParentArgs = {
+    where: { id: parentItemInput.connect.id },
+    data: {
+      items: { connect: [{ id: newItem.id }] },
+    },
+  };
+  const [updateParentError] = await qatch(ctx.db.mutation.updateMenuItem(updateParentArgs, '{id}'));
+  if(updateParentError) { reject(updateParentError); return; }
+
+  resolve(newItem);
+});
+
 const resolvers = {
   Upload: GraphQLUpload,
   Query: {
@@ -241,7 +267,7 @@ const resolvers = {
     createMenu: forward,
     updateMenu: forward,
     deleteMenu: forward,
-    createMenuItem: forward,
+    createMenuItem,
     updateMenuItem: forward,
     deleteMenuItem: forward,
 
