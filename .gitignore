@@ -1,3 +1,5 @@
+src/generated/
+src/schema/generated
 temp
 generated
 settings.json
