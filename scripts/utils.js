@@ -27,7 +27,7 @@ class DbWorker {
 
     AWS.config.update({
       region: this.settings.region,
-      accessKey: this.settings.accessKey,
+      accessKeyId: this.settings.accessKeyId,
       secretAccessKey: this.settings.secretAccessKey,
     });
     this.s3 = new AWS.S3({ apiVersion: '2006-03-01', params: { Bucket: this.bucket } });
