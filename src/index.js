@@ -51,7 +51,6 @@ const graphqlAuthentication = {
 const typeDefs = importSchema(path.resolve('src/schema/schema.graphql'));
 fs.writeFileSync(path.resolve('src/schema/generated_merged_typdefs.graphql'), typeDefs);
 const schema = makeExecutableSchema({
-  // mergedTypes,
   typeDefs,
   resolvers,
   resolverValidationOptions: {

@@ -1,5 +1,6 @@
 # import * from "../generated/prisma.graphql"
 # import Query.*, Mutation.* from "../auth/schema.graphql"
+# import Mutation.* from "./dbBackupRestore.graphql"
 
 type User {
   id: ID!

@@ -112,6 +112,8 @@ type Mutation {
   updateCurrentUser(data: UserUpdateInput!): User!
   triggerPasswordReset(email: String!): TriggerPasswordResetPayload!
   passwordReset(email: String!, resetToken: String!, password: String!): User!
+  backupDb(options: Json): DbBackupResponse!
+  restoreDb(restoreKey: String!, options: Json): DbRestoreResponse!
 }
 
 type User {
@@ -4577,6 +4579,19 @@ input SignupInput {
 }
 
 type TriggerPasswordResetPayload {
+  ok: Boolean!
+}
+
+type DbBackupResponse {
+  key: String!
+  filePath: String!
+  fileName: String!
+  region: String!
+  bucket: String!
+  gzippedSize: Float!
+}
+
+type DbRestoreResponse {
   ok: Boolean!
 }
 

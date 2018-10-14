@@ -45,7 +45,7 @@ class DbWorker {
 
     if(error) {
       console.error(chalk.red.bold('############### Error Uploading to S3: ###############\n'), error);
-      process.exit(1);
+      throw error;
     }
 
     console.log(chalk.green('✔️ Finished upload to S3.'));
@@ -63,7 +63,7 @@ class DbWorker {
 
       if(error) {
         console.error(chalk.red.bold('############### Error Downloading From S3: ###############\n'), error);
-        process.exit(1);
+        throw error;
       }
       console.log(chalk.green('✔️ Finished download from S3.'));
 
@@ -81,7 +81,7 @@ class DbWorker {
     const { options } = this;
 
     const command = `
-    docker-compose exec ${options.containerName} \\
+    docker-compose exec -T ${options.containerName} \\
       pg_dump --username ${options.dbUser} --format=plain ${options.dbName} --clean --create \\
       | gzip > ${fileName}
     `;
@@ -96,18 +96,19 @@ class DbWorker {
       childProcess.execSync(command, { stdio: [0, 1, 2] });
     }catch(error) {
       console.error(chalk.red.bold('############### Error Dumping DB: ###############\n'), error);
-      process.exit(1);
+      throw error;
     }
 
     const stats = fs.statSync(fileName);
-    const size = stats.size / 1000;
-    if(size < 5) {
+    const size = stats.size;
+    if(size < 5000) {
       console.error(chalk.red.bold('############### Error Dumping DB: ###############\n'));
-      console.error(chalk.red.bold(`Gzipped size of file is only ${chalk.red(`${size}kb`)}!!`));
-      process.exit(1);
+      console.error(chalk.red.bold(`Gzipped size of file is only ${chalk.red(`${size}kb`)}!`));
+      throw(new Error(`Gzipped size of file is only ${size}kb!`));
     }
 
     console.log(chalk.green(`✔️ Finished database dump. Gzipped size: ${size}kb`));
+    return { gzippedSize: size };
   }
 
   disconnectAllUsers(fileName) {
@@ -115,11 +116,11 @@ class DbWorker {
 
     const dbToConnectTo = 'postgres';
     const command = `
-    docker-compose exec ${options.containerName} \\
+    docker-compose exec -T ${options.containerName} \\
       psql --username ${options.dbUser} --dbname ${dbToConnectTo} -c \\
       "SELECT pg_terminate_backend(pg_stat_activity.pid)
        FROM pg_stat_activity
-       WHERE pg_stat_activity.datname = 'prisma' AND pid <> pg_backend_pid();"
+       WHERE pg_stat_activity.datname = 'prisma' AND pid <Fragment> pg_backend_pid();"
     `;
     console.log(chalk.blue('Disconnecting all other users...'));
     console.log(chalk.gray(`running command: \n${chalk.italic(command)}`));
@@ -127,7 +128,7 @@ class DbWorker {
       childProcess.execSync(command, { stdio: [0, 1, 2] });
     }catch(error) {
       console.error(chalk.red.bold('############### Error Disconnecting All Users: ###############\n'), error);
-      process.exit(1);
+      throw error;
     }
 
     console.log(chalk.green('✔️ Finished disconnecting all users'));
@@ -149,7 +150,7 @@ class DbWorker {
       childProcess.execSync(command, { stdio: [0, 1, 2] });
     }catch(error) {
       console.error(chalk.red.bold('############### Error Restoring DB: ###############\n'), error);
-      process.exit(1);
+      throw error;
     }
 
     console.log(chalk.green('✔️ Finished retoring database'));
@@ -158,8 +159,8 @@ class DbWorker {
   async restoreFromKey(key) {
     const { options } = this;
 
-    const tempFile = path.join(options.tempFolder, options.restoreKey);
-    await this.downloadFromS3(tempFile, options.restoreKey);
+    const tempFile = path.join(options.tempFolder, key);
+    await this.downloadFromS3(tempFile, key);
     this.restoreFromFile(tempFile);
   }
 
@@ -169,9 +170,10 @@ class DbWorker {
     const fileName = `${moment().format('YYYY-MMM-DD_HH-mm-ss')}.dump.gz`;
     const filePath = path.join(options.tempFolder, fileName);
     const key = path.join('database-backups', options.env, options.db, moment().format('YYYY'), moment().format('MMMM'), fileName);
-    this.dumpDb(filePath);
+    const { gzippedSize } = this.dumpDb(filePath);
     await this.uploadToS3(filePath, key);
     console.log(chalk.green('✔️ Finished backup.'));
+    return { key, filePath, fileName, region: this.settings.region, bucket: this.bucket, gzippedSize };
   }
 
 

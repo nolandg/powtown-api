@@ -1,0 +1,18 @@
+
+type DbBackupResponse {
+  key: String!
+  filePath: String!
+  fileName: String!
+  region: String!
+  bucket: String!
+  gzippedSize: Float!
+}
+
+type DbRestoreResponse {
+  ok: Boolean!
+}
+
+type Mutation {
+  backupDb(options: Json): DbBackupResponse!
+  restoreDb(restoreKey: String!, options: Json): DbRestoreResponse!
+}
