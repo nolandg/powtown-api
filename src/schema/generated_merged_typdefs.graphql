@@ -144,6 +144,8 @@ input PostCreateInput {
   options: Json!
   images: UploadFileCreateManyInput
   files: UploadFileCreateManyInput
+  coverImage: UploadFileCreateOneInput
+  uses: String
   tags: TagCreateManyInput
   roles: RoleCreateManyInput
 }
@@ -158,6 +160,8 @@ input PostUpdateInput {
   options: Json!
   images: UploadFileUpdateManyInput
   files: UploadFileUpdateManyInput
+  coverImage: UploadFileUpdateOneInput
+  uses: String
   tags: TagCreateManyInput
   roles: RoleCreateManyInput
 }
@@ -2241,6 +2245,8 @@ type Post implements Node {
   summary: String!
   keywords: String!
   options: Json!
+  uses: String!
+  coverImage: File
   images(where: FileWhereInput, orderBy: FileOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [File!]
   files(where: FileWhereInput, orderBy: FileOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [File!]
   createdAt: DateTime!
@@ -2581,6 +2587,59 @@ input PostWhereInput {
   All values not ending with the given string.
   """
   keywords_not_ends_with: String
+  uses: String
+  """
+  All values that are not equal to given value.
+  """
+  uses_not: String
+  """
+  All values that are contained in given list.
+  """
+  uses_in: [String!]
+  """
+  All values that are not contained in given list.
+  """
+  uses_not_in: [String!]
+  """
+  All values less than the given value.
+  """
+  uses_lt: String
+  """
+  All values less than or equal the given value.
+  """
+  uses_lte: String
+  """
+  All values greater than the given value.
+  """
+  uses_gt: String
+  """
+  All values greater than or equal the given value.
+  """
+  uses_gte: String
+  """
+  All values containing the given string.
+  """
+  uses_contains: String
+  """
+  All values not containing the given string.
+  """
+  uses_not_contains: String
+  """
+  All values starting with the given string.
+  """
+  uses_starts_with: String
+  """
+  All values not starting with the given string.
+  """
+  uses_not_starts_with: String
+  """
+  All values ending with the given string.
+  """
+  uses_ends_with: String
+  """
+  All values not ending with the given string.
+  """
+  uses_not_ends_with: String
   createdAt: DateTime
   """
   All values that are not equal to given value.
@@ -2639,6 +2698,7 @@ input PostWhereInput {
   All values greater than or equal the given value.
   """
   updatedAt_gte: DateTime
+  coverImage: FileWhereInput
   images_every: FileWhereInput
   images_some: FileWhereInput
   images_none: FileWhereInput
@@ -2671,6 +2731,8 @@ enum PostOrderByInput {
   keywords_DESC
   options_ASC
   options_DESC
+  uses_ASC
+  uses_DESC
   createdAt_ASC
   createdAt_DESC
   updatedAt_ASC
@@ -5156,6 +5218,8 @@ input PostUpdateDataInput {
   summary: String
   keywords: String
   options: Json
+  uses: String
+  coverImage: FileUpdateOneInput
   images: FileUpdateManyInput
   files: FileUpdateManyInput
   tags: TagUpdateManyInput

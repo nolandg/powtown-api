@@ -129,8 +129,8 @@ const resolvers = {
     updateSliderItem: forward,
     deleteSliderItem: forward,
 
-    createPost: resolverWithFiles('createPost', { manyFields: ['files', 'images'], connectUser: true }),
-    updatePost: resolverWithFiles('updatePost', { manyFields: ['files', 'images'] }),
+    createPost: resolverWithFiles('createPost', { oneFields: ['coverImage'], manyFields: ['files', 'images'], connectUser: true }),
+    updatePost: resolverWithFiles('updatePost', { oneFields: ['coverImage'], manyFields: ['files', 'images'] }),
     deletePost: forward,
   },
 };

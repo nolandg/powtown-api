@@ -78,6 +78,8 @@ type Post {
   summary: String! @default(value: "")
   keywords: String! @default(value: "")
   options: Json!
+  uses: String! @default(value: "page")
+  coverImage: File @relation(name: "PostCoverImage")
   images: [File!]! @relation(name: "PostImages")
   files: [File!]! @relation(name: "PostFiles")
   createdAt: DateTime!

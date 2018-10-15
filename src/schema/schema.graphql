@@ -30,6 +30,8 @@ input PostCreateInput {
   options: Json!
   images: UploadFileCreateManyInput
   files: UploadFileCreateManyInput
+  coverImage: UploadFileCreateOneInput
+  uses: String
   tags: TagCreateManyInput
   roles: RoleCreateManyInput
 }
@@ -44,6 +46,8 @@ input PostUpdateInput {
   options: Json!
   images: UploadFileUpdateManyInput
   files: UploadFileUpdateManyInput
+  coverImage: UploadFileUpdateOneInput
+  uses: String
   tags: TagCreateManyInput
   roles: RoleCreateManyInput
 }
