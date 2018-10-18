@@ -120,7 +120,7 @@ class DbWorker {
       psql --username ${options.dbUser} --dbname ${dbToConnectTo} -c \\
       "SELECT pg_terminate_backend(pg_stat_activity.pid)
        FROM pg_stat_activity
-       WHERE pg_stat_activity.datname = 'prisma' AND pid <Fragment> pg_backend_pid();"
+       WHERE pg_stat_activity.datname = 'prisma' AND pid <> pg_backend_pid();"
     `;
     console.log(chalk.blue('Disconnecting all other users...'));
     console.log(chalk.gray(`running command: \n${chalk.italic(command)}`));
