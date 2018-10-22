@@ -111,6 +111,8 @@ enum MenuItemType {
   DIVIDER
   HEADING
   BREAK
+  HIDDEN
+  DISABLED
 }
 
 type Menu {

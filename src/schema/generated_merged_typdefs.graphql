@@ -4707,6 +4707,8 @@ enum MenuItemType {
   DIVIDER
   HEADING
   BREAK
+  HIDDEN
+  DISABLED
 }
 
 enum FileType {
