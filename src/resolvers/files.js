@@ -129,12 +129,12 @@ const transformManyFilesArg = async (arg, parent, ctx) => {
 };
 
 const resolverWithFiles = (mutation, { oneFields = [], manyFields = [], connectUser = false }) => (parent, args, ctx, info) => new Promise(async (resolve, reject) => {
-  for(const fieldName of oneFields) {
+  for(let fieldName of oneFields) { // eslint-disable-line
     const [transformError, result] = await qatch(transformOneFileArg(args.data[fieldName], parent, ctx));
     if(transformError) { reject(transformError); return; }
     args.data[fieldName] = result;
   }
-  for(const fieldName of manyFields) {
+  for(let fieldName of manyFields) { // eslint-disable-line
     const [transformError, result] = await qatch(transformManyFilesArg(args.data[fieldName], parent, ctx));
     if(transformError) { reject(transformError); return; }
     args.data[fieldName] = result;
