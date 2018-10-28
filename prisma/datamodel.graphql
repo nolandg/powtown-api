@@ -1,3 +1,13 @@
+type AppSetting {
+  id: ID! @unique
+  name: String! @unique
+  title: String!
+  description: String
+  value: Json!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
 type User {
   id: ID! @unique
   email: String! @unique

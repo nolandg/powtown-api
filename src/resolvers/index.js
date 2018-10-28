@@ -8,6 +8,7 @@ const { mutations: authMutations } = require('../auth/mutations');
 const { queries: authQueries } = require('../auth/queries');
 const { mutations: fileMutations, resolverWithFiles } = require('./files');
 const { mutations: dbMutations } = require('./db');
+const { queries: searchQueries } = require('./search');
 
 const forwardToPrismaDb = forwardToPrisma('db');
 
@@ -93,6 +94,7 @@ const resolvers = {
   Upload: GraphQLUpload,
   Query: {
     ...authQueries,
+    ...searchQueries,
 
     currentUser: async (root, args, ctx, info) => {
       let user = ctx.user;

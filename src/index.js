@@ -8,7 +8,6 @@ const { Prisma } = require('prisma-binding');
 const nodemailer = require('nodemailer');
 const postmarkTransport = require('nodemailer-postmark-transport');
 const userAgentParser = require('ua-parser-js');
-const { mergeTypes } = require('merge-graphql-schemas');
 const fs = require('fs');
 
 const { settings } = require('./utils.js');

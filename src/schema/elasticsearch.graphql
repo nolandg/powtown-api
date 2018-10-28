@@ -1,0 +1,14 @@
+
+type ResultDoc {
+  id: ID!
+  title: String!
+}
+
+type SearchResults {
+  count: Int!
+  docs: [ResultDoc!]!
+}
+
+type Query {
+  search(string: String!, options: Json): SearchResults!
+}

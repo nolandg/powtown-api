@@ -1,6 +1,7 @@
 # import * from "../generated/prisma.graphql"
 # import Query.*, Mutation.* from "../auth/schema.graphql"
 # import Mutation.* from "./dbBackupRestore.graphql"
+# import Query.* from "./elasticsearch.graphql"
 
 type User {
   id: ID!
@@ -101,6 +102,9 @@ input TimelineItemUpdateInput {
 type Query {
   iCompassDocs: [iCompassDoc]
 
+  appSettings(where: AppSettingWhereInput, orderBy: AppSettingOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [AppSetting]!
+  appSetting(where: AppSettingWhereUniqueInput!): AppSetting
+  appSettingsConnection(where: AppSettingWhereInput, orderBy: AppSettingOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): AppSettingConnection!
   menus(where: MenuWhereInput, orderBy: MenuOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Menu]!
   sliders(where: SliderWhereInput, orderBy: SliderOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Slider]!
   timelineItems(where: TimelineItemWhereInput, orderBy: TimelineItemOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [TimelineItem]!
@@ -143,7 +147,12 @@ type Mutation {
   createPost(data: PostCreateInput!): Post!
   updatePost(data: PostUpdateInput!, where: PostWhereUniqueInput!): Post
 
-
+  createAppSetting(data: AppSettingCreateInput!): AppSetting!
+  updateAppSetting(data: AppSettingUpdateInput!, where: AppSettingWhereUniqueInput!): AppSetting
+  deleteAppSetting(where: AppSettingWhereUniqueInput!): AppSetting
+  upsertAppSetting(where: AppSettingWhereUniqueInput!, create: AppSettingCreateInput!, update: AppSettingUpdateInput!): AppSetting!
+  updateManyAppSettings(data: AppSettingUpdateInput!, where: AppSettingWhereInput): BatchPayload!
+  deleteManyAppSettings(where: AppSettingWhereInput): BatchPayload!
   createMenu(data: MenuCreateInput!): Menu!
   createSlider(data: SliderCreateInput!): Slider!
   createMenuItem(data: MenuItemCreateInput!): MenuItem!

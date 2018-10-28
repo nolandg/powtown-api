@@ -1,5 +1,8 @@
 type Query {
   iCompassDocs: [iCompassDoc]
+  appSettings(where: AppSettingWhereInput, orderBy: AppSettingOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [AppSetting]!
+  appSetting(where: AppSettingWhereUniqueInput!): AppSetting
+  appSettingsConnection(where: AppSettingWhereInput, orderBy: AppSettingOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): AppSettingConnection!
   menus(where: MenuWhereInput, orderBy: MenuOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Menu]!
   sliders(where: SliderWhereInput, orderBy: SliderOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Slider]!
   timelineItems(where: TimelineItemWhereInput, orderBy: TimelineItemOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [TimelineItem]!
@@ -42,6 +45,12 @@ type Mutation {
   updateTimelineItem(data: TimelineItemUpdateInput!, where: TimelineItemWhereUniqueInput!): TimelineItem
   createPost(data: PostCreateInput!): Post!
   updatePost(data: PostUpdateInput!, where: PostWhereUniqueInput!): Post
+  createAppSetting(data: AppSettingCreateInput!): AppSetting!
+  updateAppSetting(data: AppSettingUpdateInput!, where: AppSettingWhereUniqueInput!): AppSetting
+  deleteAppSetting(where: AppSettingWhereUniqueInput!): AppSetting
+  upsertAppSetting(where: AppSettingWhereUniqueInput!, create: AppSettingCreateInput!, update: AppSettingUpdateInput!): AppSetting!
+  updateManyAppSettings(data: AppSettingUpdateInput!, where: AppSettingWhereInput): BatchPayload!
+  deleteManyAppSettings(where: AppSettingWhereInput): BatchPayload!
   createMenu(data: MenuCreateInput!): Menu!
   createSlider(data: SliderCreateInput!): Slider!
   createMenuItem(data: MenuItemCreateInput!): MenuItem!
@@ -264,6 +273,338 @@ input FileUpdateManyInput {
 input FileCreateManyInput {
   create: [FileCreateInput!]
   connect: [FileWhereUniqueInput!]
+}
+
+type AppSetting implements Node {
+  id: ID!
+  name: String!
+  title: String!
+  description: String
+  value: Json!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+input AppSettingWhereInput {
+  """
+  Logical AND on all given filters.
+  """
+  AND: [AppSettingWhereInput!]
+  """
+  Logical OR on all given filters.
+  """
+  OR: [AppSettingWhereInput!]
+  """
+  Logical NOT on all given filters combined by AND.
+  """
+  NOT: [AppSettingWhereInput!]
+  id: ID
+  """
+  All values that are not equal to given value.
+  """
+  id_not: ID
+  """
+  All values that are contained in given list.
+  """
+  id_in: [ID!]
+  """
+  All values that are not contained in given list.
+  """
+  id_not_in: [ID!]
+  """
+  All values less than the given value.
+  """
+  id_lt: ID
+  """
+  All values less than or equal the given value.
+  """
+  id_lte: ID
+  """
+  All values greater than the given value.
+  """
+  id_gt: ID
+  """
+  All values greater than or equal the given value.
+  """
+  id_gte: ID
+  """
+  All values containing the given string.
+  """
+  id_contains: ID
+  """
+  All values not containing the given string.
+  """
+  id_not_contains: ID
+  """
+  All values starting with the given string.
+  """
+  id_starts_with: ID
+  """
+  All values not starting with the given string.
+  """
+  id_not_starts_with: ID
+  """
+  All values ending with the given string.
+  """
+  id_ends_with: ID
+  """
+  All values not ending with the given string.
+  """
+  id_not_ends_with: ID
+  name: String
+  """
+  All values that are not equal to given value.
+  """
+  name_not: String
+  """
+  All values that are contained in given list.
+  """
+  name_in: [String!]
+  """
+  All values that are not contained in given list.
+  """
+  name_not_in: [String!]
+  """
+  All values less than the given value.
+  """
+  name_lt: String
+  """
+  All values less than or equal the given value.
+  """
+  name_lte: String
+  """
+  All values greater than the given value.
+  """
+  name_gt: String
+  """
+  All values greater than or equal the given value.
+  """
+  name_gte: String
+  """
+  All values containing the given string.
+  """
+  name_contains: String
+  """
+  All values not containing the given string.
+  """
+  name_not_contains: String
+  """
+  All values starting with the given string.
+  """
+  name_starts_with: String
+  """
+  All values not starting with the given string.
+  """
+  name_not_starts_with: String
+  """
+  All values ending with the given string.
+  """
+  name_ends_with: String
+  """
+  All values not ending with the given string.
+  """
+  name_not_ends_with: String
+  title: String
+  """
+  All values that are not equal to given value.
+  """
+  title_not: String
+  """
+  All values that are contained in given list.
+  """
+  title_in: [String!]
+  """
+  All values that are not contained in given list.
+  """
+  title_not_in: [String!]
+  """
+  All values less than the given value.
+  """
+  title_lt: String
+  """
+  All values less than or equal the given value.
+  """
+  title_lte: String
+  """
+  All values greater than the given value.
+  """
+  title_gt: String
+  """
+  All values greater than or equal the given value.
+  """
+  title_gte: String
+  """
+  All values containing the given string.
+  """
+  title_contains: String
+  """
+  All values not containing the given string.
+  """
+  title_not_contains: String
+  """
+  All values starting with the given string.
+  """
+  title_starts_with: String
+  """
+  All values not starting with the given string.
+  """
+  title_not_starts_with: String
+  """
+  All values ending with the given string.
+  """
+  title_ends_with: String
+  """
+  All values not ending with the given string.
+  """
+  title_not_ends_with: String
+  description: String
+  """
+  All values that are not equal to given value.
+  """
+  description_not: String
+  """
+  All values that are contained in given list.
+  """
+  description_in: [String!]
+  """
+  All values that are not contained in given list.
+  """
+  description_not_in: [String!]
+  """
+  All values less than the given value.
+  """
+  description_lt: String
+  """
+  All values less than or equal the given value.
+  """
+  description_lte: String
+  """
+  All values greater than the given value.
+  """
+  description_gt: String
+  """
+  All values greater than or equal the given value.
+  """
+  description_gte: String
+  """
+  All values containing the given string.
+  """
+  description_contains: String
+  """
+  All values not containing the given string.
+  """
+  description_not_contains: String
+  """
+  All values starting with the given string.
+  """
+  description_starts_with: String
+  """
+  All values not starting with the given string.
+  """
+  description_not_starts_with: String
+  """
+  All values ending with the given string.
+  """
+  description_ends_with: String
+  """
+  All values not ending with the given string.
+  """
+  description_not_ends_with: String
+  createdAt: DateTime
+  """
+  All values that are not equal to given value.
+  """
+  createdAt_not: DateTime
+  """
+  All values that are contained in given list.
+  """
+  createdAt_in: [DateTime!]
+  """
+  All values that are not contained in given list.
+  """
+  createdAt_not_in: [DateTime!]
+  """
+  All values less than the given value.
+  """
+  createdAt_lt: DateTime
+  """
+  All values less than or equal the given value.
+  """
+  createdAt_lte: DateTime
+  """
+  All values greater than the given value.
+  """
+  createdAt_gt: DateTime
+  """
+  All values greater than or equal the given value.
+  """
+  createdAt_gte: DateTime
+  updatedAt: DateTime
+  """
+  All values that are not equal to given value.
+  """
+  updatedAt_not: DateTime
+  """
+  All values that are contained in given list.
+  """
+  updatedAt_in: [DateTime!]
+  """
+  All values that are not contained in given list.
+  """
+  updatedAt_not_in: [DateTime!]
+  """
+  All values less than the given value.
+  """
+  updatedAt_lt: DateTime
+  """
+  All values less than or equal the given value.
+  """
+  updatedAt_lte: DateTime
+  """
+  All values greater than the given value.
+  """
+  updatedAt_gt: DateTime
+  """
+  All values greater than or equal the given value.
+  """
+  updatedAt_gte: DateTime
+}
+
+enum AppSettingOrderByInput {
+  id_ASC
+  id_DESC
+  name_ASC
+  name_DESC
+  title_ASC
+  title_DESC
+  description_ASC
+  description_DESC
+  value_ASC
+  value_DESC
+  createdAt_ASC
+  createdAt_DESC
+  updatedAt_ASC
+  updatedAt_DESC
+}
+
+input AppSettingWhereUniqueInput {
+  id: ID
+  name: String
+}
+
+"""
+A connection to a list of items.
+"""
+type AppSettingConnection {
+  """
+  Information to aid in pagination.
+  """
+  pageInfo: PageInfo!
+  """
+  A list of edges.
+  """
+  edges: [AppSettingEdge]!
+  aggregate: AggregateAppSetting!
 }
 
 type Menu implements Node {
@@ -4445,6 +4786,27 @@ type SliderItemConnection {
   aggregate: AggregateSliderItem!
 }
 
+input AppSettingCreateInput {
+  name: String!
+  title: String!
+  description: String
+  value: Json!
+}
+
+input AppSettingUpdateInput {
+  name: String
+  title: String
+  description: String
+  value: Json
+}
+
+type BatchPayload {
+  """
+  The number of nodes that have been affected by the Batch operation.
+  """
+  count: Long!
+}
+
 input MenuCreateInput {
   name: String!
   title: String!
@@ -4620,13 +4982,6 @@ input SliderItemUpdateInput {
   post: PostUpdateOneInput
 }
 
-type BatchPayload {
-  """
-  The number of nodes that have been affected by the Batch operation.
-  """
-  count: Long!
-}
-
 input SignupByInviteInput {
   email: String!
   inviteToken: String!
@@ -4700,26 +5055,6 @@ input FileUpsertWithWhereUniqueNestedInput {
   create: FileCreateInput!
 }
 
-enum MenuItemType {
-  PARENT
-  LINK
-  ACTION
-  DIVIDER
-  HEADING
-  BREAK
-  HIDDEN
-  DISABLED
-}
-
-enum FileType {
-  IMAGE
-  VIDEO
-  PDF
-  DOC
-  SPREADSHEET
-  OTHER
-}
-
 """
 Information about pagination in a connection.
 """
@@ -4740,6 +5075,44 @@ type PageInfo {
   When paginating forwards, the cursor to continue.
   """
   endCursor: String
+}
+
+"""
+An edge in a connection.
+"""
+type AppSettingEdge {
+  """
+  The item at the end of the edge.
+  """
+  node: AppSetting!
+  """
+  A cursor for use in pagination.
+  """
+  cursor: String!
+}
+
+type AggregateAppSetting {
+  count: Int!
+}
+
+enum MenuItemType {
+  PARENT
+  LINK
+  ACTION
+  DIVIDER
+  HEADING
+  BREAK
+  HIDDEN
+  DISABLED
+}
+
+enum FileType {
+  IMAGE
+  VIDEO
+  PDF
+  DOC
+  SPREADSHEET
+  OTHER
 }
 
 """
@@ -4940,6 +5313,12 @@ type AggregateSliderItem {
   count: Int!
 }
 
+"""
+The `Long` scalar type represents non-fractional signed whole numeric values.
+Long can represent values between -(2^63) and 2^63 - 1.
+"""
+scalar Long
+
 input MenuItemCreateManyWithoutMenuInput {
   create: [MenuItemCreateWithoutMenuInput!]
   connect: [MenuItemWhereUniqueInput!]
@@ -5067,12 +5446,6 @@ input PostUpdateOneInput {
   update: PostUpdateDataInput
   upsert: PostUpsertNestedInput
 }
-
-"""
-The `Long` scalar type represents non-fractional signed whole numeric values.
-Long can represent values between -(2^63) and 2^63 - 1.
-"""
-scalar Long
 
 input MenuItemCreateWithoutMenuInput {
   type: MenuItemType
