@@ -140,7 +140,7 @@ const indexNewUpserts = async ({ maxRows }) => new Promise(async (resolve, rejec
 const indexNewUpsertsJob = () => {
   console.log(chalk.blue('Starting job to index new upserts...'));
 
-  const maxRows = 10;
+  const maxRows = 30;
   const intervalMinutes = 1;
 
   indexNewUpserts({ maxRows }).then(
@@ -148,7 +148,7 @@ const indexNewUpsertsJob = () => {
       console.log(chalk.green(`✔️ Done. Indexed ${result.indexedCount} rows.`));
       if(result.indexedCount === maxRows) {
         console.log(chalk.blue('There may be more upserts to index, starting job again in 5 seconds...'));
-        setTimeout(indexNewUpsertsJob, 1e3);
+        setTimeout(indexNewUpsertsJob, 5e3);
       }else{
         console.log(chalk.magenta(`Starting again in ${intervalMinutes} minutes.`));
         setTimeout(indexNewUpsertsJob, intervalMinutes * 60 * 1000); // run again in N-minutes
@@ -173,7 +173,7 @@ const initIndex = async () => new Promise(async (resolve, reject) => {
   console.log(chalk.blue('Initializing index...'));
   deleteIndex();
 
-  const [error, result] = await qatch(es.indices.create({
+  const [error] = await qatch(es.indices.create({
     index: indexName,
     body: {
       number_of_shards: 1,

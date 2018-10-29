@@ -60,8 +60,6 @@ const search = async (parent, args, ctx, info) => new Promise(async (resolve, re
   }));
   if(error) { reject(error); return; }
 
-  console.log('Result: ', result);
-
   const normalizedResult = {
     took: result.took,
     timedOut: result.timed_out,
@@ -89,7 +87,6 @@ const search = async (parent, args, ctx, info) => new Promise(async (resolve, re
     },
   };
 
-  console.log('normalizedResult: ', normalizedResult);
   resolve(normalizedResult);
 });
 
