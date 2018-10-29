@@ -173,7 +173,7 @@ input PostUpdateInput {
   coverImage: UploadFileUpdateOneInput
   uses: String
   tags: TagCreateManyInput
-  roles: RoleCreateManyInput
+  roles: RoleUpdateManyInput
 }
 
 scalar Upload
@@ -246,6 +246,15 @@ input TagCreateManyInput {
 input RoleCreateManyInput {
   create: [RoleCreateInput!]
   connect: [RoleWhereUniqueInput!]
+}
+
+input RoleUpdateManyInput {
+  create: [RoleCreateInput!]
+  connect: [RoleWhereUniqueInput!]
+  disconnect: [RoleWhereUniqueInput!]
+  delete: [RoleWhereUniqueInput!]
+  update: [RoleUpdateWithWhereUniqueNestedInput!]
+  upsert: [RoleUpsertWithWhereUniqueNestedInput!]
 }
 
 input FileUpdateOneInput {
@@ -5030,6 +5039,17 @@ interface Node {
   id: ID!
 }
 
+input RoleUpdateWithWhereUniqueNestedInput {
+  where: RoleWhereUniqueInput!
+  data: RoleUpdateDataInput!
+}
+
+input RoleUpsertWithWhereUniqueNestedInput {
+  where: RoleWhereUniqueInput!
+  update: RoleUpdateDataInput!
+  create: RoleCreateInput!
+}
+
 input FileUpdateDataInput {
   uuid: String
   filename: String
@@ -5377,15 +5397,6 @@ input PostCreateOneInput {
   connect: PostWhereUniqueInput
 }
 
-input RoleUpdateManyInput {
-  create: [RoleCreateInput!]
-  connect: [RoleWhereUniqueInput!]
-  disconnect: [RoleWhereUniqueInput!]
-  delete: [RoleWhereUniqueInput!]
-  update: [RoleUpdateWithWhereUniqueNestedInput!]
-  upsert: [RoleUpsertWithWhereUniqueNestedInput!]
-}
-
 input MenuItemUpdateManyWithoutMenuInput {
   create: [MenuItemCreateWithoutMenuInput!]
   connect: [MenuItemWhereUniqueInput!]
@@ -5465,6 +5476,14 @@ input PostUpdateOneInput {
   upsert: PostUpsertNestedInput
 }
 
+input RoleUpdateDataInput {
+  name: String
+  title: String
+  description: String
+  roles: RoleUpdateManyInput
+  permissions: PermissionUpdateManyInput
+}
+
 type Hit {
   type: String!
   score: Float!
@@ -5497,17 +5516,6 @@ input MenuCreateWithoutItemsInput {
   title: String!
   options: Json!
   roles: RoleCreateManyInput
-}
-
-input RoleUpdateWithWhereUniqueNestedInput {
-  where: RoleWhereUniqueInput!
-  data: RoleUpdateDataInput!
-}
-
-input RoleUpsertWithWhereUniqueNestedInput {
-  where: RoleWhereUniqueInput!
-  update: RoleUpdateDataInput!
-  create: RoleCreateInput!
 }
 
 input MenuItemUpdateWithWhereUniqueWithoutMenuInput {
@@ -5644,26 +5652,18 @@ type HitDoc {
   title: String!
   uses: String!
   url: String!
-  coverImage: String!
+  coverImage: String
 }
 
 type Highlight {
-  title: [String!]!
-  body: [String!]!
+  title: [String]
+  body: [String]
 }
 
 type SuggestionOption {
   text: String!
   score: Float!
   freq: Int!
-}
-
-input RoleUpdateDataInput {
-  name: String
-  title: String
-  description: String
-  roles: RoleUpdateManyInput
-  permissions: PermissionUpdateManyInput
 }
 
 input MenuItemUpdateWithoutMenuDataInput {

@@ -50,7 +50,7 @@ input PostUpdateInput {
   coverImage: UploadFileUpdateOneInput
   uses: String
   tags: TagCreateManyInput
-  roles: RoleCreateManyInput
+  roles: RoleUpdateManyInput
 }
 
 scalar Upload

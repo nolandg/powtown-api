@@ -3,10 +3,26 @@ const { Prisma } = require('prisma-binding');
 const qatch = require('await-to-js').default;
 const chalk = require('chalk');
 const moment = require('moment');
-const cron = require('cron');
+// const cron = require('cron');
+const commandLineArgs = require('command-line-args');
 
+const options = {
+  resetState: 'false',
+  startJobs: 'false',
+  initIndex: 'false',
+  ...commandLineArgs([
+    { name: 'resetState', alias: 'r', type: String },
+    { name: 'startJobs', alias: 's', type: String },
+    { name: 'initIndex', alias: 'i', type: String },
+  ]),
+};
+
+options.resetState = !!(options.resetState === 'true');
+options.startJobs = !!(options.startJobs === 'true');
+options.initIndex = !!(options.initIndex === 'true');
 
 const stateRecordName = 'elasticsearch-worker-state';
+const indexName = 'powtown';
 
 const es = new elasticsearch.Client({
   apiVersion: '6.3',
@@ -19,6 +35,7 @@ const db = new Prisma({
   endpoint: 'http://localhost:4466/powtown-graphql-api/v1',
 });
 
+
 const createNewState = () => db.mutation.createAppSetting({ data: {
   name: stateRecordName,
   title: 'Elasticsearch Worker State',
@@ -29,9 +46,22 @@ const createNewState = () => db.mutation.createAppSetting({ data: {
   },
 } }, '{value}');
 
-const getState = async () => {
-  // await db.mutation.deleteAppSetting({ where: { name: stateRecordName } });
+const resetState = async () => {
+  console.log(chalk.yellow('Resetting state...'));
 
+  await qatch(db.mutation.deleteAppSetting({ where: { name: stateRecordName } }));
+  const [error] = await qatch(createNewState());
+
+  if(error) {
+    console.error(chalk.red(error));
+    console.error(chalk.red('✖️ Failed 😞'));
+    return;
+  }
+
+  console.log(chalk.green('✔️ Done.'));
+};
+
+const getState = async () => {
   let [error, result] = await qatch(db.query.appSetting({ where: { name: stateRecordName } }, '{value}'));
   if(error) throw error;
 
@@ -63,7 +93,7 @@ const indexPost = async (post) => {
   const { id, title, url, bodyHtml, summary, keywords, uses, coverImage } = post;
 
   return es.index({
-    index: 'powtown',
+    index: indexName,
     type: 'post',
     id,
     body: {
@@ -88,7 +118,7 @@ const indexNewUpserts = async ({ maxRows }) => new Promise(async (resolve, rejec
   const posts = await findNewUpsertedPosts({ state, maxRows });
   if(!posts || !posts.length) {
     console.log(chalk.blue('No new upserts found, nothing to do.'));
-    resolve();
+    resolve({ indexedCount: 0 });
     return;
   }
   console.log(chalk.blue(`Found ${posts.length} posts to be indexed.`));
@@ -101,19 +131,28 @@ const indexNewUpserts = async ({ maxRows }) => new Promise(async (resolve, rejec
     console.log(chalk.green('Finished indexing new upserts.'));
     await updateLastCheckForUpserts(posts[posts.length - 1].updatedAt);
     console.log(chalk.green('Updated lastCheckForUpserts state in database.'));
-    resolve();
+
+    resolve({ indexedCount: posts.length });
   }, reject);
 });
 
-const unindexDeletes = async ({ maxRows }) => new Promise(async (resolve, reject) => {
-
-});
 
 const indexNewUpsertsJob = () => {
   console.log(chalk.blue('Starting job to index new upserts...'));
-  indexNewUpserts({ maxRows: 999 }).then(
-    (state) => {
-      console.log(chalk.green('✔️ Done.'));
+
+  const maxRows = 10;
+  const intervalMinutes = 1;
+
+  indexNewUpserts({ maxRows }).then(
+    (result) => {
+      console.log(chalk.green(`✔️ Done. Indexed ${result.indexedCount} rows.`));
+      if(result.indexedCount === maxRows) {
+        console.log(chalk.blue('There may be more upserts to index, starting job again in 5 seconds...'));
+        setTimeout(indexNewUpsertsJob, 1e3);
+      }else{
+        console.log(chalk.magenta(`Starting again in ${intervalMinutes} minutes.`));
+        setTimeout(indexNewUpsertsJob, intervalMinutes * 60 * 1000); // run again in N-minutes
+      }
     },
     (error) => {
       console.error(chalk.red(error));
@@ -122,6 +161,62 @@ const indexNewUpsertsJob = () => {
   );
 };
 
-const upsertJob = new cron.CronJob('* * * * * *', indexNewUpsertsJob);
+const deleteIndex = async () => {
+  console.log(chalk.blue('Deleting index...'));
+  const [error] = await qatch(es.indices.delete({ index: indexName }));
+  if(error) {
+    console.log(chalk.yellow('Error deleting index, probably doesn\'t exist anyway.'));
+  }
+};
 
-upsertJob.start();
+const initIndex = async () => new Promise(async (resolve, reject) => {
+  console.log(chalk.blue('Initializing index...'));
+  deleteIndex();
+
+  const [error, result] = await qatch(es.indices.create({
+    index: indexName,
+    body: {
+      number_of_shards: 1,
+      number_of_replicas: 1,
+      settings: {
+        analysis: {
+          analyzer: {
+            default: {
+              tokenizer: 'standard',
+              filter: ['standard', 'lowercase', 'default_stemmer'],
+            },
+          },
+          filter: {
+            default_stemmer: {
+              type: 'stemmer',
+              name: 'english',
+            },
+          },
+        },
+      },
+    },
+  }));
+  if(error) { reject(error); return; }
+
+  resolve();
+});
+
+if(options.resetState) {
+  resetState();
+}
+
+if(options.initIndex) {
+  initIndex().then((result) => {
+    console.log(chalk.green('✔️ Done creating index.'));
+  }).catch((error) => {
+    console.error(error);
+    console.error(chalk.red('✖️ Failed 😞'));
+  });
+}
+
+if(options.startJobs) {
+  console.log(chalk.blue('Starting jobs...'));
+  indexNewUpsertsJob();
+  // const upsertJob = new cron.CronJob('* */3 * * * *', indexNewUpsertsJob);
+  // upsertJob.start();
+}

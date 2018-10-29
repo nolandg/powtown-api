@@ -8,6 +8,7 @@ const es = new elasticsearch.Client({
 });
 
 const normalizeSuggestion = s => ({
+  text: s.text,
   length: s.length,
   offset: s.offset,
   options: s.options.map(o => ({
@@ -35,7 +36,7 @@ const search = async (parent, args, ctx, info) => new Promise(async (resolve, re
         fragment_size: 200,
         post_tags: '</strong>',
         fields: {
-          title: { pre_tags: '<em>', post_tags: '</em>' },
+          title: { pre_tags: '<strong>', post_tags: '</strong>' },
           body: { pre_tags: '<strong>', post_tags: '</strong>' },
         },
       },
@@ -59,6 +60,8 @@ const search = async (parent, args, ctx, info) => new Promise(async (resolve, re
   }));
   if(error) { reject(error); return; }
 
+  console.log('Result: ', result);
+
   const normalizedResult = {
     took: result.took,
     timedOut: result.timed_out,
@@ -72,6 +75,7 @@ const search = async (parent, args, ctx, info) => new Promise(async (resolve, re
           title: hit._source.title,
           url: hit._source.url,
           uses: hit._source.uses,
+          coverImage: hit._source.coverImage,
         },
         highlight: {
           title: hit.highlight.title,
@@ -85,6 +89,7 @@ const search = async (parent, args, ctx, info) => new Promise(async (resolve, re
     },
   };
 
+  console.log('normalizedResult: ', normalizedResult);
   resolve(normalizedResult);
 });
 

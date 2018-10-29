@@ -109,11 +109,21 @@ const renderPostBodyHtml = (bodyJson) => {
   return plainText;
 };
 
-const updatePost = (parent, args, ctx, info) => {
+const transformPostBodyHtmlArgs = (args) => {
   if(args.data.bodyJson) {
     args.data.bodyHtml = renderPostBodyHtml(args.data.bodyJson);
   }
+  return args;
+};
+
+const updatePost = (parent, args, ctx, info) => {
+  args = transformPostBodyHtmlArgs(args);
   return resolverWithFiles('updatePost', { oneFields: ['coverImage'], manyFields: ['files', 'images'] })(parent, args, ctx, info);
+};
+
+const createPost = (parent, args, ctx, info) => {
+  args = transformPostBodyHtmlArgs(args);
+  return resolverWithFiles('createPost', { oneFields: ['coverImage'], manyFields: ['files', 'images'], connectUser: true })(parent, args, ctx, info);
 };
 
 const resolvers = {
@@ -198,7 +208,7 @@ const resolvers = {
     updateSliderItem: forward,
     deleteSliderItem: forward,
 
-    createPost: resolverWithFiles('createPost', { oneFields: ['coverImage'], manyFields: ['files', 'images'], connectUser: true }),
+    createPost,
     updatePost,
     deletePost: forward,
   },

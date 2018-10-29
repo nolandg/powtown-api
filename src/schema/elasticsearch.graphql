@@ -17,8 +17,8 @@ type Hit {
 }
 
 type Highlight {
-  title: [String!]!
-  body: [String!]!
+  title: [String]
+  body: [String]
 }
 
 type HitDoc {
@@ -26,7 +26,7 @@ type HitDoc {
   title: String!
   uses: String!
   url: String!
-  coverImage: String!
+  coverImage: String
 }
 
 type Suggest {
