@@ -1,6 +1,11 @@
 const qatch = require('await-to-js').default;
 const { GraphQLUpload } = require('apollo-server');
 const { forwardTo: forwardToPrisma } = require('prisma-binding');
+const { RichRenderer } = require('lapki/build/lib/components/RichEditor/RichRenderer'); // eslint-disable-line import/no-extraneous-dependencies
+const ReactDOMServer = require('react-dom/server');
+const React = require('react');
+const { StaticRouter, Route } = require('react-router-dom');
+const striptags = require('striptags');
 // const _ = require('lodash');
 
 const iCompassResolvers = require('./iCompass');
@@ -89,6 +94,27 @@ const updateMenuItem = async (parent, args, ctx, info) => new Promise(async (res
 
   resolve(newItem);
 });
+const renderPostBodyHtml = (bodyJson) => {
+  let html = ReactDOMServer.renderToStaticMarkup(
+    React.createElement(StaticRouter, { location: '/', context: {} },
+      React.createElement(RichRenderer, { json: bodyJson })),
+  );
+  // Add spaces around tags so that when they're removed, the words don't mush
+  html = html.replace(/</g, ' <');
+  html = html.replace(/>/g, '> ');
+  // Replace char codes with spaces to avoid mangling the words they're next too
+  html = html.replace(/&[a-z0-9#]+;/gi, ' ');
+
+  const plainText = striptags(html);
+  return plainText;
+};
+
+const updatePost = (parent, args, ctx, info) => {
+  if(args.data.bodyJson) {
+    args.data.bodyHtml = renderPostBodyHtml(args.data.bodyJson);
+  }
+  return resolverWithFiles('updatePost', { oneFields: ['coverImage'], manyFields: ['files', 'images'] })(parent, args, ctx, info);
+};
 
 const resolvers = {
   Upload: GraphQLUpload,
@@ -173,7 +199,7 @@ const resolvers = {
     deleteSliderItem: forward,
 
     createPost: resolverWithFiles('createPost', { oneFields: ['coverImage'], manyFields: ['files', 'images'], connectUser: true }),
-    updatePost: resolverWithFiles('updatePost', { oneFields: ['coverImage'], manyFields: ['files', 'images'] }),
+    updatePost,
     deletePost: forward,
   },
 };
