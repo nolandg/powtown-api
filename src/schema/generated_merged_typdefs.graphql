@@ -37,6 +37,7 @@ type Query {
   filesConnection(where: FileWhereInput, orderBy: FileOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): FileConnection!
   sliderItemsConnection(where: SliderItemWhereInput, orderBy: SliderItemOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): SliderItemConnection!
   currentUser: User
+  search(query: String!, options: Json): SearchResults!
 }
 
 type Mutation {
@@ -4786,6 +4787,13 @@ type SliderItemConnection {
   aggregate: AggregateSliderItem!
 }
 
+type SearchResults {
+  hits: Hits!
+  suggest: Suggest!
+  timedOut: Boolean!
+  took: Int!
+}
+
 input AppSettingCreateInput {
   name: String!
   title: String!
@@ -5313,6 +5321,16 @@ type AggregateSliderItem {
   count: Int!
 }
 
+type Hits {
+  maxScore: Float!
+  hits: [Hit!]!
+}
+
+type Suggest {
+  title: [Suggestion!]!
+  body: [Suggestion!]!
+}
+
 """
 The `Long` scalar type represents non-fractional signed whole numeric values.
 Long can represent values between -(2^63) and 2^63 - 1.
@@ -5445,6 +5463,20 @@ input PostUpdateOneInput {
   delete: Boolean
   update: PostUpdateDataInput
   upsert: PostUpsertNestedInput
+}
+
+type Hit {
+  type: String!
+  score: Float!
+  doc: HitDoc!
+  highlight: Highlight!
+}
+
+type Suggestion {
+  text: String!
+  length: Int!
+  offset: Int!
+  options: [SuggestionOption!]!
 }
 
 input MenuItemCreateWithoutMenuInput {
@@ -5605,6 +5637,25 @@ input PostUpdateDataInput {
 input PostUpsertNestedInput {
   update: PostUpdateDataInput!
   create: PostCreateInput!
+}
+
+type HitDoc {
+  id: ID!
+  title: String!
+  uses: String!
+  url: String!
+  coverImage: String!
+}
+
+type Highlight {
+  title: [String!]!
+  body: [String!]!
+}
+
+type SuggestionOption {
+  text: String!
+  score: Float!
+  freq: Int!
 }
 
 input RoleUpdateDataInput {

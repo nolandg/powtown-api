@@ -105,6 +105,10 @@ const indexNewUpserts = async ({ maxRows }) => new Promise(async (resolve, rejec
   }, reject);
 });
 
+const unindexDeletes = async ({ maxRows }) => new Promise(async (resolve, reject) => {
+
+});
+
 const indexNewUpsertsJob = () => {
   console.log(chalk.blue('Starting job to index new upserts...'));
   indexNewUpserts({ maxRows: 999 }).then(
