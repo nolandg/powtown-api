@@ -11,10 +11,11 @@ const normalizeSuggestion = s => ({
   text: s.text,
   length: s.length,
   offset: s.offset,
-  options: s.options.map(o => ({
+  options: s.options.map((o, index) => ({
     text: o.text,
     score: o.score,
     freq: o.freq,
+    key: index,
   })),
 });
 
@@ -42,14 +43,21 @@ const search = async (parent, args, ctx, info) => new Promise(async (resolve, re
       },
       suggest: {
         text: query,
-        title: {
-          term: {
-            field: 'title',
-          },
-        },
-        body: {
-          term: {
-            field: 'body',
+        simple_phrase: {
+          phrase: {
+            field: 'body.trigram',
+            confidence: 1,
+            max_errors: 3,
+            size: 1,
+            gram_size: 3,
+            direct_generator: [{
+              field: 'body.trigram',
+              suggest_mode: 'always',
+            }],
+            highlight: {
+              pre_tag: '<strong>',
+              post_tag: '</strong>',
+            },
           },
         },
       },
@@ -81,10 +89,7 @@ const search = async (parent, args, ctx, info) => new Promise(async (resolve, re
         },
       })),
     },
-    suggest: {
-      title: result.suggest.title.map(normalizeSuggestion),
-      body: result.suggest.title.map(normalizeSuggestion),
-    },
+    suggestions: result.suggest.simple_phrase[0].options,
   };
 
   resolve(normalizedResult);

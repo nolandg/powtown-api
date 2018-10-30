@@ -10,16 +10,19 @@ const options = {
   resetState: 'false',
   startJobs: 'false',
   initIndex: 'false',
+  clean: 'false',
   ...commandLineArgs([
     { name: 'resetState', alias: 'r', type: String },
     { name: 'startJobs', alias: 's', type: String },
     { name: 'initIndex', alias: 'i', type: String },
+    { name: 'clean', alias: 'c', type: String },
   ]),
 };
 
 options.resetState = !!(options.resetState === 'true');
 options.startJobs = !!(options.startJobs === 'true');
 options.initIndex = !!(options.initIndex === 'true');
+options.clean = !!(options.clean === 'true');
 
 const stateRecordName = 'elasticsearch-worker-state';
 const indexName = 'powtown';
@@ -176,20 +179,57 @@ const initIndex = async () => new Promise(async (resolve, reject) => {
   const [error] = await qatch(es.indices.create({
     index: indexName,
     body: {
-      number_of_shards: 1,
-      number_of_replicas: 1,
       settings: {
+        index: {
+          number_of_shards: 1,
+          number_of_replicas: 1,
+        },
         analysis: {
           analyzer: {
             default: {
               tokenizer: 'standard',
               filter: ['standard', 'lowercase', 'default_stemmer'],
             },
+            trigram: {
+              type: 'custom',
+              tokenizer: 'standard',
+              filter: ['standard', 'shingle'],
+            },
+            reverse: {
+              type: 'custom',
+              tokenizer: 'standard',
+              filter: ['standard', 'reverse'],
+            },
           },
           filter: {
             default_stemmer: {
               type: 'stemmer',
               name: 'english',
+            },
+            shingle: {
+              type: 'shingle',
+              min_shingle_size: 2,
+              max_shingle_size: 3,
+            },
+          },
+        },
+
+      },
+      mappings: {
+        post: {
+          properties: {
+            body: {
+              type: 'text',
+              fields: {
+                trigram: {
+                  type: 'text',
+                  analyzer: 'trigram',
+                },
+                reverse: {
+                  type: 'text',
+                  analyzer: 'reverse',
+                },
+              },
             },
           },
         },
@@ -200,6 +240,21 @@ const initIndex = async () => new Promise(async (resolve, reject) => {
 
   resolve();
 });
+
+const clean = async () => new Promise(async (resolve, reject) => {
+  await resetState();
+  await initIndex();
+  await indexNewUpsertsJob();
+});
+
+if(options.clean) {
+  clean().then((result) => {
+    console.log(chalk.green('✔️ Done cleaning.'));
+  }).catch((error) => {
+    console.error(error);
+    console.error(chalk.red('✖️ Failed 😞'));
+  });
+}
 
 if(options.resetState) {
   resetState();

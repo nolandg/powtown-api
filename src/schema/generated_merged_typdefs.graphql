@@ -4798,7 +4798,7 @@ type SliderItemConnection {
 
 type SearchResults {
   hits: Hits!
-  suggest: Suggest!
+  suggestions: [Suggestion]
   timedOut: Boolean!
   took: Int!
 }
@@ -5346,9 +5346,9 @@ type Hits {
   hits: [Hit!]!
 }
 
-type Suggest {
-  title: [Suggestion!]!
-  body: [Suggestion!]!
+type Suggestion {
+  text: String!
+  highlighted: String!
 }
 
 """
@@ -5489,13 +5489,6 @@ type Hit {
   score: Float!
   doc: HitDoc!
   highlight: Highlight!
-}
-
-type Suggestion {
-  text: String!
-  length: Int!
-  offset: Int!
-  options: [SuggestionOption!]!
 }
 
 input MenuItemCreateWithoutMenuInput {
@@ -5658,12 +5651,6 @@ type HitDoc {
 type Highlight {
   title: [String]
   body: [String]
-}
-
-type SuggestionOption {
-  text: String!
-  score: Float!
-  freq: Int!
 }
 
 input MenuItemUpdateWithoutMenuDataInput {
