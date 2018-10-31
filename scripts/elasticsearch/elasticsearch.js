@@ -209,7 +209,7 @@ const initIndex = async () => new Promise(async (resolve, reject) => {
             shingle: {
               type: 'shingle',
               min_shingle_size: 2,
-              max_shingle_size: 3,
+              max_shingle_size: 4,
             },
           },
         },

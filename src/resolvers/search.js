@@ -49,10 +49,12 @@ const search = async (parent, args, ctx, info) => new Promise(async (resolve, re
             confidence: 1,
             max_errors: 3,
             size: 1,
-            gram_size: 3,
+            gram_size: 6,
             direct_generator: [{
               field: 'body.trigram',
-              suggest_mode: 'always',
+              suggest_mode: 'missing',
+              max_edits: 2,
+              prefix_length: 3,
             }],
             highlight: {
               pre_tag: '<strong>',
