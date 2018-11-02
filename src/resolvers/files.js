@@ -4,6 +4,7 @@ const fs = require('fs');
 const AWS = require('aws-sdk');
 const { v4: uuid } = require('uuid');
 const _ = require('lodash');
+const mkdirp = require('mkdirp');
 
 const uploadToS3 = async (filePath, key, ctx, { isPublic }) => {
   const settings = ctx.settings.aws.s3;
@@ -64,6 +65,7 @@ const uploadFile = (parent, { file }, ctx, info) => new Promise(async (resolve, 
   const tempFilePath = path.join(tempFolder, file.uuid);
   const key = `uploads/${file.uuid}/${filename}`;
 
+  mkdirp.sync(path.dirname(tempFilePath));
   const writeStream = fs.createWriteStream(tempFilePath, { });
 
   try{

@@ -24,6 +24,7 @@
     "prisma": "1.11.1"
   },
   "dependencies": {
+    "@sendgrid/client": "^6.3.0",
     "apollo-errors": "^1.9.0",
     "apollo-server": "^2.0.5",
     "apollo-server-express": "^2.0.5",

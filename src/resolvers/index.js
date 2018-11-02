@@ -6,7 +6,8 @@ const ReactDOMServer = require('react-dom/server');
 const React = require('react');
 const { StaticRouter, Route } = require('react-router-dom');
 const striptags = require('striptags');
-// const _ = require('lodash');
+const sendgridClient = require('@sendgrid/client');
+const _ = require('lodash');
 
 const iCompassResolvers = require('./iCompass');
 const { mutations: authMutations } = require('../auth/mutations');
@@ -126,6 +127,42 @@ const createPost = (parent, args, ctx, info) => {
   return resolverWithFiles('createPost', { oneFields: ['coverImage'], manyFields: ['files', 'images'], connectUser: true })(parent, args, ctx, info);
 };
 
+const subscribeToEmailList = async (parent, args, ctx, info) => new Promise(async (resolve, reject) => {
+  sendgridClient.setApiKey(ctx.settings.sendgrid.apiKey);
+
+  // Create the recipient
+  const recipRequest = {
+    body: [{ email: args.email }],
+    method: 'POST',
+    url: '/v3/contactdb/recipients',
+  };
+  const [recipError, recipResponse] = await qatch(sendgridClient.request(recipRequest));
+  if(recipError) { reject(recipError); return; }
+
+  const recipId = _.get(recipResponse, '[1].persisted_recipients[0]');
+  if(!recipId) {
+    reject(new Error('Could not save any recipients.'));
+    return;
+  }
+
+  // Add recipient to lists
+  const promises = args.lists.map(async (listId) => {
+    const listRequest = {
+      method: 'POST',
+      url: `/v3/contactdb/lists/${listId}/recipients/${recipId}`,
+    };
+    return sendgridClient.request(listRequest);
+  });
+  Promise.all(promises).then((response) => {
+    resolve({ ok: true });
+    setTimeout(() => resolve({ ok: true }), 3000);
+  })
+    .catch((error) => {
+      reject(error);
+      console.log('Error adding recipient to list: ', error);
+    });
+});
+
 const resolvers = {
   Upload: GraphQLUpload,
   Query: {
@@ -182,6 +219,8 @@ const resolvers = {
     ...authMutations,
     ...dbMutations,
     ...fileMutations,
+
+    subscribeToEmailList,
 
     createRole: forward,
     updateRole: forward,

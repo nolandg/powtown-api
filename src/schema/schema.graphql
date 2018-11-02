@@ -140,7 +140,12 @@ type Query {
   sliderItemsConnection(where: SliderItemWhereInput, orderBy: SliderItemOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): SliderItemConnection!
 }
 
+type subscribeToEmailListResponse {
+  ok: Boolean
+}
+
 type Mutation {
+  subscribeToEmailList(email: String!, lists: [String!]!): subscribeToEmailListResponse!
   uploadFile(file: Upload!): File!
   createTimelineItem(data: TimelineItemCreateInput!): TimelineItem!
   updateTimelineItem(data: TimelineItemUpdateInput!, where: TimelineItemWhereUniqueInput!): TimelineItem
