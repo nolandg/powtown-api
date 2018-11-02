@@ -144,7 +144,7 @@ const indexNewUpsertsJob = () => {
   console.log(chalk.blue('Starting job to index new upserts...'));
 
   const maxRows = 30;
-  const intervalMinutes = 1;
+  const intervalMinutes = 5;
 
   indexNewUpserts({ maxRows }).then(
     (result) => {
