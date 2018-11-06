@@ -3,26 +3,22 @@ const { Prisma } = require('prisma-binding');
 const qatch = require('await-to-js').default;
 const chalk = require('chalk');
 const moment = require('moment');
+const path = require('path');
 // const cron = require('cron');
 const commandLineArgs = require('command-line-args');
 
 const options = {
-  resetState: 'false',
-  startJobs: 'false',
-  initIndex: 'false',
-  clean: 'false',
+  resetState: false,
+  startJobs: false,
+  initIndex: false,
+  clean: false,
   ...commandLineArgs([
-    { name: 'resetState', alias: 'r', type: String },
-    { name: 'startJobs', alias: 's', type: String },
-    { name: 'initIndex', alias: 'i', type: String },
-    { name: 'clean', alias: 'c', type: String },
+    { name: 'resetState', alias: 'r', type: Boolean },
+    { name: 'startJobs', alias: 's', type: Boolean },
+    { name: 'initIndex', alias: 'i', type: Boolean },
+    { name: 'clean', alias: 'c', type: Boolean },
   ]),
 };
-
-options.resetState = !!(options.resetState === 'true');
-options.startJobs = !!(options.startJobs === 'true');
-options.initIndex = !!(options.initIndex === 'true');
-options.clean = !!(options.clean === 'true');
 
 const stateRecordName = 'elasticsearch-worker-state';
 const indexName = 'powtown';
@@ -34,7 +30,7 @@ const es = new elasticsearch.Client({
 });
 
 const db = new Prisma({
-  typeDefs: '../../src/generated/prisma.graphql',
+  typeDefs: path.resolve(__dirname, '../../src/generated/prisma.graphql'),
   endpoint: 'http://localhost:4466/powtown-graphql-api/v1',
 });
 
