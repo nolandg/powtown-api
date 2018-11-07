@@ -137,7 +137,7 @@ const indexNewUpserts = async ({ maxRows }) => new Promise(async (resolve, rejec
 
 
 const indexNewUpsertsJob = () => {
-  console.log(chalk.blue(`[${moment().format('MMM DD, YYYY HH:mm:ss')}] Starting job to index new upserts...`));
+  console.log(chalk.bgCyan(`[${moment().format('MMM DD, YYYY HH:mm:ss')}]`) + chalk.blue(' Starting job to index new upserts...'));
 
   const maxRows = 30;
   const intervalMinutes = 5;
