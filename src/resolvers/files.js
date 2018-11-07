@@ -20,7 +20,7 @@ const uploadToS3 = async (filePath, key, ctx, { isPublic }) => {
   const s3 = new AWS.S3({ apiVersion: '2006-03-01', params: { Bucket: bucket } });
 
   const body = fs.createReadStream(filePath);
-  const [error, data] = await qatch(s3.upload({ Key: key, Body: body, ACL: acl }).promise());
+  const [error, data] = await qatch(s3.upload({ Key: key, Body: body, ACL: acl, CacheControl: 'max-age=604800' }).promise());
 
   if(error) {
     console.error('Error uploading to S3: ', error);
