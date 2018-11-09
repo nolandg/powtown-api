@@ -41,6 +41,14 @@ type SearchResults {
   took: Int!
 }
 
+type TitleSuggestion {
+  id: ID!,
+  title: String!,
+  url: String!,
+  uses: String,
+}
+
 type Query {
   search(query: String!, options: Json): SearchResults!
+  titleSuggestions(query: String!): [TitleSuggestion!]!
 }

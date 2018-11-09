@@ -90,13 +90,14 @@ const findNewUpsertedPosts = async ({ maxRows, state }) => {
 
 const indexPost = async (post) => {
   const { id, title, url, bodyHtml, summary, keywords, uses, coverImage } = post;
+  const titleSuggest = { input: title };
 
   return es.index({
     index: indexName,
     type: 'post',
     id,
     body: {
-      title, url, body: bodyHtml, summary, keywords, uses, coverImage: coverImage ? coverImage.location : '',
+      title, titleSuggest, url, body: bodyHtml, summary, keywords, uses, coverImage: coverImage ? coverImage.location : '',
     },
   });
 };
@@ -214,6 +215,11 @@ const initIndex = async () => new Promise(async (resolve, reject) => {
       mappings: {
         post: {
           properties: {
+            titleSuggest: {
+              type: 'completion',
+            },
+
+
             body: {
               type: 'text',
               fields: {

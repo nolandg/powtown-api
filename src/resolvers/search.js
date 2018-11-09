@@ -1,5 +1,6 @@
 const elasticsearch = require('elasticsearch');
 const qatch = require('await-to-js').default;
+const _ = require('lodash');
 
 const es = new elasticsearch.Client({
   apiVersion: '6.3',
@@ -7,16 +8,53 @@ const es = new elasticsearch.Client({
   log: 'warning',
 });
 
-const normalizeSuggestion = s => ({
-  text: s.text,
-  length: s.length,
-  offset: s.offset,
-  options: s.options.map((o, index) => ({
-    text: o.text,
-    score: o.score,
-    freq: o.freq,
-    key: index,
-  })),
+const titleSuggestions = async (parent, args, ctx, info) => new Promise(async (resolve, reject) => {
+  const { query } = args;
+
+  const [error, result] = await qatch(es.search({
+    index: 'powtown',
+    type: 'post',
+    body: {
+      suggest: {
+        titleSuggest: {
+          prefix: query,
+          completion: {
+            field: 'titleSuggest',
+            fuzzy: {
+              fuzziness: 2,
+            },
+          },
+        },
+      },
+      // query: {
+      //   match: {
+      //     title: query,
+      //   },
+      // },
+      // highlight: {
+      //   number_of_fragments: 1,
+      //   fragment_size: 200,
+      //   fields: {
+      //     title: { pre_tags: '<strong>', post_tags: '</strong>' },
+      //   },
+      // },
+      // _source: ['id', 'title', 'url', 'uses'],
+      // from: 0,
+      // size: 5,
+    },
+  }));
+  if(error) { reject(error); return; }
+
+  const suggestions = _.get(result, 'suggest.titleSuggest[0].options', []);
+
+  const normalizedResult = suggestions.map(s => ({
+    id: s._id,
+    ...s._source,
+  }));
+
+  console.log(result);
+
+  resolve(normalizedResult);
 });
 
 const search = async (parent, args, ctx, info) => new Promise(async (resolve, reject) => {
@@ -35,7 +73,6 @@ const search = async (parent, args, ctx, info) => new Promise(async (resolve, re
       highlight: {
         number_of_fragments: 3,
         fragment_size: 200,
-        post_tags: '</strong>',
         fields: {
           title: { pre_tags: '<strong>', post_tags: '</strong>' },
           body: { pre_tags: '<strong>', post_tags: '</strong>' },
@@ -98,4 +135,4 @@ const search = async (parent, args, ctx, info) => new Promise(async (resolve, re
 });
 
 
-module.exports = { queries: { search } };
+module.exports = { queries: { search, titleSuggestions } };
