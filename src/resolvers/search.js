@@ -52,8 +52,6 @@ const titleSuggestions = async (parent, args, ctx, info) => new Promise(async (r
     ...s._source,
   }));
 
-  console.log(result);
-
   resolve(normalizedResult);
 });
 
