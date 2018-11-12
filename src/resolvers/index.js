@@ -55,46 +55,6 @@ const createMenuItem = async (parent, args, ctx, info) => new Promise(async (res
   resolve(newItem);
 });
 
-const updateMenuItem = async (parent, args, ctx, info) => new Promise(async (resolve, reject) => {
-  const [exisitingItemError, existingItem] = await qatch(ctx.db.query.menuItem({ where: args.where }, '{id, item {id}}'));
-  if(exisitingItemError) { reject(exisitingItemError); return; }
-
-  const [updateItemError, newItem] = await qatch(ctx.db.mutation.updateMenuItem(args, info));
-  if(updateItemError) { reject(updateItemError); return; }
-
-  const { data: { item: parentItemInput } } = args;
-
-  if(!parentItemInput) {
-    // No parent item, nothing else to do
-    resolve(newItem);
-    return;
-  }
-
-  // Remove this item from old parent item items list
-  if(existingItem && existingItem.item) {
-    const updateOldParentArgs = {
-      where: { id: existingItem.item.id },
-      data: {
-        items: { disconnect: [{ id: existingItem.id }] },
-      },
-    };
-    const [updateOldParentError] = await qatch(ctx.db.mutation.updateMenuItem(updateOldParentArgs, '{id}'));
-    if(updateOldParentError) { reject(updateOldParentError); return; }
-  }
-
-  // Add this item to the parent item items list
-  const updateParentArgs = {
-    where: { id: parentItemInput.connect.id },
-    data: {
-      items: { connect: [{ id: newItem.id }] },
-    },
-  };
-  const [updateParentError] = await qatch(ctx.db.mutation.updateMenuItem(updateParentArgs, '{id}'));
-  if(updateParentError) { reject(updateParentError); return; }
-
-
-  resolve(newItem);
-});
 const renderPostBodyHtml = (bodyJson) => {
   let html = ReactDOMServer.renderToStaticMarkup(
     React.createElement(StaticRouter, { location: '/', context: {} },
@@ -233,7 +193,7 @@ const resolvers = {
     updateMenu: forward,
     deleteMenu: forward,
     createMenuItem,
-    updateMenuItem,
+    updateMenuItem: forward,
     deleteMenuItem: forward,
 
     createTimelineItem: resolverWithFiles('createTimelineItem', { oneFields: ['photo'] }),
