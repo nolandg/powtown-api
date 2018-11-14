@@ -1,5 +1,6 @@
 const commandLineArgs = require('command-line-args');
 const chalk = require('chalk');
+const cron = require('cron');
 
 const { DbWorker } = require('./utils');
 
@@ -13,10 +14,11 @@ const passedOptions = commandLineArgs([
   { name: 'restoreFile', type: String },
   { name: 'restoreKey', type: String },
   { name: 'disconnectAllUsers', type: String },
+  { name: 'op', type: String },
 ]);
 const defaultOptions = {
   db: 'PostgreSQL',
-  env: 'dev',
+  env: 'production',
   dbUser: 'prisma',
   dbName: 'prisma',
   containerName: 'postgres',
@@ -24,6 +26,7 @@ const defaultOptions = {
   restoreFile: false,
   restoreKey: false,
   disconnectAllUsers: false,
+  op: 'once',
 };
 const options = { ...defaultOptions, ...passedOptions };
 
@@ -43,4 +46,17 @@ const makeItSo = async () => {
   console.log(chalk.green('✔️ Done.'));
 };
 
-makeItSo();
+const start = () => {
+  const job = new cron.CronJob('* * 3 * * *', makeItSo);
+  job.start();
+};
+
+switch (options.op) {
+  case 'once':
+    makeItSo();
+    break;
+  case 'start':
+    start();
+    break;
+  default:
+}
