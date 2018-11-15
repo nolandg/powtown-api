@@ -1,17 +1,18 @@
 const qatch = require('await-to-js').default;
+const { visit } = require('graphql');
 const { GraphQLUpload } = require('apollo-server');
 const { forwardTo: forwardToPrisma } = require('prisma-binding');
 const { RichRenderer } = require('lapki/build/lib/components/RichEditor/RichRenderer'); // eslint-disable-line import/no-extraneous-dependencies
 const ReactDOMServer = require('react-dom/server');
 const React = require('react');
-const { StaticRouter, Route } = require('react-router-dom');
+const { StaticRouter } = require('react-router-dom');
 const striptags = require('striptags');
 const sendgridClient = require('@sendgrid/client');
 const _ = require('lodash');
 
 const iCompassResolvers = require('./iCompass');
 const { mutations: authMutations } = require('../auth/mutations');
-const { queries: authQueries } = require('../auth/queries');
+const { hydratePermissionsByName, getPermissions } = require('../auth/permissions');
 const { mutations: fileMutations, resolverWithFiles } = require('./files');
 const { mutations: dbMutations } = require('./db');
 const { queries: searchQueries } = require('./search');
@@ -123,20 +124,34 @@ const subscribeToEmailList = async (parent, args, ctx, info) => new Promise(asyn
     });
 });
 
+const users = async (parent, args, ctx, info) => new Promise(async (resolve, reject) => {
+  // This doesn't work, seems to just set the selection set to null instead of deleting it
+  info.operation = visit(info.operation, {
+    SelectionSet(node, key, nodeParent, path, ancestors) {
+      if(nodeParent.name && nodeParent.name.value === 'permissions') {
+        return null;
+      }
+      return undefined;
+    },
+  });
+  // delete info.operation.selectionSet.selections['0'].selectionSet.selections[2].selectionSet.selections[1].selectionSet;
+  const [error, result] = await qatch(ctx.db.query.users(args, info));
+  if(error) { reject(error); return; }
+
+
+  if(result && result[0] && result[0].permissions) {
+    result.forEach((user) => { user.permissions = hydratePermissionsByName(user.permissions); });
+  }
+  resolve(result);
+});
+
 const resolvers = {
   Upload: GraphQLUpload,
   Query: {
-    ...authQueries,
     ...searchQueries,
 
     currentUser: async (root, args, ctx, info) => {
-      let user = ctx.user;
-      try {
-        user = { ...user, ...await authQueries.currentUser(root, args, ctx, info) };
-      } catch(error) {
-        // ctx should already have the annon user loaded
-      }
-
+      const user = ctx.user;
       return user;
     },
 
@@ -151,9 +166,7 @@ const resolvers = {
     role: forward,
     roles: forward,
     rolesConnection: forward,
-    permission: forward,
-    permissions: forward,
-    permissionsConnection: forward,
+    permissions: () => getPermissions(),
 
     menu: forward,
     menus: forward,
@@ -161,13 +174,6 @@ const resolvers = {
     menuItem: forward,
     menuItems: forward,
     menuItemsConnection: forward,
-
-    slider: forward,
-    sliders: forward,
-    slidersConnection: forward,
-    sliderItem: forward,
-    sliderItems: forward,
-    sliderItemsConnection: forward,
 
     timelineItem: forward,
     timelineItems: forward,
@@ -185,9 +191,6 @@ const resolvers = {
     createRole: forward,
     updateRole: forward,
     deleteRole: forward,
-    createPermission: forward,
-    updatePermission: forward,
-    deletePermission: forward,
 
     createMenu: forward,
     updateMenu: forward,
@@ -199,13 +202,6 @@ const resolvers = {
     createTimelineItem: resolverWithFiles('createTimelineItem', { oneFields: ['photo'] }),
     updateTimelineItem: resolverWithFiles('updateTimelineItem', { oneFields: ['photo'] }),
     deleteTimelineItem: forward,
-
-    createSlider: forward,
-    updateSlider: forward,
-    deleteSlider: forward,
-    createSliderItem: forward,
-    updateSliderItem: forward,
-    deleteSliderItem: forward,
 
     createPost,
     updatePost,

@@ -1,10 +1,9 @@
 const _ = require('lodash');
 const qatch = require('await-to-js').default;
 
+const { hydratePermissionsByName } = require('./permissions');
 const { getUserId: getUserIdFromContext } = require('./utils');
 const { userQuery } = require('./userQuery');
-
-const pascalCaseToUnderscores = string => string.replace(/[A-Z]/g, c => `_${c.toLowerCase()}`).replace(/^_/g, '');
 
 const extractPermsFromRole = (role) => {
   let perms = role.permissions;
@@ -18,28 +17,27 @@ const getFlattenedPerms = (user) => {
   let perms = [];
   user.roles.forEach((r) => { perms = [...perms, ...extractPermsFromRole(r)]; });
   perms = _.uniqBy(perms, 'id');
+  perms = hydratePermissionsByName(perms);
   return perms;
 };
 
 // ownership can be 'own' or 'any'
-const userCanDo = (user, operation, ownership = 'own', type) => {
-  type = pascalCaseToUnderscores(type);
-  const perm = operation !== 'create'
-    ? `${operation}-${ownership}-${type}`
-    : `${operation}-${type}`;
-  return user.hasPerm(perm) || user.hasRole('super-user');
+const userCanDo = (user, operation, ownership, type) => {
+  const perm = user.permissions.find(p => p.operation === operation && p.ownership === ownership && p.type === type);
+  return !!perm || user.hasRole('super-user');
 };
 
 const attachUserMethods = (user) => {
   const permissions = getFlattenedPerms(user);
 
+  user.permissions = permissions;
   user.hasPerm = function (perm) { return !!permissions.find(p => p.name === perm); };
   user.hasRole = function (role) { return !!this.roles.find(r => r.name === role); };
   user.canDoOnAny = function (operation, type) { return userCanDo(this, operation, 'any', type); };
   user.canDoOnOwn = function (operation, type) { return userCanDo(this, operation, 'own', type); };
 
   user.isOwner = function (docs, type) {
-    if(!docs || !docs.length) return true;
+    if(!docs) return true;
     if(!Array.isArray(docs)) docs = [docs];
 
     let isOwner = true;
@@ -73,9 +71,8 @@ const getUserId = async (request, graphqlAuthentication) => {
 };
 
 const getAnnonUser = async (request, db) => {
-  const query = userQuery;
   const variables = { where: { email: 'anonymous' } };
-  const [error, data] = await qatch(db.request(query, variables));
+  const [error, data] = await qatch(db.request(userQuery, variables));
 
   if(error || !data || !data.user) throw new Error('Error getting anonymous user: ', error);
 
@@ -89,9 +86,8 @@ const getAnnonUser = async (request, db) => {
 const getAutheticatedUser = async (request, db, graphqlAuthentication) => {
   const userId = await getUserId(request, graphqlAuthentication);
   if(!userId) return null;
-  const query = userQuery;
   const variables = { where: { id: userId } };
-  const [error, data] = await qatch(db.request(query, variables));
+  const [error, data] = await qatch(db.request(userQuery, variables));
 
   if(error || !data || !data.user) return null;
 

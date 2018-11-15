@@ -1,41 +1,33 @@
 type Query {
   iCompassDocs: [iCompassDoc]
+  permissions: [Permission!]!
   appSettings(where: AppSettingWhereInput, orderBy: AppSettingOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [AppSetting]!
   appSetting(where: AppSettingWhereUniqueInput!): AppSetting
   appSettingsConnection(where: AppSettingWhereInput, orderBy: AppSettingOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): AppSettingConnection!
   menus(where: MenuWhereInput, orderBy: MenuOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Menu]!
-  sliders(where: SliderWhereInput, orderBy: SliderOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Slider]!
   timelineItems(where: TimelineItemWhereInput, orderBy: TimelineItemOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [TimelineItem]!
   menuItems(where: MenuItemWhereInput, orderBy: MenuItemOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [MenuItem]!
-  permissions(where: PermissionWhereInput, orderBy: PermissionOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Permission]!
   users(where: UserWhereInput, orderBy: UserOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [User]!
   posts(where: PostWhereInput, orderBy: PostOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Post]!
   roles(where: RoleWhereInput, orderBy: RoleOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Role]!
   tags(where: TagWhereInput, orderBy: TagOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Tag]!
   files(where: FileWhereInput, orderBy: FileOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [File]!
-  sliderItems(where: SliderItemWhereInput, orderBy: SliderItemOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [SliderItem]!
   menu(where: MenuWhereUniqueInput!): Menu
-  slider(where: SliderWhereUniqueInput!): Slider
   timelineItem(where: TimelineItemWhereUniqueInput!): TimelineItem
   menuItem(where: MenuItemWhereUniqueInput!): MenuItem
-  permission(where: PermissionWhereUniqueInput!): Permission
   user(where: UserWhereUniqueInput!): User
   post(where: PostWhereUniqueInput!): Post
   role(where: RoleWhereUniqueInput!): Role
   tag(where: TagWhereUniqueInput!): Tag
   file(where: FileWhereUniqueInput!): File
-  sliderItem(where: SliderItemWhereUniqueInput!): SliderItem
   menusConnection(where: MenuWhereInput, orderBy: MenuOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): MenuConnection!
-  slidersConnection(where: SliderWhereInput, orderBy: SliderOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): SliderConnection!
   timelineItemsConnection(where: TimelineItemWhereInput, orderBy: TimelineItemOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): TimelineItemConnection!
   menuItemsConnection(where: MenuItemWhereInput, orderBy: MenuItemOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): MenuItemConnection!
-  permissionsConnection(where: PermissionWhereInput, orderBy: PermissionOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): PermissionConnection!
   usersConnection(where: UserWhereInput, orderBy: UserOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): UserConnection!
   postsConnection(where: PostWhereInput, orderBy: PostOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): PostConnection!
   rolesConnection(where: RoleWhereInput, orderBy: RoleOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): RoleConnection!
   tagsConnection(where: TagWhereInput, orderBy: TagOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): TagConnection!
   filesConnection(where: FileWhereInput, orderBy: FileOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): FileConnection!
-  sliderItemsConnection(where: SliderItemWhereInput, orderBy: SliderItemOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): SliderItemConnection!
   currentUser: User
   search(query: String!, options: Json): SearchResults!
   titleSuggestions(query: String!): [TitleSuggestion!]!
@@ -55,67 +47,49 @@ type Mutation {
   updateManyAppSettings(data: AppSettingUpdateInput!, where: AppSettingWhereInput): BatchPayload!
   deleteManyAppSettings(where: AppSettingWhereInput): BatchPayload!
   createMenu(data: MenuCreateInput!): Menu!
-  createSlider(data: SliderCreateInput!): Slider!
   createMenuItem(data: MenuItemCreateInput!): MenuItem!
-  createPermission(data: PermissionCreateInput!): Permission!
   createUser(data: UserCreateInput!): User!
   createRole(data: RoleCreateInput!): Role!
   createTag(data: TagCreateInput!): Tag!
   createFile(data: FileCreateInput!): File!
-  createSliderItem(data: SliderItemCreateInput!): SliderItem!
   updateMenu(data: MenuUpdateInput!, where: MenuWhereUniqueInput!): Menu
-  updateSlider(data: SliderUpdateInput!, where: SliderWhereUniqueInput!): Slider
   updateMenuItem(data: MenuItemUpdateInput!, where: MenuItemWhereUniqueInput!): MenuItem
-  updatePermission(data: PermissionUpdateInput!, where: PermissionWhereUniqueInput!): Permission
   updateUser(data: UserUpdateInput!, where: UserWhereUniqueInput!): User
   updateRole(data: RoleUpdateInput!, where: RoleWhereUniqueInput!): Role
   updateTag(data: TagUpdateInput!, where: TagWhereUniqueInput!): Tag
   updateFile(data: FileUpdateInput!, where: FileWhereUniqueInput!): File
-  updateSliderItem(data: SliderItemUpdateInput!, where: SliderItemWhereUniqueInput!): SliderItem
   deleteMenu(where: MenuWhereUniqueInput!): Menu
-  deleteSlider(where: SliderWhereUniqueInput!): Slider
   deleteTimelineItem(where: TimelineItemWhereUniqueInput!): TimelineItem
   deleteMenuItem(where: MenuItemWhereUniqueInput!): MenuItem
-  deletePermission(where: PermissionWhereUniqueInput!): Permission
   deleteUser(where: UserWhereUniqueInput!): User
   deletePost(where: PostWhereUniqueInput!): Post
   deleteRole(where: RoleWhereUniqueInput!): Role
   deleteTag(where: TagWhereUniqueInput!): Tag
   deleteFile(where: FileWhereUniqueInput!): File
-  deleteSliderItem(where: SliderItemWhereUniqueInput!): SliderItem
   upsertMenu(where: MenuWhereUniqueInput!, create: MenuCreateInput!, update: MenuUpdateInput!): Menu!
-  upsertSlider(where: SliderWhereUniqueInput!, create: SliderCreateInput!, update: SliderUpdateInput!): Slider!
   upsertTimelineItem(where: TimelineItemWhereUniqueInput!, create: TimelineItemCreateInput!, update: TimelineItemUpdateInput!): TimelineItem!
   upsertMenuItem(where: MenuItemWhereUniqueInput!, create: MenuItemCreateInput!, update: MenuItemUpdateInput!): MenuItem!
-  upsertPermission(where: PermissionWhereUniqueInput!, create: PermissionCreateInput!, update: PermissionUpdateInput!): Permission!
   upsertUser(where: UserWhereUniqueInput!, create: UserCreateInput!, update: UserUpdateInput!): User!
   upsertPost(where: PostWhereUniqueInput!, create: PostCreateInput!, update: PostUpdateInput!): Post!
   upsertRole(where: RoleWhereUniqueInput!, create: RoleCreateInput!, update: RoleUpdateInput!): Role!
   upsertTag(where: TagWhereUniqueInput!, create: TagCreateInput!, update: TagUpdateInput!): Tag!
   upsertFile(where: FileWhereUniqueInput!, create: FileCreateInput!, update: FileUpdateInput!): File!
-  upsertSliderItem(where: SliderItemWhereUniqueInput!, create: SliderItemCreateInput!, update: SliderItemUpdateInput!): SliderItem!
   updateManyMenus(data: MenuUpdateInput!, where: MenuWhereInput): BatchPayload!
-  updateManySliders(data: SliderUpdateInput!, where: SliderWhereInput): BatchPayload!
   updateManyTimelineItems(data: TimelineItemUpdateInput!, where: TimelineItemWhereInput): BatchPayload!
   updateManyMenuItems(data: MenuItemUpdateInput!, where: MenuItemWhereInput): BatchPayload!
-  updateManyPermissions(data: PermissionUpdateInput!, where: PermissionWhereInput): BatchPayload!
   updateManyUsers(data: UserUpdateInput!, where: UserWhereInput): BatchPayload!
   updateManyPosts(data: PostUpdateInput!, where: PostWhereInput): BatchPayload!
   updateManyRoles(data: RoleUpdateInput!, where: RoleWhereInput): BatchPayload!
   updateManyTags(data: TagUpdateInput!, where: TagWhereInput): BatchPayload!
   updateManyFiles(data: FileUpdateInput!, where: FileWhereInput): BatchPayload!
-  updateManySliderItems(data: SliderItemUpdateInput!, where: SliderItemWhereInput): BatchPayload!
   deleteManyMenus(where: MenuWhereInput): BatchPayload!
-  deleteManySliders(where: SliderWhereInput): BatchPayload!
   deleteManyTimelineItems(where: TimelineItemWhereInput): BatchPayload!
   deleteManyMenuItems(where: MenuItemWhereInput): BatchPayload!
-  deleteManyPermissions(where: PermissionWhereInput): BatchPayload!
   deleteManyUsers(where: UserWhereInput): BatchPayload!
   deleteManyPosts(where: PostWhereInput): BatchPayload!
   deleteManyRoles(where: RoleWhereInput): BatchPayload!
   deleteManyTags(where: TagWhereInput): BatchPayload!
   deleteManyFiles(where: FileWhereInput): BatchPayload!
-  deleteManySliderItems(where: SliderItemWhereInput): BatchPayload!
   signupByInvite(data: SignupByInviteInput!): User!
   signup(data: SignupInput!): User!
   confirmEmail(email: String!, emailConfirmToken: String!): User!
@@ -224,6 +198,15 @@ input TimelineItemUpdateInput {
   photo: UploadFileUpdateOneInput
 }
 
+type Permission {
+  name: String!
+  title: String
+  description: String
+  type: String
+  operation: String
+  ownership: String
+}
+
 type subscribeToEmailListResponse {
   ok: Boolean
 }
@@ -236,7 +219,7 @@ type Role implements Node {
   title: String!
   description: String
   roles(where: RoleWhereInput, orderBy: RoleOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Role!]
-  permissions(where: PermissionWhereInput, orderBy: PermissionOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Permission!]
+  permissions: [String!]!
 }
 
 """
@@ -813,206 +796,6 @@ input MenuWhereInput {
 }
 
 enum MenuOrderByInput {
-  id_ASC
-  id_DESC
-  name_ASC
-  name_DESC
-  title_ASC
-  title_DESC
-  options_ASC
-  options_DESC
-  updatedAt_ASC
-  updatedAt_DESC
-  createdAt_ASC
-  createdAt_DESC
-}
-
-type Slider implements Node {
-  id: ID!
-  name: String!
-  title: String
-  items(where: SliderItemWhereInput, orderBy: SliderItemOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [SliderItem!]
-  options: Json!
-}
-
-input SliderWhereInput {
-  """
-  Logical AND on all given filters.
-  """
-  AND: [SliderWhereInput!]
-  """
-  Logical OR on all given filters.
-  """
-  OR: [SliderWhereInput!]
-  """
-  Logical NOT on all given filters combined by AND.
-  """
-  NOT: [SliderWhereInput!]
-  id: ID
-  """
-  All values that are not equal to given value.
-  """
-  id_not: ID
-  """
-  All values that are contained in given list.
-  """
-  id_in: [ID!]
-  """
-  All values that are not contained in given list.
-  """
-  id_not_in: [ID!]
-  """
-  All values less than the given value.
-  """
-  id_lt: ID
-  """
-  All values less than or equal the given value.
-  """
-  id_lte: ID
-  """
-  All values greater than the given value.
-  """
-  id_gt: ID
-  """
-  All values greater than or equal the given value.
-  """
-  id_gte: ID
-  """
-  All values containing the given string.
-  """
-  id_contains: ID
-  """
-  All values not containing the given string.
-  """
-  id_not_contains: ID
-  """
-  All values starting with the given string.
-  """
-  id_starts_with: ID
-  """
-  All values not starting with the given string.
-  """
-  id_not_starts_with: ID
-  """
-  All values ending with the given string.
-  """
-  id_ends_with: ID
-  """
-  All values not ending with the given string.
-  """
-  id_not_ends_with: ID
-  name: String
-  """
-  All values that are not equal to given value.
-  """
-  name_not: String
-  """
-  All values that are contained in given list.
-  """
-  name_in: [String!]
-  """
-  All values that are not contained in given list.
-  """
-  name_not_in: [String!]
-  """
-  All values less than the given value.
-  """
-  name_lt: String
-  """
-  All values less than or equal the given value.
-  """
-  name_lte: String
-  """
-  All values greater than the given value.
-  """
-  name_gt: String
-  """
-  All values greater than or equal the given value.
-  """
-  name_gte: String
-  """
-  All values containing the given string.
-  """
-  name_contains: String
-  """
-  All values not containing the given string.
-  """
-  name_not_contains: String
-  """
-  All values starting with the given string.
-  """
-  name_starts_with: String
-  """
-  All values not starting with the given string.
-  """
-  name_not_starts_with: String
-  """
-  All values ending with the given string.
-  """
-  name_ends_with: String
-  """
-  All values not ending with the given string.
-  """
-  name_not_ends_with: String
-  title: String
-  """
-  All values that are not equal to given value.
-  """
-  title_not: String
-  """
-  All values that are contained in given list.
-  """
-  title_in: [String!]
-  """
-  All values that are not contained in given list.
-  """
-  title_not_in: [String!]
-  """
-  All values less than the given value.
-  """
-  title_lt: String
-  """
-  All values less than or equal the given value.
-  """
-  title_lte: String
-  """
-  All values greater than the given value.
-  """
-  title_gt: String
-  """
-  All values greater than or equal the given value.
-  """
-  title_gte: String
-  """
-  All values containing the given string.
-  """
-  title_contains: String
-  """
-  All values not containing the given string.
-  """
-  title_not_contains: String
-  """
-  All values starting with the given string.
-  """
-  title_starts_with: String
-  """
-  All values not starting with the given string.
-  """
-  title_not_starts_with: String
-  """
-  All values ending with the given string.
-  """
-  title_ends_with: String
-  """
-  All values not ending with the given string.
-  """
-  title_not_ends_with: String
-  items_every: SliderItemWhereInput
-  items_some: SliderItemWhereInput
-  items_none: SliderItemWhereInput
-}
-
-enum SliderOrderByInput {
   id_ASC
   id_DESC
   name_ASC
@@ -1790,255 +1573,6 @@ enum MenuItemOrderByInput {
   options_DESC
   weight_ASC
   weight_DESC
-  updatedAt_ASC
-  updatedAt_DESC
-  createdAt_ASC
-  createdAt_DESC
-}
-
-type Permission implements Node {
-  id: ID!
-  name: String!
-  title: String!
-  description: String
-}
-
-input PermissionWhereInput {
-  """
-  Logical AND on all given filters.
-  """
-  AND: [PermissionWhereInput!]
-  """
-  Logical OR on all given filters.
-  """
-  OR: [PermissionWhereInput!]
-  """
-  Logical NOT on all given filters combined by AND.
-  """
-  NOT: [PermissionWhereInput!]
-  id: ID
-  """
-  All values that are not equal to given value.
-  """
-  id_not: ID
-  """
-  All values that are contained in given list.
-  """
-  id_in: [ID!]
-  """
-  All values that are not contained in given list.
-  """
-  id_not_in: [ID!]
-  """
-  All values less than the given value.
-  """
-  id_lt: ID
-  """
-  All values less than or equal the given value.
-  """
-  id_lte: ID
-  """
-  All values greater than the given value.
-  """
-  id_gt: ID
-  """
-  All values greater than or equal the given value.
-  """
-  id_gte: ID
-  """
-  All values containing the given string.
-  """
-  id_contains: ID
-  """
-  All values not containing the given string.
-  """
-  id_not_contains: ID
-  """
-  All values starting with the given string.
-  """
-  id_starts_with: ID
-  """
-  All values not starting with the given string.
-  """
-  id_not_starts_with: ID
-  """
-  All values ending with the given string.
-  """
-  id_ends_with: ID
-  """
-  All values not ending with the given string.
-  """
-  id_not_ends_with: ID
-  name: String
-  """
-  All values that are not equal to given value.
-  """
-  name_not: String
-  """
-  All values that are contained in given list.
-  """
-  name_in: [String!]
-  """
-  All values that are not contained in given list.
-  """
-  name_not_in: [String!]
-  """
-  All values less than the given value.
-  """
-  name_lt: String
-  """
-  All values less than or equal the given value.
-  """
-  name_lte: String
-  """
-  All values greater than the given value.
-  """
-  name_gt: String
-  """
-  All values greater than or equal the given value.
-  """
-  name_gte: String
-  """
-  All values containing the given string.
-  """
-  name_contains: String
-  """
-  All values not containing the given string.
-  """
-  name_not_contains: String
-  """
-  All values starting with the given string.
-  """
-  name_starts_with: String
-  """
-  All values not starting with the given string.
-  """
-  name_not_starts_with: String
-  """
-  All values ending with the given string.
-  """
-  name_ends_with: String
-  """
-  All values not ending with the given string.
-  """
-  name_not_ends_with: String
-  title: String
-  """
-  All values that are not equal to given value.
-  """
-  title_not: String
-  """
-  All values that are contained in given list.
-  """
-  title_in: [String!]
-  """
-  All values that are not contained in given list.
-  """
-  title_not_in: [String!]
-  """
-  All values less than the given value.
-  """
-  title_lt: String
-  """
-  All values less than or equal the given value.
-  """
-  title_lte: String
-  """
-  All values greater than the given value.
-  """
-  title_gt: String
-  """
-  All values greater than or equal the given value.
-  """
-  title_gte: String
-  """
-  All values containing the given string.
-  """
-  title_contains: String
-  """
-  All values not containing the given string.
-  """
-  title_not_contains: String
-  """
-  All values starting with the given string.
-  """
-  title_starts_with: String
-  """
-  All values not starting with the given string.
-  """
-  title_not_starts_with: String
-  """
-  All values ending with the given string.
-  """
-  title_ends_with: String
-  """
-  All values not ending with the given string.
-  """
-  title_not_ends_with: String
-  description: String
-  """
-  All values that are not equal to given value.
-  """
-  description_not: String
-  """
-  All values that are contained in given list.
-  """
-  description_in: [String!]
-  """
-  All values that are not contained in given list.
-  """
-  description_not_in: [String!]
-  """
-  All values less than the given value.
-  """
-  description_lt: String
-  """
-  All values less than or equal the given value.
-  """
-  description_lte: String
-  """
-  All values greater than the given value.
-  """
-  description_gt: String
-  """
-  All values greater than or equal the given value.
-  """
-  description_gte: String
-  """
-  All values containing the given string.
-  """
-  description_contains: String
-  """
-  All values not containing the given string.
-  """
-  description_not_contains: String
-  """
-  All values starting with the given string.
-  """
-  description_starts_with: String
-  """
-  All values not starting with the given string.
-  """
-  description_not_starts_with: String
-  """
-  All values ending with the given string.
-  """
-  description_ends_with: String
-  """
-  All values not ending with the given string.
-  """
-  description_not_ends_with: String
-}
-
-enum PermissionOrderByInput {
-  id_ASC
-  id_DESC
-  name_ASC
-  name_DESC
-  title_ASC
-  title_DESC
-  description_ASC
-  description_DESC
   updatedAt_ASC
   updatedAt_DESC
   createdAt_ASC
@@ -3324,9 +2858,6 @@ input RoleWhereInput {
   roles_every: RoleWhereInput
   roles_some: RoleWhereInput
   roles_none: RoleWhereInput
-  permissions_every: PermissionWhereInput
-  permissions_some: PermissionWhereInput
-  permissions_none: PermissionWhereInput
 }
 
 enum RoleOrderByInput {
@@ -4267,327 +3798,7 @@ enum FileOrderByInput {
   updatedAt_DESC
 }
 
-type SliderItem implements Node {
-  id: ID!
-  title: String
-  subtitle: String
-  description: String
-  action: Json
-  photoCredit: String
-  options: Json
-  image: File
-  post: Post
-}
-
-input SliderItemWhereInput {
-  """
-  Logical AND on all given filters.
-  """
-  AND: [SliderItemWhereInput!]
-  """
-  Logical OR on all given filters.
-  """
-  OR: [SliderItemWhereInput!]
-  """
-  Logical NOT on all given filters combined by AND.
-  """
-  NOT: [SliderItemWhereInput!]
-  id: ID
-  """
-  All values that are not equal to given value.
-  """
-  id_not: ID
-  """
-  All values that are contained in given list.
-  """
-  id_in: [ID!]
-  """
-  All values that are not contained in given list.
-  """
-  id_not_in: [ID!]
-  """
-  All values less than the given value.
-  """
-  id_lt: ID
-  """
-  All values less than or equal the given value.
-  """
-  id_lte: ID
-  """
-  All values greater than the given value.
-  """
-  id_gt: ID
-  """
-  All values greater than or equal the given value.
-  """
-  id_gte: ID
-  """
-  All values containing the given string.
-  """
-  id_contains: ID
-  """
-  All values not containing the given string.
-  """
-  id_not_contains: ID
-  """
-  All values starting with the given string.
-  """
-  id_starts_with: ID
-  """
-  All values not starting with the given string.
-  """
-  id_not_starts_with: ID
-  """
-  All values ending with the given string.
-  """
-  id_ends_with: ID
-  """
-  All values not ending with the given string.
-  """
-  id_not_ends_with: ID
-  title: String
-  """
-  All values that are not equal to given value.
-  """
-  title_not: String
-  """
-  All values that are contained in given list.
-  """
-  title_in: [String!]
-  """
-  All values that are not contained in given list.
-  """
-  title_not_in: [String!]
-  """
-  All values less than the given value.
-  """
-  title_lt: String
-  """
-  All values less than or equal the given value.
-  """
-  title_lte: String
-  """
-  All values greater than the given value.
-  """
-  title_gt: String
-  """
-  All values greater than or equal the given value.
-  """
-  title_gte: String
-  """
-  All values containing the given string.
-  """
-  title_contains: String
-  """
-  All values not containing the given string.
-  """
-  title_not_contains: String
-  """
-  All values starting with the given string.
-  """
-  title_starts_with: String
-  """
-  All values not starting with the given string.
-  """
-  title_not_starts_with: String
-  """
-  All values ending with the given string.
-  """
-  title_ends_with: String
-  """
-  All values not ending with the given string.
-  """
-  title_not_ends_with: String
-  subtitle: String
-  """
-  All values that are not equal to given value.
-  """
-  subtitle_not: String
-  """
-  All values that are contained in given list.
-  """
-  subtitle_in: [String!]
-  """
-  All values that are not contained in given list.
-  """
-  subtitle_not_in: [String!]
-  """
-  All values less than the given value.
-  """
-  subtitle_lt: String
-  """
-  All values less than or equal the given value.
-  """
-  subtitle_lte: String
-  """
-  All values greater than the given value.
-  """
-  subtitle_gt: String
-  """
-  All values greater than or equal the given value.
-  """
-  subtitle_gte: String
-  """
-  All values containing the given string.
-  """
-  subtitle_contains: String
-  """
-  All values not containing the given string.
-  """
-  subtitle_not_contains: String
-  """
-  All values starting with the given string.
-  """
-  subtitle_starts_with: String
-  """
-  All values not starting with the given string.
-  """
-  subtitle_not_starts_with: String
-  """
-  All values ending with the given string.
-  """
-  subtitle_ends_with: String
-  """
-  All values not ending with the given string.
-  """
-  subtitle_not_ends_with: String
-  description: String
-  """
-  All values that are not equal to given value.
-  """
-  description_not: String
-  """
-  All values that are contained in given list.
-  """
-  description_in: [String!]
-  """
-  All values that are not contained in given list.
-  """
-  description_not_in: [String!]
-  """
-  All values less than the given value.
-  """
-  description_lt: String
-  """
-  All values less than or equal the given value.
-  """
-  description_lte: String
-  """
-  All values greater than the given value.
-  """
-  description_gt: String
-  """
-  All values greater than or equal the given value.
-  """
-  description_gte: String
-  """
-  All values containing the given string.
-  """
-  description_contains: String
-  """
-  All values not containing the given string.
-  """
-  description_not_contains: String
-  """
-  All values starting with the given string.
-  """
-  description_starts_with: String
-  """
-  All values not starting with the given string.
-  """
-  description_not_starts_with: String
-  """
-  All values ending with the given string.
-  """
-  description_ends_with: String
-  """
-  All values not ending with the given string.
-  """
-  description_not_ends_with: String
-  photoCredit: String
-  """
-  All values that are not equal to given value.
-  """
-  photoCredit_not: String
-  """
-  All values that are contained in given list.
-  """
-  photoCredit_in: [String!]
-  """
-  All values that are not contained in given list.
-  """
-  photoCredit_not_in: [String!]
-  """
-  All values less than the given value.
-  """
-  photoCredit_lt: String
-  """
-  All values less than or equal the given value.
-  """
-  photoCredit_lte: String
-  """
-  All values greater than the given value.
-  """
-  photoCredit_gt: String
-  """
-  All values greater than or equal the given value.
-  """
-  photoCredit_gte: String
-  """
-  All values containing the given string.
-  """
-  photoCredit_contains: String
-  """
-  All values not containing the given string.
-  """
-  photoCredit_not_contains: String
-  """
-  All values starting with the given string.
-  """
-  photoCredit_starts_with: String
-  """
-  All values not starting with the given string.
-  """
-  photoCredit_not_starts_with: String
-  """
-  All values ending with the given string.
-  """
-  photoCredit_ends_with: String
-  """
-  All values not ending with the given string.
-  """
-  photoCredit_not_ends_with: String
-  image: FileWhereInput
-  post: PostWhereInput
-}
-
-enum SliderItemOrderByInput {
-  id_ASC
-  id_DESC
-  title_ASC
-  title_DESC
-  subtitle_ASC
-  subtitle_DESC
-  description_ASC
-  description_DESC
-  action_ASC
-  action_DESC
-  photoCredit_ASC
-  photoCredit_DESC
-  options_ASC
-  options_DESC
-  updatedAt_ASC
-  updatedAt_DESC
-  createdAt_ASC
-  createdAt_DESC
-}
-
 input MenuWhereUniqueInput {
-  id: ID
-  name: String
-}
-
-input SliderWhereUniqueInput {
   id: ID
   name: String
 }
@@ -4598,12 +3809,6 @@ input TimelineItemWhereUniqueInput {
 
 input MenuItemWhereUniqueInput {
   id: ID
-}
-
-input PermissionWhereUniqueInput {
-  id: ID
-  name: String
-  title: String
 }
 
 input UserWhereUniqueInput {
@@ -4633,10 +3838,6 @@ input FileWhereUniqueInput {
   location: String
 }
 
-input SliderItemWhereUniqueInput {
-  id: ID
-}
-
 """
 A connection to a list of items.
 """
@@ -4650,21 +3851,6 @@ type MenuConnection {
   """
   edges: [MenuEdge]!
   aggregate: AggregateMenu!
-}
-
-"""
-A connection to a list of items.
-"""
-type SliderConnection {
-  """
-  Information to aid in pagination.
-  """
-  pageInfo: PageInfo!
-  """
-  A list of edges.
-  """
-  edges: [SliderEdge]!
-  aggregate: AggregateSlider!
 }
 
 """
@@ -4695,21 +3881,6 @@ type MenuItemConnection {
   """
   edges: [MenuItemEdge]!
   aggregate: AggregateMenuItem!
-}
-
-"""
-A connection to a list of items.
-"""
-type PermissionConnection {
-  """
-  Information to aid in pagination.
-  """
-  pageInfo: PageInfo!
-  """
-  A list of edges.
-  """
-  edges: [PermissionEdge]!
-  aggregate: AggregatePermission!
 }
 
 """
@@ -4787,21 +3958,6 @@ type FileConnection {
   aggregate: AggregateFile!
 }
 
-"""
-A connection to a list of items.
-"""
-type SliderItemConnection {
-  """
-  Information to aid in pagination.
-  """
-  pageInfo: PageInfo!
-  """
-  A list of edges.
-  """
-  edges: [SliderItemEdge]!
-  aggregate: AggregateSliderItem!
-}
-
 type SearchResults {
   hits: Hits!
   suggestions: [Suggestion]
@@ -4845,13 +4001,6 @@ input MenuCreateInput {
   items: MenuItemCreateManyWithoutMenuInput
 }
 
-input SliderCreateInput {
-  name: String!
-  title: String
-  options: Json!
-  items: SliderItemCreateManyInput
-}
-
 input MenuItemCreateInput {
   type: MenuItemType
   content: String
@@ -4864,12 +4013,6 @@ input MenuItemCreateInput {
   items: MenuItemCreateManyInput
   item: MenuItemCreateOneInput
   menu: MenuCreateOneWithoutItemsInput
-}
-
-input PermissionCreateInput {
-  name: String!
-  title: String!
-  description: String
 }
 
 input UserCreateInput {
@@ -4892,8 +4035,8 @@ input RoleCreateInput {
   name: String!
   title: String!
   description: String
+  permissions: RoleCreatepermissionsInput
   roles: RoleCreateManyInput
-  permissions: PermissionCreateManyInput
 }
 
 input TagCreateInput {
@@ -4919,30 +4062,12 @@ input FileCreateInput {
   roles: RoleCreateManyInput
 }
 
-input SliderItemCreateInput {
-  title: String
-  subtitle: String
-  description: String
-  action: Json
-  photoCredit: String
-  options: Json
-  image: FileCreateOneInput
-  post: PostCreateOneInput
-}
-
 input MenuUpdateInput {
   name: String
   title: String
   options: Json
   roles: RoleUpdateManyInput
   items: MenuItemUpdateManyWithoutMenuInput
-}
-
-input SliderUpdateInput {
-  name: String
-  title: String
-  options: Json
-  items: SliderItemUpdateManyInput
 }
 
 input MenuItemUpdateInput {
@@ -4959,12 +4084,6 @@ input MenuItemUpdateInput {
   menu: MenuUpdateOneWithoutItemsInput
 }
 
-input PermissionUpdateInput {
-  name: String
-  title: String
-  description: String
-}
-
 input UserUpdateInput {
   email: String
   name: String
@@ -4974,8 +4093,8 @@ input RoleUpdateInput {
   name: String
   title: String
   description: String
+  permissions: RoleUpdatepermissionsInput
   roles: RoleUpdateManyInput
-  permissions: PermissionUpdateManyInput
 }
 
 input TagUpdateInput {
@@ -4999,17 +4118,6 @@ input FileUpdateInput {
   tags: TagUpdateManyInput
   user: UserUpdateOneRequiredInput
   roles: RoleUpdateManyInput
-}
-
-input SliderItemUpdateInput {
-  title: String
-  subtitle: String
-  description: String
-  action: Json
-  photoCredit: String
-  options: Json
-  image: FileUpdateOneInput
-  post: PostUpdateOneInput
 }
 
 input SignupByInviteInput {
@@ -5177,24 +4285,6 @@ type AggregateMenu {
 """
 An edge in a connection.
 """
-type SliderEdge {
-  """
-  The item at the end of the edge.
-  """
-  node: Slider!
-  """
-  A cursor for use in pagination.
-  """
-  cursor: String!
-}
-
-type AggregateSlider {
-  count: Int!
-}
-
-"""
-An edge in a connection.
-"""
 type TimelineItemEdge {
   """
   The item at the end of the edge.
@@ -5225,24 +4315,6 @@ type MenuItemEdge {
 }
 
 type AggregateMenuItem {
-  count: Int!
-}
-
-"""
-An edge in a connection.
-"""
-type PermissionEdge {
-  """
-  The item at the end of the edge.
-  """
-  node: Permission!
-  """
-  A cursor for use in pagination.
-  """
-  cursor: String!
-}
-
-type AggregatePermission {
   count: Int!
 }
 
@@ -5336,24 +4408,6 @@ type AggregateFile {
   count: Int!
 }
 
-"""
-An edge in a connection.
-"""
-type SliderItemEdge {
-  """
-  The item at the end of the edge.
-  """
-  node: SliderItem!
-  """
-  A cursor for use in pagination.
-  """
-  cursor: String!
-}
-
-type AggregateSliderItem {
-  count: Int!
-}
-
 type Hits {
   maxScore: Float!
   hits: [Hit!]!
@@ -5375,11 +4429,6 @@ input MenuItemCreateManyWithoutMenuInput {
   connect: [MenuItemWhereUniqueInput!]
 }
 
-input SliderItemCreateManyInput {
-  create: [SliderItemCreateInput!]
-  connect: [SliderItemWhereUniqueInput!]
-}
-
 input MenuItemCreateManyInput {
   create: [MenuItemCreateInput!]
   connect: [MenuItemWhereUniqueInput!]
@@ -5395,19 +4444,13 @@ input MenuCreateOneWithoutItemsInput {
   connect: MenuWhereUniqueInput
 }
 
-input PermissionCreateManyInput {
-  create: [PermissionCreateInput!]
-  connect: [PermissionWhereUniqueInput!]
+input RoleCreatepermissionsInput {
+  set: [String!]
 }
 
 input UserCreateOneInput {
   create: UserCreateInput
   connect: UserWhereUniqueInput
-}
-
-input PostCreateOneInput {
-  create: PostCreateInput
-  connect: PostWhereUniqueInput
 }
 
 input MenuItemUpdateManyWithoutMenuInput {
@@ -5417,15 +4460,6 @@ input MenuItemUpdateManyWithoutMenuInput {
   delete: [MenuItemWhereUniqueInput!]
   update: [MenuItemUpdateWithWhereUniqueWithoutMenuInput!]
   upsert: [MenuItemUpsertWithWhereUniqueWithoutMenuInput!]
-}
-
-input SliderItemUpdateManyInput {
-  create: [SliderItemCreateInput!]
-  connect: [SliderItemWhereUniqueInput!]
-  disconnect: [SliderItemWhereUniqueInput!]
-  delete: [SliderItemWhereUniqueInput!]
-  update: [SliderItemUpdateWithWhereUniqueNestedInput!]
-  upsert: [SliderItemUpsertWithWhereUniqueNestedInput!]
 }
 
 input MenuItemUpdateManyInput {
@@ -5455,13 +4489,8 @@ input MenuUpdateOneWithoutItemsInput {
   upsert: MenuUpsertWithoutItemsInput
 }
 
-input PermissionUpdateManyInput {
-  create: [PermissionCreateInput!]
-  connect: [PermissionWhereUniqueInput!]
-  disconnect: [PermissionWhereUniqueInput!]
-  delete: [PermissionWhereUniqueInput!]
-  update: [PermissionUpdateWithWhereUniqueNestedInput!]
-  upsert: [PermissionUpsertWithWhereUniqueNestedInput!]
+input RoleUpdatepermissionsInput {
+  set: [String!]
 }
 
 input TagUpdateManyInput {
@@ -5480,21 +4509,12 @@ input UserUpdateOneRequiredInput {
   upsert: UserUpsertNestedInput
 }
 
-input PostUpdateOneInput {
-  create: PostCreateInput
-  connect: PostWhereUniqueInput
-  disconnect: Boolean
-  delete: Boolean
-  update: PostUpdateDataInput
-  upsert: PostUpsertNestedInput
-}
-
 input RoleUpdateDataInput {
   name: String
   title: String
   description: String
+  permissions: RoleUpdatepermissionsInput
   roles: RoleUpdateManyInput
-  permissions: PermissionUpdateManyInput
 }
 
 type Hit {
@@ -5533,17 +4553,6 @@ input MenuItemUpsertWithWhereUniqueWithoutMenuInput {
   where: MenuItemWhereUniqueInput!
   update: MenuItemUpdateWithoutMenuDataInput!
   create: MenuItemCreateWithoutMenuInput!
-}
-
-input SliderItemUpdateWithWhereUniqueNestedInput {
-  where: SliderItemWhereUniqueInput!
-  data: SliderItemUpdateDataInput!
-}
-
-input SliderItemUpsertWithWhereUniqueNestedInput {
-  where: SliderItemWhereUniqueInput!
-  update: SliderItemUpdateDataInput!
-  create: SliderItemCreateInput!
 }
 
 input MenuItemUpdateWithWhereUniqueNestedInput {
@@ -5588,17 +4597,6 @@ input MenuUpsertWithoutItemsInput {
   create: MenuCreateWithoutItemsInput!
 }
 
-input PermissionUpdateWithWhereUniqueNestedInput {
-  where: PermissionWhereUniqueInput!
-  data: PermissionUpdateDataInput!
-}
-
-input PermissionUpsertWithWhereUniqueNestedInput {
-  where: PermissionWhereUniqueInput!
-  update: PermissionUpdateDataInput!
-  create: PermissionCreateInput!
-}
-
 input TagUpdateWithWhereUniqueNestedInput {
   where: TagWhereUniqueInput!
   data: TagUpdateDataInput!
@@ -5631,28 +4629,6 @@ input UserUpsertNestedInput {
   create: UserCreateInput!
 }
 
-input PostUpdateDataInput {
-  title: String
-  url: String
-  bodyHtml: String
-  bodyJson: Json
-  summary: String
-  keywords: String
-  options: Json
-  uses: String
-  coverImage: FileUpdateOneInput
-  images: FileUpdateManyInput
-  files: FileUpdateManyInput
-  tags: TagUpdateManyInput
-  user: UserUpdateOneRequiredInput
-  roles: RoleUpdateManyInput
-}
-
-input PostUpsertNestedInput {
-  update: PostUpdateDataInput!
-  create: PostCreateInput!
-}
-
 type HitDoc {
   id: ID!
   title: String!
@@ -5677,23 +4653,6 @@ input MenuItemUpdateWithoutMenuDataInput {
   roles: RoleUpdateManyInput
   items: MenuItemUpdateManyInput
   item: MenuItemUpdateOneInput
-}
-
-input SliderItemUpdateDataInput {
-  title: String
-  subtitle: String
-  description: String
-  action: Json
-  photoCredit: String
-  options: Json
-  image: FileUpdateOneInput
-  post: PostUpdateOneInput
-}
-
-input PermissionUpdateDataInput {
-  name: String
-  title: String
-  description: String
 }
 
 input TagUpdateDataInput {

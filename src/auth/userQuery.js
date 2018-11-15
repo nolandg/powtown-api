@@ -5,61 +5,37 @@ const query = `
       name
       email
       lastLogin
+      joinedAt
       roles {
         id
         name
         title
         description
-        permissions {
-          id
-          name
-          title
-          description
-        }
+        permissions
         roles {
           id
           name
           title
           description
-          permissions {
-            id
-            name
-            title
-            description
-          }
+          permissions
           roles {
             id
             name
             title
             description
-            permissions {
-              id
-              name
-              title
-              description
-            }
+            permissions
             roles {
               id
               name
               title
               description
-              permissions {
-                id
-                name
-                title
-                description
-              }
+              permissions
               roles {
                 id
                 name
                 title
                 description
-                permissions {
-                  id
-                  name
-                  title
-                  description
-                }
+                permissions
               }
             }
           }

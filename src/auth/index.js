@@ -7,7 +7,6 @@ const { getUser } = require('./getUser');
 const pascalCaseToCamelCase = string => string.replace(/\w/, c => c.toLowerCase());
 
 const defaultTypeAccessRule = (type, operation) => rule()(async (parent, args, context) => {
-  return true;
   let docs = null;
   const queryName = pluralize.plural(type.toLowerCase());
 
@@ -38,7 +37,6 @@ const generatePermissionsMiddleware = () => {
   const config = getGraphQLProjectConfig('./', 'db');
   const schema = config.getSchema();
   const types = getNodeTypes(schema);
-
   const queryRules = {};
   const mutationRules = {};
 

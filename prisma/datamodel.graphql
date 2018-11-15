@@ -31,14 +31,7 @@ type Role {
   title: String! @unique
   description: String
   roles: [Role!]!
-  permissions: [Permission!]!
-}
-
-type Permission {
-  id: ID! @unique
-  name: String! @unique
-  title: String! @unique
-  description: String
+  permissions: [String!]!
 }
 
 type Tag {
@@ -134,25 +127,25 @@ type Menu {
   options: Json!
 }
 
-type SliderItem {
-  id: ID! @unique
-  title: String
-  subtitle: String
-  description: String
-  action: Json
-  photoCredit: String
-  options: Json
-  image: File
-  post: Post
-}
-
-type Slider {
-  id: ID! @unique
-  name: String! @unique
-  title: String
-  items: [SliderItem!]!
-  options: Json!
-}
+# type SliderItem {
+#   id: ID! @unique
+#   title: String
+#   subtitle: String
+#   description: String
+#   action: Json
+#   photoCredit: String
+#   options: Json
+#   image: File
+#   post: Post
+# }
+#
+# type Slider {
+#   id: ID! @unique
+#   name: String! @unique
+#   title: String
+#   items: [SliderItem!]!
+#   options: Json!
+# }
 
 type TimelineItem {
   id: ID! @unique

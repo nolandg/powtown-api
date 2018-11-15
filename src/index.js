@@ -1,6 +1,6 @@
 const express = require('express');
 const { applyMiddleware } = require('graphql-middleware');
-const { makeExecutableSchema } = require('graphql-tools');
+const { makeExecutableSchema, transformSchema } = require('graphql-tools');
 const { ApolloServer } = require('apollo-server-express');
 const { importSchema } = require('graphql-import');
 const path = require('path');
@@ -59,26 +59,25 @@ const schema = makeExecutableSchema({
 
 const permissionsMiddleware = generatePermissionsMiddleware();
 
-const testMiddleware = {
-  // Mutation: {
-  //   createPost: async (resolve, parent, args, ctx, info) => {
-  //     const doc = await resolve(parent, args, ctx, info);
-  //
-  //     if(args.data.bodyJson) {
-  //       args.data.bodyJson.id = doc.id;
-  //       return ctx.db.mutation.updatePost({
-  //         where: { id: doc.id },
-  //         data: {
-  //           bodyJson: args.data.bodyJson,
-  //         },
-  //       }, info);
-  //     }
-  //     return doc;
+const middleware = {
+  // Role: {
+  //   permissions: (resolve, parent, args, ctx, info) => {
+  //     console.log('Returning perms...');
+  //     return [{ name: 'one' }, { name: 'two' }];
   //   },
   // },
 };
 
-const schemaWithMiddleware = applyMiddleware(schema, permissionsMiddleware, testMiddleware);
+const schemaWithMiddleware = applyMiddleware(schema, permissionsMiddleware, middleware);
+
+// schemaWithMiddleware = transformSchema(schemaWithMiddleware, [
+//   {
+//     transformRequest: (request) => {
+//       console.log('Transforming request...');
+//       return request;
+//     },
+//   },
+// ]);
 
 const server = new ApolloServer({
   maxFieldSize: 10e+6,
