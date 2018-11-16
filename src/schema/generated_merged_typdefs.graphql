@@ -4423,7 +4423,7 @@ type Suggestion {
 
 type Completions {
   text: String!
-  options: [String!]!
+  options: [CompletionOption!]!
 }
 
 """
@@ -4530,6 +4530,15 @@ type Hit {
   score: Float!
   doc: HitDoc!
   highlight: Highlight!
+}
+
+type CompletionOption {
+  id: ID!
+  title: String!
+  url: String!
+  uses: String
+  coverImage: String
+  _completionText: String
 }
 
 input MenuItemCreateWithoutMenuInput {
