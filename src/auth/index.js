@@ -8,7 +8,7 @@ const pascalCaseToCamelCase = string => string.replace(/\w/, c => c.toLowerCase(
 
 const defaultTypeAccessRule = (type, operation) => rule()(async (parent, args, context) => {
   let docs = null;
-  const queryName = pluralize.plural(type.toLowerCase());
+  const queryName = pluralize.plural(pascalCaseToCamelCase(type));
 
   if(operation !== 'create') {
     try {

@@ -192,6 +192,10 @@ const resolvers = {
     updateRole: forward,
     deleteRole: forward,
 
+    createUser: forward,
+    updateUser: forward,
+    deleteUser: forward,
+
     createMenu: forward,
     updateMenu: forward,
     deleteMenu: forward,

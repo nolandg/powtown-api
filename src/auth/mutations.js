@@ -100,6 +100,7 @@ const mutations = {
    * Signup
    */
   async signup(parent, { data }, ctx) {
+    if(!ctx.graphqlAuthentication.allowUninvitedSignUps) throw new Error('Uninvited sign-ups are not allowed');
     if (!data.email || !data.name) {
       throw new MissingDataError();
     }
@@ -236,76 +237,61 @@ const mutations = {
     return newUser;
   },
 
-  // async inviteUser(parent, { data }, ctx) {
-  //   const user = ctx.user;
-  //   if(!user.canDo('invite-users')) {
-  //     throw new Error('You do not have permission to invite other users.');
-  //   }
-  //
-  //   if (!validator.isEmail(data.email)) {
-  //     throw new InvalidEmailError();
-  //   }
-  //
-  //   const existingUser = await ctx.graphqlAuthentication.adapter.findUserByEmail(
-  //     ctx,
-  //     data.email,
-  //   );
-  //   if (existingUser) {
-  //     if (ctx.graphqlAuthentication.hookInviteUserPostCreate) {
-  //       await ctx.graphqlAuthentication.hookInviteUserPostCreate(
-  //         data,
-  //         ctx,
-  //         existingUser,
-  //       );
-  //     }
-  //     return {
-  //       id: existingUser.id,
-  //     };
-  //   }
-  //
-  //   // This token will be used in the email to the user.
-  //   // According to https://gist.github.com/joepie91/7105003c3b26e65efcea63f3db82dfba
-  //   // uuid v4 is safe to be used as random token generator.
-  //   const inviteToken = uuid();
-  //
-  //   const newUser = await ctx.graphqlAuthentication.adapter.createUserByInvite(
-  //     ctx,
-  //     {
-  //       email: data.email,
-  //       inviteToken,
-  //       inviteAccepted: false,
-  //       password: '',
-  //       name: '',
-  //       joinedAt: new Date().toISOString(),
-  //     },
-  //   );
-  //
-  //   if (ctx.graphqlAuthentication.hookInviteUserPostCreate) {
-  //     await ctx.graphqlAuthentication.hookInviteUserPostCreate(
-  //       data,
-  //       ctx,
-  //       newUser,
-  //     );
-  //   }
-  //
-  //   if (ctx.graphqlAuthentication.mailer) {
-  //     ctx.graphqlAuthentication.mailer.send({
-  //       template: 'inviteUser',
-  //       message: {
-  //         to: newUser.email,
-  //       },
-  //       locals: {
-  //         mailAppUrl: ctx.graphqlAuthentication.mailAppUrl,
-  //         inviteToken,
-  //         email: newUser.email,
-  //       },
-  //     });
-  //   }
-  //
-  //   return {
-  //     id: newUser.id,
-  //   };
-  // },
+  /**
+   * Invite User
+   */
+  async inviteUser(parent, { data }, ctx) {
+    const user = ctx.user;
+    if(!user.hasPerm('invite-users')) {
+      throw new Error('You do not have permission to invite other users.');
+    }
+
+    if (!validator.isEmail(data.email)) {
+      throw new InvalidEmailError();
+    }
+
+    const inviteToken = uuid();
+
+    const newUser = await ctx.db.mutation.createUser({
+      email: data.email,
+      inviteToken,
+      inviteAccepted: false,
+      password: '',
+      name: '',
+      emailConfirmed: false,
+      joinedAt: new Date().toISOString(),
+      roles: {
+        connect: [{ name: 'authenticated' }],
+      },
+    });
+
+    if (ctx.graphqlAuthentication.mailer) {
+      ctx.graphqlAuthentication.mailer.send({
+        template: 'inviteUser',
+        message: {
+          to: newUser.email,
+        },
+        locals: {
+          mailAppUrl: ctx.graphqlAuthentication.mailAppUrl,
+          inviteToken,
+          email: newUser.email,
+        },
+      });
+    }
+
+    sendEmail(
+      {
+        templateId: 8980755,
+        to: data.email,
+        templateModel: {
+          action_url: `${getAuthRootUrl(ctx)}/invite-user/${data.email}/${inviteToken}/`,
+        },
+      },
+      ctx,
+    );
+
+    return newUser;
+  },
 
   /**
    * Trigger Password Reset

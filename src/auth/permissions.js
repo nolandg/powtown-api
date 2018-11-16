@@ -84,10 +84,17 @@ addTypePermissions('TimelineItem');
 addTypePermissions('User');
 
 addPermission({
-  name: 'search-public',
+  name: 'search',
   type: 'Search',
-  title: 'Search Public Documents',
-  description: 'Allows a user to search any publicly accessible documents',
+  title: 'Search Posts',
+  description: 'Allows a user to search any posts.',
+});
+
+addPermission({
+  name: 'invite-users',
+  type: 'User',
+  title: 'Invite New Users',
+  description: 'Allows a user invite new users.',
 });
 
 module.exports = { getPermissions, addPermission, addTypePermissions, getpermissionsMap, hydratePermissionsByName };

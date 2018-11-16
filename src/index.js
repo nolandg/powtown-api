@@ -45,6 +45,7 @@ const graphqlAuthentication = {
   tokenCookieName: 'lapki_auth_token',
   mailAppUrl: settings.rootUrl,
   requiredConfirmedEmailForLogin: false,
+  allowUninvitedSignUps: false,
 };
 
 const typeDefs = importSchema(path.resolve('src/schema/schema.graphql'));
