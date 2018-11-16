@@ -21,6 +21,11 @@ const defaultTypeAccessRule = (type, operation) => rule()(async (parent, args, c
   return context.user.canDo(operation, type, docs);
 });
 
+const requiresPermRule = perm => rule()(async (parent, args, context) => context.user.hasPerm(perm));
+const requiresRoleRule = role => rule()(async (parent, args, context) => context.user.hasRole(role));
+
+const publicRule = rule()(() => true);
+
 const getNodeTypes = (schema) => {
   const types = [];
   _.forOwn(schema.getTypeMap(), (type) => {
@@ -51,6 +56,23 @@ const generatePermissionsMiddleware = () => {
     mutationRules[`update${type}`] = defaultTypeAccessRule(type, 'update');
     mutationRules[`delete${type}`] = defaultTypeAccessRule(type, 'delete');
   });
+
+  queryRules.iCompassDocs = requiresPermRule('view-any-post');
+  mutationRules.inviteUser = requiresPermRule('invite-userss');
+  mutationRules.uploadFile = requiresPermRule('create-file');
+
+  const publicMutations = [
+    'signupByInvite', 'signup', 'confirmEmail', 'login', 'changePassword', 'triggerPasswordReset', 'passwordReset',
+    'backupDb', 'restoreDb',
+    'subscribeToEmailList',
+  ];
+  const publicQueries = [
+    'currentUser', 'permissions',
+    'search', 'titleSuggestions',
+  ];
+
+  publicMutations.forEach((m) => { mutationRules[m] = publicRule; });
+  publicQueries.forEach((m) => { queryRules[m] = publicRule; });
 
   const permissions = shield({
     Query: queryRules,

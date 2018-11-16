@@ -39,6 +39,12 @@ type SearchResults {
   suggestions: [Suggestion]
   timedOut: Boolean!
   took: Int!
+  completions: Completions!
+}
+
+type Completions {
+  text: String!
+  options: [String!]!
 }
 
 type TitleSuggestion {

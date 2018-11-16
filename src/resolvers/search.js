@@ -78,6 +78,15 @@ const search = async (parent, args, ctx, info) => new Promise(async (resolve, re
       },
       suggest: {
         text: query,
+        titleSuggest: {
+          prefix: query,
+          completion: {
+            field: 'titleSuggest',
+            fuzzy: {
+              fuzziness: 2,
+            },
+          },
+        },
         simple_phrase: {
           phrase: {
             field: 'body.trigram',
@@ -127,6 +136,10 @@ const search = async (parent, args, ctx, info) => new Promise(async (resolve, re
       })),
     },
     suggestions: result.suggest.simple_phrase[0].options,
+    completions: {
+      text: result.suggest.titleSuggest[0].text,
+      options: result.suggest.titleSuggest[0].options.map(o => o.text),
+    },
   };
 
   resolve(normalizedResult);

@@ -5,7 +5,7 @@ type Query {
 type Mutation {
   signupByInvite(data: SignupByInviteInput!): User!
   signup(data: SignupInput!): User!
-  inviteUser(email: String!): User!
+  inviteUser(email: String!, roles: RoleUpdateManyInput): User!
   confirmEmail(email: String!, emailConfirmToken: String!): User!
   login(email: String!, password: String!): User!
   changePassword(oldPassword: String!, newPassword: String!): User!

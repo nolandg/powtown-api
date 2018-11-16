@@ -1,6 +1,6 @@
 const express = require('express');
 const { applyMiddleware } = require('graphql-middleware');
-const { makeExecutableSchema, transformSchema } = require('graphql-tools');
+const { makeExecutableSchema } = require('graphql-tools');
 const { ApolloServer } = require('apollo-server-express');
 const { importSchema } = require('graphql-import');
 const path = require('path');
@@ -9,6 +9,7 @@ const nodemailer = require('nodemailer');
 const postmarkTransport = require('nodemailer-postmark-transport');
 const userAgentParser = require('ua-parser-js');
 const fs = require('fs');
+const _ = require('lodash');
 
 const { settings } = require('./utils.js');
 const { generatePermissionsMiddleware, getUser } = require('./auth');
@@ -79,6 +80,18 @@ const schemaWithMiddleware = applyMiddleware(schema, permissionsMiddleware, midd
 //     },
 //   },
 // ]);
+
+// Check if we have permissions middleware for ALL resolvers
+let missingPermissionsCount = 0;
+['Mutation', 'Query'].forEach(rootKey => _.forEach(resolvers[rootKey], (value, key) => {
+  if(!permissionsMiddleware[rootKey][key]) {
+    console.warn(`Resolver "${rootKey}.${key}" is missing a permissions middleware.`);
+    missingPermissionsCount += 1;
+  }
+}));
+if(missingPermissionsCount) {
+  throw new Error(`There are ${missingPermissionsCount} resolvers without permissions middleware!`);
+}
 
 const server = new ApolloServer({
   maxFieldSize: 10e+6,

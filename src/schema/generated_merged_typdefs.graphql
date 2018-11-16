@@ -92,7 +92,7 @@ type Mutation {
   deleteManyFiles(where: FileWhereInput): BatchPayload!
   signupByInvite(data: SignupByInviteInput!): User!
   signup(data: SignupInput!): User!
-  inviteUser(email: String!): User!
+  inviteUser(email: String!, roles: RoleUpdateManyInput): User!
   confirmEmail(email: String!, emailConfirmToken: String!): User!
   login(email: String!, password: String!): User!
   changePassword(oldPassword: String!, newPassword: String!): User!
@@ -3964,6 +3964,7 @@ type SearchResults {
   suggestions: [Suggestion]
   timedOut: Boolean!
   took: Int!
+  completions: Completions!
 }
 
 type TitleSuggestion {
@@ -4418,6 +4419,11 @@ type Hits {
 type Suggestion {
   text: String!
   highlighted: String!
+}
+
+type Completions {
+  text: String!
+  options: [String!]!
 }
 
 """

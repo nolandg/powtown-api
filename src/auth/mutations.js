@@ -90,10 +90,7 @@ const mutations = {
       },
     }, info);
 
-    return {
-      token: generateToken(user, ctx),
-      user: updatedUser,
-    };
+    return updatedUser;
   },
 
   /**
@@ -240,51 +237,31 @@ const mutations = {
   /**
    * Invite User
    */
-  async inviteUser(parent, { data }, ctx) {
+  async inviteUser(parent, { email, roles }, ctx) {
     const user = ctx.user;
-    if(!user.hasPerm('invite-users')) {
-      throw new Error('You do not have permission to invite other users.');
-    }
-
-    if (!validator.isEmail(data.email)) {
+    if (!validator.isEmail(email)) {
       throw new InvalidEmailError();
     }
 
     const inviteToken = uuid();
 
-    const newUser = await ctx.db.mutation.createUser({
-      email: data.email,
+    const newUser = await ctx.db.mutation.createUser({ data: {
+      email,
       inviteToken,
       inviteAccepted: false,
       password: '',
       name: '',
       emailConfirmed: false,
       joinedAt: new Date().toISOString(),
-      roles: {
-        connect: [{ name: 'authenticated' }],
-      },
-    });
-
-    if (ctx.graphqlAuthentication.mailer) {
-      ctx.graphqlAuthentication.mailer.send({
-        template: 'inviteUser',
-        message: {
-          to: newUser.email,
-        },
-        locals: {
-          mailAppUrl: ctx.graphqlAuthentication.mailAppUrl,
-          inviteToken,
-          email: newUser.email,
-        },
-      });
-    }
+      roles,
+    } });
 
     sendEmail(
       {
         templateId: 8980755,
-        to: data.email,
+        to: email,
         templateModel: {
-          action_url: `${getAuthRootUrl(ctx)}/invite-user/${data.email}/${inviteToken}/`,
+          action_url: `${getAuthRootUrl(ctx)}/signup-by-invite/${email}/${inviteToken}/`,
         },
       },
       ctx,

@@ -16,22 +16,24 @@ const extractPermsFromRole = (role) => {
 const getFlattenedPerms = (user) => {
   let perms = [];
   user.roles.forEach((r) => { perms = [...perms, ...extractPermsFromRole(r)]; });
-  perms = _.uniqBy(perms, 'id');
-  perms = hydratePermissionsByName(perms);
+  perms = _.uniq(perms);
+  perms = hydratePermissionsByName(perms).filter(perm => !!perm);
   return perms;
 };
 
 // ownership can be 'own' or 'any'
 const userCanDo = (user, operation, ownership, type) => {
   const perm = user.permissions.find(p => p.operation === operation && p.ownership === ownership && p.type === type);
-  return !!perm || user.hasRole('super-user');
+  const allowed = !!perm || user.hasRole('super-user');
+  // console.log(`${allowed ? 'Allowed' : 'Disallowed'} for user "${user.name}" trying to ${operation} ${ownership} ${type}.`);
+  return allowed;
 };
 
 const attachUserMethods = (user) => {
   const permissions = getFlattenedPerms(user);
 
   user.permissions = permissions;
-  user.hasPerm = function (perm) { return !!permissions.find(p => p.name === perm); };
+  user.hasPerm = function (perm) { return !!permissions.find(p => p.name === perm) || user.hasRole('super-user'); };
   user.hasRole = function (role) { return !!this.roles.find(r => r.name === role); };
   user.canDoOnAny = function (operation, type) { return userCanDo(this, operation, 'any', type); };
   user.canDoOnOwn = function (operation, type) { return userCanDo(this, operation, 'own', type); };
