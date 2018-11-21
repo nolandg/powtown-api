@@ -13,7 +13,7 @@ const passedOptions = commandLineArgs([
   { name: 'tempFolder', type: String },
   { name: 'restoreFile', type: String },
   { name: 'restoreKey', type: String },
-  { name: 'disconnectAllUsers', type: String },
+  { name: 'disconnectAllUsers', type: Boolean },
   { name: 'op', type: String },
 ]);
 const defaultOptions = {

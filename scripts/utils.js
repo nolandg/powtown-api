@@ -4,10 +4,12 @@ const fs = require('fs');
 const AWS = require('aws-sdk');
 const chalk = require('chalk');
 const moment = require('moment');
-const childProcess = require('child_process');
 const mkdirp = require('mkdirp');
+const { run, printSuccess, printError, printSectionBreak, log } = require('lapki/scriptUtils'); // eslint-disable-line import/no-extraneous-dependencies
 
 const { settings: allSettings } = require('../src/utils');
+
+const rootDir = path.resolve(__dirname, '../');
 
 class DbWorker {
   constructor(options) {
@@ -36,42 +38,42 @@ class DbWorker {
   async uploadToS3(sourceFile, key) {
     const body = fs.createReadStream(sourceFile);
 
-    console.log(chalk.blue('Starting S3 upload:'));
-    console.log(chalk.gray('\tRegion: ') + chalk.magenta(this.settings.region));
-    console.log(chalk.gray('\tBucket: ') + chalk.magenta(this.bucket));
-    console.log(chalk.gray('\tACL: ') + chalk.magenta(this.acl));
-    console.log(chalk.gray('\tKey: ') + chalk.magenta(key));
+    printSectionBreak('Starting S3 upload');
+    log(`\tRegion: ${chalk.magenta(this.settings.region)}`);
+    log(`\tBucket: ${chalk.magenta(this.bucket)}`);
+    log(`\tACL: ${chalk.magenta(this.acl)}`);
+    log(`\tKey: ${chalk.magenta(key)}`);
     const [error, data] = await qatch(this.s3.upload({ Key: key, Body: body, ACL: this.acl }).promise());
 
     if(error) {
-      console.error(chalk.red.bold('############### Error Uploading to S3: ###############\n'), error);
+      printError('Uploading to S3', error);
       throw error;
     }
 
-    console.log(chalk.green('✔️ Finished upload to S3.'));
+    printSuccess('Finished upload to S3.');
     return data;
   }
 
   async downloadFromS3(destFile, key) {
     return new Promise(async (resolve, reject) => {
-      console.log(chalk.blue('Starting S3 download:'));
-      console.log(chalk.gray('\tRegion: ') + chalk.magenta(this.settings.region));
-      console.log(chalk.gray('\tBucket: ') + chalk.magenta(this.bucket));
-      console.log(chalk.gray('\tACL: ') + chalk.magenta(this.acl));
-      console.log(chalk.gray('\tKey: ') + chalk.magenta(key));
+      printSectionBreak('Starting S3 download');
+      log(`\tRegion: ${chalk.magenta(this.settings.region)}`);
+      log(`\tBucket: ${chalk.magenta(this.bucket)}`);
+      log(`\tACL: ${chalk.magenta(this.acl)}`);
+      log(`\tKey: ${chalk.magenta(key)}`);
       const [error, data] = await qatch(this.s3.getObject({ Key: key }).promise());
 
       if(error) {
-        console.error(chalk.red.bold('############### Error Downloading From S3: ###############\n'), error);
+        printError('Downloading From S3', error);
         throw error;
       }
-      console.log(chalk.green('✔️ Finished download from S3.'));
+      printSuccess('Finished download from S3.');
 
-      console.log(chalk.gray('Saving file...'));
+      log('Saving file...');
       mkdirp.sync(path.dirname(destFile));
       fs.writeFileSync(destFile, data.Body);
 
-      console.log(chalk.green('✔️ Finished saving file...'));
+      printSuccess('Finished saving file.');
 
       resolve(destFile);
     });
@@ -83,31 +85,24 @@ class DbWorker {
     const command = `
     docker-compose exec -T ${options.containerName} \\
       pg_dump --username ${options.dbUser} --format=plain ${options.dbName} --clean --create \\
-      | gzip > ${fileName}
+      | gzip > ${path.resolve(fileName)}
     `;
 
     const dir = path.dirname(fileName);
-    console.log(chalk.gray(`Ensuring ${chalk.magenta(dir)} folder exists and creating if not...`));
+    log(`Ensuring ${chalk.magenta(dir)} folder exists and creating if not...`);
     mkdirp.sync(dir);
 
-    console.log(chalk.blue(`Starting database dump to file ${chalk.magenta(fileName)}...`));
-    console.log(chalk.gray(`running command: \n${chalk.italic(command)}`));
-    try{
-      childProcess.execSync(command, { stdio: [0, 1, 2] });
-    }catch(error) {
-      console.error(chalk.red.bold('############### Error Dumping DB: ###############\n'), error);
-      throw error;
-    }
+    log(`Starting database dump to file ${chalk.magenta(fileName)}...`);
+    run(command, rootDir);
 
     const stats = fs.statSync(fileName);
-    const size = stats.size;
-    if(size < 5000) {
-      console.error(chalk.red.bold('############### Error Dumping DB: ###############\n'));
-      console.error(chalk.red.bold(`Gzipped size of file is only ${chalk.red(`${size}kb`)}!`));
+    const size = Math.round(stats.size / 1000);
+    if(size < 50) {
+      printError('Dumping DB', `Gzipped size of file is only ${chalk.red(`${size}kb`)}!`);
       throw(new Error(`Gzipped size of file is only ${size}kb!`));
     }
 
-    console.log(chalk.green(`✔️ Finished database dump. Gzipped size: ${size}kb`));
+    printSuccess(`Finished database dump. Gzipped size: ${size}kb`);
     return { gzippedSize: size };
   }
 
@@ -122,16 +117,10 @@ class DbWorker {
        FROM pg_stat_activity
        WHERE pg_stat_activity.datname = 'prisma' AND pid <> pg_backend_pid();"
     `;
-    console.log(chalk.blue('Disconnecting all other users...'));
-    console.log(chalk.gray(`running command: \n${chalk.italic(command)}`));
-    try{
-      childProcess.execSync(command, { stdio: [0, 1, 2] });
-    }catch(error) {
-      console.error(chalk.red.bold('############### Error Disconnecting All Users: ###############\n'), error);
-      throw error;
-    }
+    log('Disconnecting all other users...');
+    run(command, rootDir);
 
-    console.log(chalk.green('✔️ Finished disconnecting all users'));
+    printSuccess('Finished disconnecting all users');
   }
 
   restoreFromFile(fileName) {
@@ -141,19 +130,13 @@ class DbWorker {
 
     const dbToConnectTo = 'postgres';
     const command = `
-    gunzip -c ${fileName} | docker-compose exec -T ${options.containerName} \\
+    gunzip -c ${path.resolve(fileName)} | docker-compose exec -T ${options.containerName} \\
       psql --username ${options.dbUser} --dbname ${dbToConnectTo}
     `;
-    console.log(chalk.blue(`Starting database restore from file ${chalk.magenta(fileName)}...`));
-    console.log(chalk.gray(`running command: \n${chalk.italic(command)}`));
-    try{
-      childProcess.execSync(command, { stdio: [0, 1, 2] });
-    }catch(error) {
-      console.error(chalk.red.bold('############### Error Restoring DB: ###############\n'), error);
-      throw error;
-    }
+    log(`Starting database restore from file ${chalk.magenta(fileName)}...`);
+    run(command, rootDir);
 
-    console.log(chalk.green('✔️ Finished retoring database'));
+    printSuccess('Finished retoring database');
   }
 
   async restoreFromKey(key) {
@@ -172,7 +155,7 @@ class DbWorker {
     const key = path.join('database-backups', options.env, options.db, moment().format('YYYY'), moment().format('MMMM'), fileName);
     const { gzippedSize } = this.dumpDb(filePath);
     await this.uploadToS3(filePath, key);
-    console.log(chalk.green('✔️ Finished backup.'));
+    printSuccess('Finished backup.');
     return { key, filePath, fileName, region: this.settings.region, bucket: this.bucket, gzippedSize };
   }
 
@@ -180,9 +163,9 @@ class DbWorker {
   cleanup() {
     const { options } = this;
 
-    console.log(chalk.blue('Starting cleanup...'));
-    console.log(chalk.gray('Removing temp folder...'));
-    childProcess.execSync(`rm -rf ${options.tempFolder}`, { stdio: [0, 1, 2] });
+    log('Starting cleanup...');
+    log('Removing temp folder...');
+    run(`rm -rf ${path.resolve(options.tempFolder)}`, rootDir);
   }
 }
 
