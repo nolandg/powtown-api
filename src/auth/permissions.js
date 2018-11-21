@@ -97,4 +97,11 @@ addPermission({
   description: 'Allows a user invite new users.',
 });
 
+addPermission({
+  name: 'use-dangerous-editors',
+  type: 'Post',
+  title: 'Use Dangerous Editors',
+  description: 'Allows a user to add content using dangerous editors that allow full HTML and <script> input. Only gives this to both trusted and competent users.',
+});
+
 module.exports = { getPermissions, addPermission, addTypePermissions, getpermissionsMap, hydratePermissionsByName };
