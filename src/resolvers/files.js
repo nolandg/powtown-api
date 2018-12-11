@@ -2,11 +2,12 @@ const path = require('path');
 const qatch = require('await-to-js').default;
 const fs = require('fs');
 const AWS = require('aws-sdk');
-const { v4: uuid } = require('uuid');
+const { v4: makeUuid } = require('uuid');
 const _ = require('lodash');
 const mkdirp = require('mkdirp');
+const sharp = require('sharp');
 
-const uploadToS3 = async (filePath, key, ctx, { isPublic }) => {
+const uploadToS3 = (filePath, key, ctx, { isPublic }) => new Promise(async (reject, resolve) => {
   const settings = ctx.settings.aws.s3;
   const bucket = isPublic ? settings.publicBucket : settings.privateBucket;
   const acl = isPublic ? 'public-read' : 'private';
@@ -24,26 +25,27 @@ const uploadToS3 = async (filePath, key, ctx, { isPublic }) => {
 
   if(error) {
     console.error('Error uploading to S3: ', error);
-    throw error;
+    reject(error);
+    return;
   }
 
   console.log('Finished upload to S3.');
-  return data;
-};
+  resolve(data);
+});
 
 const convertMimeTypeToFileType = (mimetype) => {
   if(mimetype.includes('image')) return 'IMAGE';
   return 'OTHER';
 };
 
-const saveFileToDb = async (fileData, s3FileData, ctx, info) => {
-  const { filename, mimetype, encoding, fileUuid } = fileData;
+const saveFileToDb = (fileData, s3FileData, ctx, info) => {
+  const { filename, mimetype, encoding, uuid } = fileData;
   const type = convertMimeTypeToFileType(mimetype);
   const { ETag: etag, Location: location, Key: s3Key, VersionId: s3VersionId, Bucket: s3Bucket } = s3FileData;
 
   const mutationData = {
     filename,
-    uuid: fileUuid,
+    uuid,
     mimetype,
     encoding,
     etag,
@@ -58,37 +60,46 @@ const saveFileToDb = async (fileData, s3FileData, ctx, info) => {
   return ctx.db.mutation.createFile({ data: mutationData }, info);
 };
 
-const uploadFile = (parent, { file }, ctx, info) => new Promise(async (resolve, reject) => {
-  const { stream, filename, mimetype, encoding } = await file;
-  const tempFolder = path.join('temp');
-  file.uuid = uuid();
-  const tempFilePath = path.join(tempFolder, file.uuid);
-  const key = `uploads/${file.uuid}/${filename}`;
-
-  mkdirp.sync(path.dirname(tempFilePath));
-  const writeStream = fs.createWriteStream(tempFilePath, { });
+const saveToDisk = ({ stream, path }) => new Promise(async (reject, resolve) => {
+  const writeStream = fs.createWriteStream(path, {});
 
   try{
     stream.pipe(writeStream);
   }catch(error) {
-    console.error(error);
     stream.close();
     writeStream.close();
     reject(error);
   }
 
-  writeStream.on('finish', async () => {
-    console.log('Finished file upload to server, now uploading to S3...');
-    const s3FileData = await uploadToS3(tempFilePath, key, ctx, { isPublic: true });
-    const [error, dbFile] = await qatch(
-      saveFileToDb({ filename, mimetype, encoding, fileUuid: file.uuid }, s3FileData, ctx, info),
-    );
-    if(error) {
-      console.error('Error saving file to database: ', error);
-      reject(error);
-    }
-    resolve(dbFile);
-  });
+  writeStream.on('finish', resolve);
+});
+
+const uploadFile = (parent, { file }, ctx, info) => new Promise(async (resolve, reject) => {
+  const { stream, filename, mimetype, encoding } = await file;
+  const uuid = makeUuid();
+  const fileType = convertMimeTypeToFileType(mimetype);
+
+  // Save original of any file type
+  const originalFilename = `${uuid}-${filename}`;
+  const originaFilePath = path.resolve('temp', originalFilename);
+  // Save to disk
+  const [diskError] = await qatch(saveToDisk({ stream, path: originaFilePath }));
+  if(diskError) { reject(diskError); return; }
+  // Upload to S3
+  const [s3Error, s3FileData] = await qatch(uploadToS3(originaFilePath, `uploads/${uuid}/${filename}`, ctx, { isPublic: true }));
+  if(s3Error) { reject(s3Error); return; }
+  // Save to database
+  const [dbError, dbFile] = await qatch(saveFileToDb({ filename, mimetype, encoding, uuid }, s3FileData, ctx, info));
+  if(dbError) { reject(dbError); return; }
+
+  // Save different sizes of images
+  if(fileType === 'IMAGE') {
+    const quality = 80;
+    const input = fs.readSync(originaFilePath);
+    // Small
+    const [error, buffer] = await qatch(sharp(input).resize({ width }).jpeg({ quality }).toBuffer());
+    if(error) reject(error);
+  }
 });
 
 const transformOneFileArg = async (arg, parent, ctx) => {
