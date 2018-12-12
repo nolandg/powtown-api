@@ -41,6 +41,7 @@
     "eslint-plugin-jsx-a11y": "^6.1.1",
     "eslint-plugin-react": "^7.10.0",
     "express": "^4.16.3",
+    "get-uri": "^2.0.2",
     "graphql": "^0.13.2",
     "graphql-authentication": "^0.5.4",
     "graphql-authentication-prisma": "^0.1.4",

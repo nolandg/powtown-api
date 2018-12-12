@@ -65,6 +65,7 @@ const generatePermissionsMiddleware = () => {
     'signupByInvite', 'signup', 'confirmEmail', 'login', 'changePassword', 'triggerPasswordReset', 'passwordReset',
     'backupDb', 'restoreDb',
     'subscribeToEmailList',
+    'resaveAllImages',
   ];
   const publicQueries = [
     'currentUser', 'permissions',

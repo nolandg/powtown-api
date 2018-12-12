@@ -145,9 +145,15 @@ type subscribeToEmailListResponse {
   ok: Boolean
 }
 
+type ResaveAllImagesResult {
+  completedCount: Int!
+  errorCount: Int!
+}
+
 type Mutation {
   subscribeToEmailList(email: String!, lists: [String!]!): subscribeToEmailListResponse!
   uploadFile(file: Upload!): File!
+  resaveAllImages: ResaveAllImagesResult!
   createTimelineItem(data: TimelineItemCreateInput!): TimelineItem!
   updateTimelineItem(data: TimelineItemUpdateInput!, where: TimelineItemWhereUniqueInput!): TimelineItem
   createPost(data: PostCreateInput!): Post!

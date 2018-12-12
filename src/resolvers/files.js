@@ -4,8 +4,9 @@ const fs = require('fs');
 const AWS = require('aws-sdk');
 const { v4: makeUuid } = require('uuid');
 const _ = require('lodash');
-const mkdirp = require('mkdirp');
+// const mkdirp = require('mkdirp');
 const sharp = require('sharp');
+const getUri = require('get-uri');
 
 const uploadToS3 = (filePathOrBuffer, key, ctx, { isPublic }) => new Promise(async (resolve, reject) => {
   const settings = ctx.settings.aws.s3;
@@ -90,7 +91,7 @@ const uploadResizedImageToS3 = ({ inputBuffer, options, key, ctx }) => new Promi
   resolve(s3FileData);
 });
 
-const uploadFile = (parent, { file }, ctx, info) => new Promise(async (resolve, reject) => {
+const saveFile = (file, ctx, info) => new Promise(async (resolve, reject) => {
   const { stream, filename, mimetype, encoding } = await file;
   const uuid = makeUuid();
   const fileType = convertMimeTypeToFileType(mimetype);
@@ -145,6 +146,40 @@ const uploadFile = (parent, { file }, ctx, info) => new Promise(async (resolve, 
 
   resolve(dbFile);
 });
+
+const getStreamFromUri = uri => new Promise(async (resolve, reject) => {
+  getUri(uri, (error, stream) => {
+    if(error) reject(error);
+    else resolve(stream);
+  });
+});
+
+const resaveAllImages = (parent, args, ctx, info) => new Promise(async (resolve, reject) => {
+  const [fetchError, dbFiles] = await qatch(ctx.db.query.files({ where: { type: 'IMAGE' } }, '{id, filename, mimetype, encoding, location}'));
+  if(fetchError) { reject(fetchError); return; }
+
+  const errors = [];
+  let completedCount = 0;
+
+  console.log(`Found ${dbFiles.length} files.`);
+
+  for(const dbFile of dbFiles) { //eslint-disable-line
+    const stream = await getStreamFromUri(dbFile.location);
+    const [uploadError] = await qatch(saveFile({ ...dbFile, stream }, ctx, '{id}')); // eslingt-disable-line
+    if(uploadError) {
+      errors.push(uploadError);
+      console.error(`Error uploading "${dbFile.filename}": `, uploadError);
+    }else{
+      completedCount += 1;
+      console.log(`Finished uploading ${completedCount} files`);
+    }
+  }
+
+  console.log(`Finished with ${errors.length} errors.`);
+  resolve({ completedCount, errorCount: errors.length });
+});
+
+const uploadFile = (parent, { file }, ctx, info) => saveFile(file, ctx, info);
 
 const transformOneFileArg = async (arg, parent, ctx) => {
   if(!arg) return arg;
@@ -212,4 +247,4 @@ const resolverWithFiles = (mutation, { oneFields = [], manyFields = [], connectU
   }
 });
 
-module.exports = { resolverWithFiles, mutations: { uploadFile } };
+module.exports = { resolverWithFiles, mutations: { uploadFile, resaveAllImages } };
