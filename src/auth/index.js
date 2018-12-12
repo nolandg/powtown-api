@@ -61,11 +61,12 @@ const generatePermissionsMiddleware = () => {
   mutationRules.inviteUser = requiresPermRule('invite-userss');
   mutationRules.uploadFile = requiresPermRule('create-file');
 
+  mutationRules.resaveAllImages = requiresRoleRule('super-user');
+
   const publicMutations = [
     'signupByInvite', 'signup', 'confirmEmail', 'login', 'changePassword', 'triggerPasswordReset', 'passwordReset',
     'backupDb', 'restoreDb',
     'subscribeToEmailList',
-    'resaveAllImages',
   ];
   const publicQueries = [
     'currentUser', 'permissions',
