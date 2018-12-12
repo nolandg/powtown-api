@@ -59,7 +59,7 @@ const saveFileToDb = (fileData, s3FileData, ctx, info) => {
     user: !id ? { connect: { id: ctx.user.id } } : undefined,
   };
 
-  if(id) return ctx.db.mutation.createFile({ where: { id }, data: mutationData }, info);
+  if(id) return ctx.db.mutation.updateFile({ where: { id }, data: mutationData }, info);
   return ctx.db.mutation.createFile({ data: mutationData }, info);
 };
 
