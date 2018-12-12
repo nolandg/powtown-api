@@ -7,7 +7,7 @@ const _ = require('lodash');
 const mkdirp = require('mkdirp');
 const sharp = require('sharp');
 
-const uploadToS3 = (filePath, key, ctx, { isPublic }) => new Promise(async (reject, resolve) => {
+const uploadToS3 = (filePathOrBuffer, key, ctx, { isPublic }) => new Promise(async (resolve, reject) => {
   const settings = ctx.settings.aws.s3;
   const bucket = isPublic ? settings.publicBucket : settings.privateBucket;
   const acl = isPublic ? 'public-read' : 'private';
@@ -20,16 +20,16 @@ const uploadToS3 = (filePath, key, ctx, { isPublic }) => new Promise(async (reje
 
   const s3 = new AWS.S3({ apiVersion: '2006-03-01', params: { Bucket: bucket } });
 
-  const body = fs.createReadStream(filePath);
+  const body = typeof filePathOrBuffer === 'string' ? fs.createReadStream(filePathOrBuffer) : filePathOrBuffer;
   const [error, data] = await qatch(s3.upload({ Key: key, Body: body, ACL: acl, CacheControl: 'max-age=604800' }).promise());
 
   if(error) {
-    console.error('Error uploading to S3: ', error);
+    console.log('Error uploading to S3: ', error);
     reject(error);
     return;
   }
 
-  console.log('Finished upload to S3.');
+  console.log(`Finished upload to S3 of key "${key}".`);
   resolve(data);
 });
 
@@ -60,8 +60,8 @@ const saveFileToDb = (fileData, s3FileData, ctx, info) => {
   return ctx.db.mutation.createFile({ data: mutationData }, info);
 };
 
-const saveToDisk = ({ stream, path }) => new Promise(async (reject, resolve) => {
-  const writeStream = fs.createWriteStream(path, {});
+const saveToDisk = ({ stream, outPath }) => new Promise(async (reject, resolve) => {
+  const writeStream = fs.createWriteStream(outPath, {});
 
   try{
     stream.pipe(writeStream);
@@ -74,6 +74,22 @@ const saveToDisk = ({ stream, path }) => new Promise(async (reject, resolve) => 
   writeStream.on('finish', resolve);
 });
 
+const buildS3Key = (uuid, filename, variant) => `uploads/${uuid}/${variant}/${filename}`;
+
+const uploadResizedImageToS3 = ({ inputBuffer, options, key, ctx }) => new Promise(async (resolve, reject) => {
+  const quality = 85;
+
+  // Resize image
+  const [error, buffer] = await qatch(sharp(inputBuffer).resize(options).jpeg({ quality }).toBuffer());
+  if(error) { reject(error); return; }
+
+  // Upload to S3
+  const [s3Error, s3FileData] = await qatch(uploadToS3(buffer, key, ctx, { isPublic: true }));
+  if(s3Error) { reject(s3Error); }
+
+  resolve(s3FileData);
+});
+
 const uploadFile = (parent, { file }, ctx, info) => new Promise(async (resolve, reject) => {
   const { stream, filename, mimetype, encoding } = await file;
   const uuid = makeUuid();
@@ -83,10 +99,10 @@ const uploadFile = (parent, { file }, ctx, info) => new Promise(async (resolve, 
   const originalFilename = `${uuid}-${filename}`;
   const originaFilePath = path.resolve('temp', originalFilename);
   // Save to disk
-  const [diskError] = await qatch(saveToDisk({ stream, path: originaFilePath }));
+  const [diskError] = await qatch(saveToDisk({ stream, outPath: originaFilePath }));
   if(diskError) { reject(diskError); return; }
   // Upload to S3
-  const [s3Error, s3FileData] = await qatch(uploadToS3(originaFilePath, `uploads/${uuid}/${filename}`, ctx, { isPublic: true }));
+  const [s3Error, s3FileData] = await qatch(uploadToS3(originaFilePath, buildS3Key(uuid, filename, 'original'), ctx, { isPublic: true }));
   if(s3Error) { reject(s3Error); return; }
   // Save to database
   const [dbError, dbFile] = await qatch(saveFileToDb({ filename, mimetype, encoding, uuid }, s3FileData, ctx, info));
@@ -94,12 +110,40 @@ const uploadFile = (parent, { file }, ctx, info) => new Promise(async (resolve, 
 
   // Save different sizes of images
   if(fileType === 'IMAGE') {
-    const quality = 80;
-    const input = fs.readSync(originaFilePath);
-    // Small
-    const [error, buffer] = await qatch(sharp(input).resize({ width }).jpeg({ quality }).toBuffer());
-    if(error) reject(error);
+    const input = fs.readFileSync(originaFilePath);
+    const sizes = [
+      { variant: 'small-thumb', options: { height: 50 } },
+      { variant: 'thumb', options: { height: 100 } },
+      { variant: 'x-small', options: { width: 300 } },
+      { variant: 'small', options: { width: 500 } },
+      { variant: 'medium', options: { width: 700 } },
+      { variant: 'large', options: { width: 1000 } },
+      { variant: 'x-large', options: { width: 1500 } },
+      { variant: 'xx-large', options: { width: 2000 } },
+    ];
+    const uploadPromises = sizes.map(size => uploadResizedImageToS3({
+      inputBuffer: input,
+      options: size.options,
+      key: buildS3Key(uuid, filename, size.variant),
+      ctx,
+    }));
+    const [sizesError, s3FileDatas] = await qatch(Promise.all(uploadPromises));
+    if(sizesError) { reject(sizesError); return; }
+
+    const dbFileSizesValue = {};
+    sizes.forEach((size, i) => {
+      dbFileSizesValue[size.variant] = {
+        width: size.options.width,
+        height: size.options.height,
+        location: s3FileDatas[i].Location,
+      };
+    });
+
+    const [dbSizesError] = await qatch(ctx.db.mutation.updateFile({ where: { id: dbFile.id }, data: { sizes: dbFileSizesValue } }, '{id}'));
+    if(dbSizesError) { reject(dbSizesError); return; }
   }
+
+  resolve(dbFile);
 });
 
 const transformOneFileArg = async (arg, parent, ctx) => {

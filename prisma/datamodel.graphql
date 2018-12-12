@@ -59,6 +59,7 @@ type File {
   encoding: String!
   etag: String
   location: String! @unique
+  sizes: Json
   s3Key: String
   s3VersionId: String
   s3Bucket: String

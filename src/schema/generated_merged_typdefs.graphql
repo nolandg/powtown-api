@@ -3133,6 +3133,7 @@ type File implements Node {
   encoding: String!
   etag: String
   location: String!
+  sizes: Json
   s3Key: String
   s3VersionId: String
   s3Bucket: String
@@ -3783,6 +3784,8 @@ enum FileOrderByInput {
   etag_DESC
   location_ASC
   location_DESC
+  sizes_ASC
+  sizes_DESC
   s3Key_ASC
   s3Key_DESC
   s3VersionId_ASC
@@ -4054,6 +4057,7 @@ input FileCreateInput {
   encoding: String!
   etag: String
   location: String!
+  sizes: Json
   s3Key: String
   s3VersionId: String
   s3Bucket: String
@@ -4113,6 +4117,7 @@ input FileUpdateInput {
   encoding: String
   etag: String
   location: String
+  sizes: Json
   s3Key: String
   s3VersionId: String
   s3Bucket: String
@@ -4181,6 +4186,7 @@ input FileUpdateDataInput {
   encoding: String
   etag: String
   location: String
+  sizes: Json
   s3Key: String
   s3VersionId: String
   s3Bucket: String
