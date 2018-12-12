@@ -50,8 +50,8 @@ const makeItSo = async () => {
 };
 
 const start = () => {
-  const job = new cron.CronJob('*/10 * * * * *', makeItSo);
-  // const job = new cron.CronJob('* * 3 * * *', makeItSo);
+  // const job = new cron.CronJob('*/10 * * * * *', makeItSo);
+  const job = new cron.CronJob('* * */3 * * *', makeItSo);
   job.start();
 };
 
