@@ -1,6 +1,7 @@
 const commandLineArgs = require('command-line-args');
 const chalk = require('chalk');
 const cron = require('cron');
+const moment = require('moment');
 
 const { DbWorker } = require('./utils');
 
@@ -33,6 +34,7 @@ const options = { ...defaultOptions, ...passedOptions };
 const dbWorker = new DbWorker(options);
 
 const makeItSo = async () => {
+  console.log(`----- Starting Database Backup at ${moment().format('YYYY-MMM-DD HH:mm:ss')} -----`);
   if(options.disconnectAllUsers) {
     await dbWorker.disconnectAllUsers();
   } else if(options.restoreFile) {
@@ -44,10 +46,12 @@ const makeItSo = async () => {
   }
   dbWorker.cleanup();
   console.log(chalk.green('✔️ Done.'));
+  console.log(`***** Finished Database Backup at ${moment().format('YYYY-MMM-DD HH:mm:ss')} *****`);
 };
 
 const start = () => {
-  const job = new cron.CronJob('* * 3 * * *', makeItSo);
+  const job = new cron.CronJob('*/10 * * * * *', makeItSo);
+  // const job = new cron.CronJob('* * 3 * * *', makeItSo);
   job.start();
 };
 
