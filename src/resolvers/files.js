@@ -40,7 +40,7 @@ const convertMimeTypeToFileType = (mimetype) => {
 };
 
 const saveFileToDb = (fileData, s3FileData, ctx, info) => {
-  const { filename, mimetype, encoding, uuid } = fileData;
+  const { filename, mimetype, encoding, uuid, id } = fileData;
   const type = convertMimeTypeToFileType(mimetype);
   const { ETag: etag, Location: location, Key: s3Key, VersionId: s3VersionId, Bucket: s3Bucket } = s3FileData;
 
@@ -56,8 +56,10 @@ const saveFileToDb = (fileData, s3FileData, ctx, info) => {
     s3Bucket,
     options: {},
     type,
-    user: { connect: { id: ctx.user.id } },
+    user: !id ? { connect: { id: ctx.user.id } } : undefined,
   };
+
+  if(id) return ctx.db.mutation.createFile({ where: { id }, data: mutationData }, info);
   return ctx.db.mutation.createFile({ data: mutationData }, info);
 };
 
@@ -93,7 +95,7 @@ const uploadResizedImageToS3 = ({ inputBuffer, options, key, ctx }) => new Promi
 
 const saveFile = (file, ctx, info) => new Promise(async (resolve, reject) => {
   const { stream, filename, mimetype, encoding } = await file;
-  const uuid = makeUuid();
+  const uuid = file.uuid || makeUuid();
   const fileType = convertMimeTypeToFileType(mimetype);
 
   // Save original of any file type
@@ -106,7 +108,7 @@ const saveFile = (file, ctx, info) => new Promise(async (resolve, reject) => {
   const [s3Error, s3FileData] = await qatch(uploadToS3(originaFilePath, buildS3Key(uuid, filename, 'original'), ctx, { isPublic: true }));
   if(s3Error) { reject(s3Error); return; }
   // Save to database
-  const [dbError, dbFile] = await qatch(saveFileToDb({ filename, mimetype, encoding, uuid }, s3FileData, ctx, info));
+  const [dbError, dbFile] = await qatch(saveFileToDb({ filename, mimetype, encoding, uuid, id: file.id }, s3FileData, ctx, info));
   if(dbError) { reject(dbError); return; }
 
   // Save different sizes of images
@@ -155,7 +157,7 @@ const getStreamFromUri = uri => new Promise(async (resolve, reject) => {
 });
 
 const resaveAllImages = (parent, args, ctx, info) => new Promise(async (resolve, reject) => {
-  const [fetchError, dbFiles] = await qatch(ctx.db.query.files({ where: { type: 'IMAGE' } }, '{id, filename, mimetype, encoding, location}'));
+  const [fetchError, dbFiles] = await qatch(ctx.db.query.files({ where: { type: 'IMAGE' } }, '{id, filename, mimetype, encoding, location, uuid}'));
   if(fetchError) { reject(fetchError); return; }
 
   const errors = [];
