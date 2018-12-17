@@ -45,6 +45,7 @@ const generatePermissionsMiddleware = () => {
   const queryRules = {};
   const mutationRules = {};
 
+  // Default CRUD permissions
   types.forEach((type) => {
     const camelCaseTypeName = pascalCaseToCamelCase(type);
     const pluralCamelCaseTypeName = pluralize.plural(camelCaseTypeName);
@@ -57,21 +58,25 @@ const generatePermissionsMiddleware = () => {
     mutationRules[`delete${type}`] = defaultTypeAccessRule(type, 'delete');
   });
 
-  queryRules.iCompassDocs = requiresPermRule('view-any-post');
-  mutationRules.inviteUser = requiresPermRule('invite-userss');
-  mutationRules.uploadFile = requiresPermRule('create-file');
-
-  mutationRules.resaveAllImages = requiresRoleRule('super-user');
-
+  // Special PUBLIC permissions
   const publicMutations = [
     'signupByInvite', 'signup', 'confirmEmail', 'login', 'changePassword', 'triggerPasswordReset', 'passwordReset',
-    'backupDb', 'restoreDb',
     'subscribeToEmailList',
   ];
   const publicQueries = [
     'currentUser', 'permissions',
     'search', 'titleSuggestions',
   ];
+
+  // Special non-public permissions
+  queryRules.iCompassDocs = requiresPermRule('view-any-post');
+  mutationRules.inviteUser = requiresPermRule('invite-userss');
+  mutationRules.uploadFile = requiresPermRule('create-file');
+
+  // Super-user permissions
+  mutationRules.resaveAllImages = requiresRoleRule('super-user');
+  mutationRules.backupDb = requiresRoleRule('super-user');
+  mutationRules.restoreDb = requiresRoleRule('super-user');
 
   publicMutations.forEach((m) => { mutationRules[m] = publicRule; });
   publicQueries.forEach((m) => { queryRules[m] = publicRule; });
