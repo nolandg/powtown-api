@@ -2,7 +2,7 @@ version: '3'
 services:
   prisma:
     image: prismagraphql/prisma:1.18
-    restart: always
+    restart: no
     ports:
     - "4466:4466"
     environment:
@@ -21,7 +21,7 @@ services:
 
   postgres:
     image: postgres
-    restart: always
+    restart: no
     environment:
       POSTGRES_USER: prisma
       POSTGRES_PASSWORD: prisma
@@ -30,7 +30,7 @@ services:
 
   elasticsearch:
     image: docker.elastic.co/elasticsearch/elasticsearch:6.4.2
-    restart: always
+    restart: no
     container_name: elasticsearch
     environment:
       - cluster.name=docker-cluster
