@@ -2,7 +2,7 @@ version: '2.4'
 services:
   prisma:
     image: prismagraphql/prisma:1.18
-    mem_limit: 256M
+    # mem_limit: 256M
     restart: always
     ports:
       - "4466:4466"
@@ -22,7 +22,7 @@ services:
 
   postgres:
     image: postgres
-    mem_limit: 256M
+    # mem_limit: 256M
     restart: always
     environment:
       POSTGRES_USER: prisma
@@ -32,7 +32,7 @@ services:
 
   elasticsearch:
     image: docker.elastic.co/elasticsearch/elasticsearch:6.4.2
-    mem_limit: 256M
+    # mem_limit: 256M
     restart: always
     container_name: elasticsearch
     environment:
