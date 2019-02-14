@@ -97,7 +97,7 @@ const mutations = {
    * Signup
    */
   async signup(parent, { data }, ctx) {
-    if(!ctx.graphqlAuthentication.allowUninvitedSignUps) throw new Error('Uninvited sign-ups are not allowed');
+    if (!ctx.graphqlAuthentication.allowUninvitedSignUps) throw new Error('Uninvited sign-ups are not allowed');
     if (!data.email || !data.name) {
       throw new MissingDataError();
     }
@@ -245,16 +245,18 @@ const mutations = {
 
     const inviteToken = uuid();
 
-    const newUser = await ctx.db.mutation.createUser({ data: {
-      email,
-      inviteToken,
-      inviteAccepted: false,
-      password: '',
-      name: '',
-      emailConfirmed: false,
-      joinedAt: new Date().toISOString(),
-      roles,
-    } });
+    const newUser = await ctx.db.mutation.createUser({
+      data: {
+        email,
+        inviteToken,
+        inviteAccepted: false,
+        password: '',
+        name: '',
+        emailConfirmed: false,
+        joinedAt: new Date().toISOString(),
+        roles,
+      },
+    });
 
     sendEmail(
       {
@@ -291,7 +293,7 @@ const mutations = {
     // Expires in two hours
     const resetExpires = new Date(now.getTime() + 7200000).toISOString();
 
-    await ctx.db.mutation.user({
+    await ctx.db.mutation.updateUser({
       where: { id: user.id },
       data: {
         resetToken,
