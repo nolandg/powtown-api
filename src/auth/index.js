@@ -10,12 +10,12 @@ const defaultTypeAccessRule = (type, operation) => rule()(async (parent, args, c
   let docs = null;
   const queryName = pluralize.plural(pascalCaseToCamelCase(type));
 
-  if(operation !== 'create') {
+  if (operation !== 'create') {
     try {
       docs = await context.db.query[queryName](args);
-    }catch(error) {
+    } catch (error) {
       console.error(error);
-      throw(error);
+      throw (error);
     }
   }
   return context.user.canDo(operation, type, docs);
@@ -29,9 +29,9 @@ const publicRule = rule()(() => true);
 const getNodeTypes = (schema) => {
   const types = [];
   _.forOwn(schema.getTypeMap(), (type) => {
-    if(!type.getInterfaces) return;
+    if (!type.getInterfaces) return;
     type.getInterfaces().forEach((i) => {
-      if(i.name === 'Node') types.push(type.name);
+      if (i.name === 'Node') types.push(type.name);
     });
   });
 
@@ -70,7 +70,7 @@ const generatePermissionsMiddleware = () => {
 
   // Special non-public permissions
   queryRules.iCompassDocs = requiresPermRule('view-any-post');
-  mutationRules.inviteUser = requiresPermRule('invite-userss');
+  mutationRules.inviteUser = requiresPermRule('invite-users');
   mutationRules.uploadFile = requiresPermRule('create-file');
 
   // Super-user permissions
