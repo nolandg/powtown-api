@@ -69,9 +69,9 @@ const generatePermissionsMiddleware = () => {
   ];
 
   // Special non-public permissions
-  queryRules.iCompassDocs = requiresPermRule('view-any-post');
-  mutationRules.inviteUser = requiresPermRule('invite-users');
-  mutationRules.uploadFile = requiresPermRule('create-file');
+  queryRules.iCompassDocs = requiresPermRule('view-any-IDoc');
+  mutationRules.inviteUser = requiresPermRule('invite-Users');
+  mutationRules.uploadFile = requiresPermRule('create-File');
 
   // Super-user permissions
   mutationRules.resaveAllImages = requiresRoleRule('super-user');
