@@ -129,7 +129,7 @@ const app = express();
 server.applyMiddleware({
   app,
   cors: {
-    origin: settings.origin,
+    origin: settings.corsOrigin,
     credentials: true,
     allowedHeaders: ['Authorization', 'Origin', 'X-Requested-With', 'Content-Type', 'Accept'],
   },
@@ -138,9 +138,9 @@ server.applyMiddleware({
   },
 });
 
+console.log(settings);
+
 
 const expressServer = app.listen({ port: 4000 }, () => console.log(`Server ready at http://localhost:4000${server.graphqlPath}`));
 
 expressServer.setTimeout(1000 * 60 * 3);
-
-// database-backups/dev/PostgreSQL/2019/March/2019-Mar-23_10-12-30.dump.gz
