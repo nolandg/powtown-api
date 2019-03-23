@@ -50,8 +50,7 @@ const makeItSo = async () => {
 };
 
 const start = () => {
-  const cronPattern = '45 57 13 * * *';
-  // const cronPattern = '0 52 13 * * *';
+  const cronPattern = '57 49 2 * * *';
   const job = new CronJob(cronPattern, (() => {
     makeItSo();
   }), null, true, 'America/Vancouver');
