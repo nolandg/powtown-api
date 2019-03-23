@@ -84,17 +84,17 @@ const schemaWithMiddleware = applyMiddleware(schema, permissionsMiddleware, midd
 // Check if we have permissions middleware for ALL resolvers
 let missingPermissionsCount = 0;
 ['Mutation', 'Query'].forEach(rootKey => _.forEach(resolvers[rootKey], (value, key) => {
-  if(!permissionsMiddleware[rootKey][key]) {
+  if (!permissionsMiddleware[rootKey][key]) {
     console.warn(`Resolver "${rootKey}.${key}" is missing a permissions middleware.`);
     missingPermissionsCount += 1;
   }
 }));
-if(missingPermissionsCount) {
+if (missingPermissionsCount) {
   throw new Error(`There are ${missingPermissionsCount} resolvers without permissions middleware!`);
 }
 
 const server = new ApolloServer({
-  maxFieldSize: 10e+6,
+  maxFieldSize: 100e+6,
   maxFileSize: 20e6,
   maxFiles: 10,
   schema: schemaWithMiddleware,
@@ -133,7 +133,14 @@ server.applyMiddleware({
     credentials: true,
     allowedHeaders: ['Authorization', 'Origin', 'X-Requested-With', 'Content-Type', 'Accept'],
   },
+  bodyParserConfig: {
+    limit: '1mb',
+  },
 });
 
 
-app.listen({ port: 4000 }, () => console.log(`Server ready at http://localhost:4000${server.graphqlPath}`));
+const expressServer = app.listen({ port: 4000 }, () => console.log(`Server ready at http://localhost:4000${server.graphqlPath}`));
+
+expressServer.setTimeout(1000 * 60 * 3);
+
+// database-backups/dev/PostgreSQL/2019/March/2019-Mar-23_10-12-30.dump.gz
