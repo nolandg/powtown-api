@@ -1,6 +1,6 @@
 const commandLineArgs = require('command-line-args');
 const chalk = require('chalk');
-const cron = require('cron');
+const CronJob = require('cron').CronJob;
 const moment = require('moment');
 
 const { DbWorker } = require('./utils');
@@ -35,13 +35,13 @@ const dbWorker = new DbWorker(options);
 
 const makeItSo = async () => {
   console.log(`----- Starting Database Backup at ${moment().format('YYYY-MMM-DD HH:mm:ss')} -----`);
-  if(options.disconnectAllUsers) {
+  if (options.disconnectAllUsers) {
     await dbWorker.disconnectAllUsers();
-  } else if(options.restoreFile) {
+  } else if (options.restoreFile) {
     await dbWorker.restoreFromFile(options.restoreFile);
-  }else if(options.restoreKey) {
+  } else if (options.restoreKey) {
     await dbWorker.restoreFromKey(options.restoreKey);
-  }else{
+  } else {
     await dbWorker.backup();
   }
   dbWorker.cleanup();
@@ -50,9 +50,12 @@ const makeItSo = async () => {
 };
 
 const start = () => {
-  // const job = new cron.CronJob('*/10 * * * * *', makeItSo);
-  const job = new cron.CronJob('* * */3 * * *', makeItSo);
-  job.start();
+  const cronPattern = '45 57 13 * * *';
+  // const cronPattern = '0 52 13 * * *';
+  const job = new CronJob(cronPattern, (() => {
+    makeItSo();
+  }), null, true, 'America/Vancouver');
+  console.log(`Scheduled backups on this cron pattern: ${cronPattern}`);
 };
 
 switch (options.op) {
