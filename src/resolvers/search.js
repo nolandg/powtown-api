@@ -43,7 +43,7 @@ const titleSuggestions = async (parent, args, ctx, info) => new Promise(async (r
       // size: 5,
     },
   }));
-  if(error) { reject(error); return; }
+  if (error) { reject(error); return; }
 
   const suggestions = _.get(result, 'suggest.titleSuggest[0].options', []);
 
@@ -112,9 +112,10 @@ const search = async (parent, args, ctx, info) => new Promise(async (resolve, re
       size: 10,
     },
   }));
-  if(error) { reject(error); return; }
+  if (error) { reject(error); return; }
 
   const normalizedResult = {
+    queryString: query,
     took: result.took,
     timedOut: result.timed_out,
     hits: {
@@ -146,6 +147,7 @@ const search = async (parent, args, ctx, info) => new Promise(async (resolve, re
     },
   };
 
+  console.log(normalizedResult);
   resolve(normalizedResult);
 });
 

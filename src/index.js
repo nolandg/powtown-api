@@ -138,9 +138,6 @@ server.applyMiddleware({
   },
 });
 
-console.log(settings);
-
-
 const expressServer = app.listen({ port: 4000 }, () => console.log(`Server ready at http://localhost:4000${server.graphqlPath}`));
 
 expressServer.setTimeout(1000 * 60 * 3);

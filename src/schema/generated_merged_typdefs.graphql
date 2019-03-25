@@ -3974,6 +3974,7 @@ type SearchResults {
   timedOut: Boolean!
   took: Int!
   completions: Completions!
+  queryString: String!
 }
 
 type TitleSuggestion {
