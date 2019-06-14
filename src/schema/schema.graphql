@@ -35,6 +35,7 @@ input PostCreateInput {
   uses: String
   tags: TagCreateManyInput
   roles: RoleCreateManyInput
+  redirectUrl: String
 }
 
 input PostUpdateInput {
@@ -51,6 +52,7 @@ input PostUpdateInput {
   uses: String
   tags: TagCreateManyInput
   roles: RoleUpdateManyInput
+  redirectUrl: String
 }
 
 scalar Upload

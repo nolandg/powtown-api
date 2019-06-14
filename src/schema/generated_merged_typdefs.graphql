@@ -136,6 +136,7 @@ input PostCreateInput {
   uses: String
   tags: TagCreateManyInput
   roles: RoleCreateManyInput
+  redirectUrl: String
 }
 
 input PostUpdateInput {
@@ -152,6 +153,7 @@ input PostUpdateInput {
   uses: String
   tags: TagCreateManyInput
   roles: RoleUpdateManyInput
+  redirectUrl: String
 }
 
 scalar Upload
@@ -2152,6 +2154,7 @@ type Post implements Node {
   tags(where: TagWhereInput, orderBy: TagOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Tag!]
   user: User!
   roles(where: RoleWhereInput, orderBy: RoleOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Role!]
+  redirectUrl: String
 }
 
 input PostWhereInput {
@@ -2596,6 +2599,59 @@ input PostWhereInput {
   All values greater than or equal the given value.
   """
   updatedAt_gte: DateTime
+  redirectUrl: String
+  """
+  All values that are not equal to given value.
+  """
+  redirectUrl_not: String
+  """
+  All values that are contained in given list.
+  """
+  redirectUrl_in: [String!]
+  """
+  All values that are not contained in given list.
+  """
+  redirectUrl_not_in: [String!]
+  """
+  All values less than the given value.
+  """
+  redirectUrl_lt: String
+  """
+  All values less than or equal the given value.
+  """
+  redirectUrl_lte: String
+  """
+  All values greater than the given value.
+  """
+  redirectUrl_gt: String
+  """
+  All values greater than or equal the given value.
+  """
+  redirectUrl_gte: String
+  """
+  All values containing the given string.
+  """
+  redirectUrl_contains: String
+  """
+  All values not containing the given string.
+  """
+  redirectUrl_not_contains: String
+  """
+  All values starting with the given string.
+  """
+  redirectUrl_starts_with: String
+  """
+  All values not starting with the given string.
+  """
+  redirectUrl_not_starts_with: String
+  """
+  All values ending with the given string.
+  """
+  redirectUrl_ends_with: String
+  """
+  All values not ending with the given string.
+  """
+  redirectUrl_not_ends_with: String
   coverImage: FileWhereInput
   images_every: FileWhereInput
   images_some: FileWhereInput
@@ -2635,6 +2691,8 @@ enum PostOrderByInput {
   createdAt_DESC
   updatedAt_ASC
   updatedAt_DESC
+  redirectUrl_ASC
+  redirectUrl_DESC
 }
 
 input RoleWhereInput {

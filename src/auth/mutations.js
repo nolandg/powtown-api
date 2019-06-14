@@ -21,9 +21,9 @@ function setAuthCookies(user, ctx) {
   const httpOnlyCookieName = `${cookieName}_httpOnly`;
 
   const maxAge = ctx.graphqlAuthentication.loginTimeout || 1000 * 60 * 60 * 24 * 7;
-  ctx.response.cookie(cookieName, token, { httpOnly: false, maxAge });
+  ctx.response.cookie(cookieName, token, { httpOnly: false, maxAge, domain: 'powellriver.ca' });
   // Adding the 2nd cookie allows user to logout without hitting the server
-  ctx.response.cookie(httpOnlyCookieName, httpOnlyToken, { httpOnly: true, maxAge });
+  ctx.response.cookie(httpOnlyCookieName, httpOnlyToken, { httpOnly: true, maxAge, domain: 'powellriver.ca' });
 
   return token;
 }

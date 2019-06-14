@@ -91,6 +91,7 @@ type Post {
   tags: [Tag!]!
   user: User!
   roles: [Role!]!
+  redirectUrl: String,
 }
 
 type MenuItem {
