@@ -43,7 +43,7 @@ const db = new Prisma({
 const graphqlAuthentication = {
   secret: settings.jwtAuthSecret,
   mailer,
-  tokenCookieName: 'lapki_auth_token',
+  tokenCookieName: 'lapki_auth_token2',
   mailAppUrl: settings.rootUrl,
   requiredConfirmedEmailForLogin: false,
   allowUninvitedSignUps: false,
