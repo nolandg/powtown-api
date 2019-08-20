@@ -1,3 +1,4 @@
+const reCAPTCHA = require('recaptcha2');
 const qatch = require('await-to-js').default;
 const { visit } = require('graphql');
 const { GraphQLUpload } = require('apollo-server');
@@ -9,6 +10,7 @@ const { StaticRouter } = require('react-router-dom');
 const striptags = require('striptags');
 const sendgridClient = require('@sendgrid/client');
 const _ = require('lodash');
+const sgMail = require('@sendgrid/mail');
 
 const iCompassResolvers = require('./iCompass');
 const { mutations: authMutations } = require('../auth/mutations');
@@ -30,13 +32,66 @@ function forward(...args) {
   // return delayPromise(forwardToPrismaDb(...args), REQUEST_DELAY);
 }
 
+const buildEmailBody = (formData, formTitle, fields) => {
+  let html = `You have received a new submission of the online form "${formTitle}". The submitted information is below.<br /><br />`;
+
+  _.forEach(fields, (field, name) => {
+    html += `<b>${field.label}:</b><br /><span>${formData[name]}</span><br /><br />`;
+  });
+
+  html += '<br />----- End of submitted form information -----';
+
+  return html;
+};
+
+const sendForm = async (parent, args, ctx, info) => new Promise(async (resolve, reject) => {
+  const { formData, formTitle, captcha, toEmails, fields } = args.data;
+
+  const recaptcha = new reCAPTCHA({ // eslint-disable-line new-cap
+    siteKey: ctx.settings.googleCaptchaSiteKey,
+    secretKey: ctx.settings.googleCaptchaSecretKey,
+  });
+  sendgridClient.setApiKey(ctx.settings.sendgrid.apiKey);
+  sgMail.setApiKey(ctx.settings.sendgrid.apiKey);
+
+  const [captchaError] = await qatch(recaptcha.validate(captcha));
+  if (captchaError) { console.error('Send form captcha failed:', captchaError); reject(new Error('Captcha failed')); return; }
+
+  // Validate to email addresses
+  toEmails.filter((email) => {
+    if (email === 'noland.germain@gmail.com') return true;
+    if (_.endsWith('@powellriver.ca')) return true;
+    return false;
+  });
+
+  const html = buildEmailBody(formData, formTitle, fields);
+
+  const msg = {
+    to: toEmails,
+    from: 'CPR Online Forms <no-reply.online-forms@powellriver.ca>',
+    subject: `Online Submission of "${formTitle}"`,
+    text: 'Error: You must use an HTML email client to view this form submission.',
+    html,
+  };
+  const [sendError] = await qatch(sgMail.send(msg));
+  if (sendError) {
+    console.error('Error sending form email:', sendError);
+    console.error(sendError.response.body);
+    reject(new Error('Error sending form by email.'));
+    return;
+  }
+
+  console.log('Sent form.', args);
+  resolve({ result: 'success' });
+});
+
 const createMenuItem = async (parent, args, ctx, info) => new Promise(async (resolve, reject) => {
   const [createItemError, newItem] = await qatch(ctx.db.mutation.createMenuItem(args, info));
-  if(createItemError) { reject(createItemError); return; }
+  if (createItemError) { reject(createItemError); return; }
 
   const { data: { item: parentItemInput } } = args;
 
-  if(!parentItemInput) {
+  if (!parentItemInput) {
     // No parent item, nothing else to do
     resolve(newItem);
     return;
@@ -51,7 +106,7 @@ const createMenuItem = async (parent, args, ctx, info) => new Promise(async (res
     },
   };
   const [updateParentError] = await qatch(ctx.db.mutation.updateMenuItem(updateParentArgs, '{id}'));
-  if(updateParentError) { reject(updateParentError); return; }
+  if (updateParentError) { reject(updateParentError); return; }
 
   resolve(newItem);
 });
@@ -72,7 +127,7 @@ const renderPostBodyHtml = (bodyJson) => {
 };
 
 const transformPostBodyHtmlArgs = (args) => {
-  if(args.data.bodyJson) {
+  if (args.data.bodyJson) {
     args.data.bodyHtml = renderPostBodyHtml(args.data.bodyJson);
   }
   return args;
@@ -98,10 +153,10 @@ const subscribeToEmailList = async (parent, args, ctx, info) => new Promise(asyn
     url: '/v3/contactdb/recipients',
   };
   const [recipError, recipResponse] = await qatch(sendgridClient.request(recipRequest));
-  if(recipError) { reject(recipError); return; }
+  if (recipError) { reject(recipError); return; }
 
   const recipId = _.get(recipResponse, '[1].persisted_recipients[0]');
-  if(!recipId) {
+  if (!recipId) {
     reject(new Error('Could not save any recipients.'));
     return;
   }
@@ -128,7 +183,7 @@ const users = async (parent, args, ctx, info) => new Promise(async (resolve, rej
   // This doesn't work, seems to just set the selection set to null instead of deleting it
   info.operation = visit(info.operation, {
     SelectionSet(node, key, nodeParent, path, ancestors) {
-      if(nodeParent.name && nodeParent.name.value === 'permissions') {
+      if (nodeParent.name && nodeParent.name.value === 'permissions') {
         return null;
       }
       return undefined;
@@ -136,10 +191,10 @@ const users = async (parent, args, ctx, info) => new Promise(async (resolve, rej
   });
   // delete info.operation.selectionSet.selections['0'].selectionSet.selections[2].selectionSet.selections[1].selectionSet;
   const [error, result] = await qatch(ctx.db.query.users(args, info));
-  if(error) { reject(error); return; }
+  if (error) { reject(error); return; }
 
 
-  if(result && result[0] && result[0].permissions) {
+  if (result && result[0] && result[0].permissions) {
     result.forEach((user) => { user.permissions = hydratePermissionsByName(user.permissions); });
   }
   resolve(result);
@@ -187,6 +242,7 @@ const resolvers = {
     ...fileMutations,
 
     subscribeToEmailList,
+    sendForm,
 
     createRole: forward,
     updateRole: forward,

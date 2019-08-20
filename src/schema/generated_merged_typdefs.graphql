@@ -35,6 +35,7 @@ type Query {
 
 type Mutation {
   subscribeToEmailList(email: String!, lists: [String!]!): subscribeToEmailListResponse!
+  sendForm(data: Json!): sendFormResponse!
   uploadFile(file: Upload!): File!
   resaveAllImages: ResaveAllImagesResult!
   createTimelineItem(data: TimelineItemCreateInput!): TimelineItem!
@@ -213,6 +214,10 @@ type Permission {
 
 type subscribeToEmailListResponse {
   ok: Boolean
+}
+
+type sendFormResponse {
+  result: String
 }
 
 type ResaveAllImagesResult {

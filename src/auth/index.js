@@ -61,7 +61,7 @@ const generatePermissionsMiddleware = () => {
   // Special PUBLIC permissions
   const publicMutations = [
     'signupByInvite', 'signup', 'confirmEmail', 'login', 'changePassword', 'triggerPasswordReset', 'passwordReset',
-    'subscribeToEmailList',
+    'subscribeToEmailList', 'sendForm',
   ];
   const publicQueries = [
     'currentUser', 'permissions',

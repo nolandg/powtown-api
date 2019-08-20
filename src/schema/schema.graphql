@@ -147,6 +147,10 @@ type subscribeToEmailListResponse {
   ok: Boolean
 }
 
+type sendFormResponse {
+  result: String
+}
+
 type ResaveAllImagesResult {
   completedCount: Int!
   errorCount: Int!
@@ -154,6 +158,7 @@ type ResaveAllImagesResult {
 
 type Mutation {
   subscribeToEmailList(email: String!, lists: [String!]!): subscribeToEmailListResponse!
+  sendForm(data: Json!): sendFormResponse!
   uploadFile(file: Upload!): File!
   resaveAllImages: ResaveAllImagesResult!
   createTimelineItem(data: TimelineItemCreateInput!): TimelineItem!
