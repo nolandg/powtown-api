@@ -27,8 +27,9 @@ function setAuthCookies(user, ctx) {
   ctx.response.clearCookie(httpOnlyCookieName, { httpOnly: true, domain: '.powellriver.ca', path: '/' });
 
   ctx.response.cookie(cookieName, token, { httpOnly: false, maxAge, domain: 'powellriver.ca' });
-  // Adding the 2nd cookie allows user to logout without hitting the server
+  ctx.response.cookie(cookieName, token, { httpOnly: false, maxAge, domain: 'localhost' });
   ctx.response.cookie(httpOnlyCookieName, httpOnlyToken, { httpOnly: true, maxAge, domain: 'powellriver.ca' });
+  ctx.response.cookie(httpOnlyCookieName, httpOnlyToken, { httpOnly: true, maxAge, domain: 'localhost' });
 
 
   return token;

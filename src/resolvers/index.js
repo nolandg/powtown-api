@@ -33,13 +33,13 @@ function forward(...args) {
 }
 
 const buildEmailBody = (formData, formTitle, fields) => {
-  let html = `You have received a new submission of the online form "${formTitle}". The submitted information is below.<br /><br />`;
+  let html = '';
 
   _.forEach(fields, (field, name) => {
     html += `<b>${field.label}:</b><br /><span>${formData[name]}</span><br /><br />`;
   });
 
-  html += '<br />----- End of submitted form information -----';
+  html += '----- End of submitted form information -----';
 
   return html;
 };
@@ -65,13 +65,15 @@ const sendForm = async (parent, args, ctx, info) => new Promise(async (resolve, 
   });
 
   const html = buildEmailBody(formData, formTitle, fields);
+  const cityHtml = `You have received a new submission of the online form "${formTitle}". The submitted information is below.<br /><br />${html}`;
+  const confirmationHtml = `Hello,<br /><br />You recently submitted the online form "${formTitle}" to the City of Powell River. As a confirmation, the information you submitted is copied below.<br /><br />${html}`;
 
   const msg = {
     to: toEmails,
     from: 'CPR Online Forms <no-reply.online-forms@powellriver.ca>',
     subject: `Online Submission of "${formTitle}"`,
-    text: 'Error: You must use an HTML email client to view this form submission.',
-    html,
+    text: 'View your online form submission with an HTML-capable email client',
+    html: cityHtml,
   };
   const [sendError] = await qatch(sgMail.send(msg));
   if (sendError) {
@@ -79,6 +81,17 @@ const sendForm = async (parent, args, ctx, info) => new Promise(async (resolve, 
     console.error(sendError.response.body);
     reject(new Error('Error sending form by email.'));
     return;
+  }
+
+  if (formData.email) {
+    const confirmationMsg = {
+      to: formData.email,
+      from: 'CPR Online Forms <no-reply.online-forms@powellriver.ca>',
+      subject: `Confirmation of "${formTitle}"`,
+      text: 'Your submission has been confirmed',
+      html: confirmationHtml,
+    };
+    sgMail.send(confirmationMsg);
   }
 
   console.log('Sent form.', args);
