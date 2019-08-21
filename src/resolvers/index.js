@@ -70,7 +70,7 @@ const sendForm = async (parent, args, ctx, info) => new Promise(async (resolve, 
 
   const msg = {
     to: toEmails,
-    from: 'CPR Online Forms <no-reply.online-forms@powellriver.ca>',
+    from: 'Online Forms <no-reply.online-forms@powellriver.ca>',
     subject: `Online Submission of "${formTitle}"`,
     text: 'View your online form submission with an HTML-capable email client',
     html: cityHtml,
@@ -86,7 +86,7 @@ const sendForm = async (parent, args, ctx, info) => new Promise(async (resolve, 
   if (formData.email) {
     const confirmationMsg = {
       to: formData.email,
-      from: 'CPR Online Forms <no-reply.online-forms@powellriver.ca>',
+      from: 'City of Powell River Online Forms <no-reply.online-forms@powellriver.ca>',
       subject: `Confirmation of "${formTitle}"`,
       text: 'Your submission has been confirmed',
       html: confirmationHtml,
