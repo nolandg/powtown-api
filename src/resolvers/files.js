@@ -21,10 +21,28 @@ const uploadToS3 = (filePathOrBuffer, key, ctx, { isPublic }) => new Promise(asy
 
   const s3 = new AWS.S3({ apiVersion: '2006-03-01', params: { Bucket: bucket } });
 
-  const body = typeof filePathOrBuffer === 'string' ? fs.createReadStream(filePathOrBuffer) : filePathOrBuffer;
-  const [error, data] = await qatch(s3.upload({ Key: key, Body: body, ACL: acl, CacheControl: 'max-age=604800' }).promise());
+  let contentType = 'application/octet-stream';
+  const lcKey = key.toLowerCase();
+  if (_.endsWith(lcKey, '.pdf')) contentType = 'application/pdf';
+  if (_.endsWith(lcKey, '.doc')) contentType = 'application/msword';
+  if (_.endsWith(lcKey, '.docx')) contentType = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+  if (_.endsWith(lcKey, '.png')) contentType = 'image/png';
+  if (_.endsWith(lcKey, '.jpg')) contentType = 'image/jpeg';
+  if (_.endsWith(lcKey, '.jpeg')) contentType = 'image/jpeg';
+  if (_.endsWith(lcKey, '.csv')) contentType = 'text/csv';
 
-  if(error) {
+
+  const body = typeof filePathOrBuffer === 'string' ? fs.createReadStream(filePathOrBuffer) : filePathOrBuffer;
+
+  const [error, data] = await qatch(s3.upload({
+    Key: key,
+    Body: body,
+    ACL: acl,
+    CacheControl: 'max-age=604800',
+    ContentType: contentType,
+  }).promise());
+
+  if (error) {
     console.log('Error uploading to S3: ', error);
     reject(error);
     return;
@@ -35,7 +53,7 @@ const uploadToS3 = (filePathOrBuffer, key, ctx, { isPublic }) => new Promise(asy
 });
 
 const convertMimeTypeToFileType = (mimetype) => {
-  if(mimetype.includes('image')) return 'IMAGE';
+  if (mimetype.includes('image')) return 'IMAGE';
   return 'OTHER';
 };
 
@@ -59,16 +77,16 @@ const saveFileToDb = (fileData, s3FileData, ctx, info) => {
     user: !id ? { connect: { id: ctx.user.id } } : undefined,
   };
 
-  if(id) return ctx.db.mutation.updateFile({ where: { id }, data: mutationData }, info);
+  if (id) return ctx.db.mutation.updateFile({ where: { id }, data: mutationData }, info);
   return ctx.db.mutation.createFile({ data: mutationData }, info);
 };
 
 const saveToDisk = ({ stream, outPath }) => new Promise(async (reject, resolve) => {
   const writeStream = fs.createWriteStream(outPath, {});
 
-  try{
+  try {
     stream.pipe(writeStream);
-  }catch(error) {
+  } catch (error) {
     stream.close();
     writeStream.close();
     reject(error);
@@ -84,11 +102,11 @@ const uploadResizedImageToS3 = ({ inputBuffer, options, key, ctx }) => new Promi
 
   // Resize image
   const [error, buffer] = await qatch(sharp(inputBuffer).resize(options).jpeg({ quality }).toBuffer());
-  if(error) { reject(error); return; }
+  if (error) { reject(error); return; }
 
   // Upload to S3
   const [s3Error, s3FileData] = await qatch(uploadToS3(buffer, key, ctx, { isPublic: true }));
-  if(s3Error) { reject(s3Error); }
+  if (s3Error) { reject(s3Error); }
 
   resolve(s3FileData);
 });
@@ -103,16 +121,16 @@ const saveFile = (file, ctx, info) => new Promise(async (resolve, reject) => {
   const originaFilePath = path.resolve('temp', originalFilename);
   // Save to disk
   const [diskError] = await qatch(saveToDisk({ stream, outPath: originaFilePath }));
-  if(diskError) { reject(diskError); return; }
+  if (diskError) { reject(diskError); return; }
   // Upload to S3
   const [s3Error, s3FileData] = await qatch(uploadToS3(originaFilePath, buildS3Key(uuid, filename, 'original'), ctx, { isPublic: true }));
-  if(s3Error) { reject(s3Error); return; }
+  if (s3Error) { reject(s3Error); return; }
   // Save to database
   const [dbError, dbFile] = await qatch(saveFileToDb({ filename, mimetype, encoding, uuid, id: file.id }, s3FileData, ctx, info));
-  if(dbError) { reject(dbError); return; }
+  if (dbError) { reject(dbError); return; }
 
   // Save different sizes of images
-  if(fileType === 'IMAGE') {
+  if (fileType === 'IMAGE') {
     const input = fs.readFileSync(originaFilePath);
     const sizes = [
       { variant: 'small-thumb', options: { height: 50 } },
@@ -131,7 +149,7 @@ const saveFile = (file, ctx, info) => new Promise(async (resolve, reject) => {
       ctx,
     }));
     const [sizesError, s3FileDatas] = await qatch(Promise.all(uploadPromises));
-    if(sizesError) { reject(sizesError); return; }
+    if (sizesError) { reject(sizesError); return; }
 
     const dbFileSizesValue = {};
     sizes.forEach((size, i) => {
@@ -143,7 +161,7 @@ const saveFile = (file, ctx, info) => new Promise(async (resolve, reject) => {
     });
 
     const [dbSizesError] = await qatch(ctx.db.mutation.updateFile({ where: { id: dbFile.id }, data: { sizes: dbFileSizesValue } }, '{id}'));
-    if(dbSizesError) { reject(dbSizesError); return; }
+    if (dbSizesError) { reject(dbSizesError); return; }
   }
 
   resolve(dbFile);
@@ -151,27 +169,27 @@ const saveFile = (file, ctx, info) => new Promise(async (resolve, reject) => {
 
 const getStreamFromUri = uri => new Promise(async (resolve, reject) => {
   getUri(uri, (error, stream) => {
-    if(error) reject(error);
+    if (error) reject(error);
     else resolve(stream);
   });
 });
 
 const resaveAllImages = (parent, args, ctx, info) => new Promise(async (resolve, reject) => {
   const [fetchError, dbFiles] = await qatch(ctx.db.query.files({ where: { type: 'IMAGE' } }, '{id, filename, mimetype, encoding, location, uuid}'));
-  if(fetchError) { reject(fetchError); return; }
+  if (fetchError) { reject(fetchError); return; }
 
   const errors = [];
   let completedCount = 0;
 
   console.log(`Found ${dbFiles.length} files.`);
 
-  for(const dbFile of dbFiles) { //eslint-disable-line
+  for (const dbFile of dbFiles) { //eslint-disable-line
     const stream = await getStreamFromUri(dbFile.location);
     const [uploadError] = await qatch(saveFile({ ...dbFile, stream }, ctx, '{id}')); // eslingt-disable-line
-    if(uploadError) {
+    if (uploadError) {
       errors.push(uploadError);
       console.error(`Error uploading "${dbFile.filename}": `, uploadError);
-    }else{
+    } else {
       completedCount += 1;
       console.log(`Finished uploading ${completedCount} files`);
     }
@@ -184,14 +202,14 @@ const resaveAllImages = (parent, args, ctx, info) => new Promise(async (resolve,
 const uploadFile = (parent, { file }, ctx, info) => saveFile(file, ctx, info);
 
 const transformOneFileArg = async (arg, parent, ctx) => {
-  if(!arg) return arg;
+  if (!arg) return arg;
 
-  if(arg.upload) {
+  if (arg.upload) {
     const file = arg.upload;
     const [uploadError, dbFile] = await qatch(uploadFile(parent, { file }, ctx, '{id}'));
-    if(uploadError) throw uploadError;
+    if (uploadError) throw uploadError;
     arg.connect = { id: dbFile.id };
-  } else if(arg.oneFileConnection) {
+  } else if (arg.oneFileConnection) {
     arg = arg.oneFileConnection;
   }
 
@@ -201,16 +219,16 @@ const transformOneFileArg = async (arg, parent, ctx) => {
 };
 
 const transformManyFilesArg = async (arg, parent, ctx) => {
-  if(!arg) return arg;
+  if (!arg) return arg;
 
   // Start with existing connections
   let connections = _.get(arg, 'manyFilesConnection.connect', []);
   // Add new connections by uploading the files and grabbing their IDs
-  if(arg.uploads) {
+  if (arg.uploads) {
     const uploadPromises = arg.uploads.map(file => uploadFile(parent, { file }, ctx, '{id}'));
 
     const [error, dbFiles] = await qatch(Promise.all(uploadPromises));
-    if(error) throw error;
+    if (error) throw error;
     connections = [...connections, ...dbFiles.map(({ id }) => ({ id }))];
   }
 
@@ -223,18 +241,18 @@ const transformManyFilesArg = async (arg, parent, ctx) => {
 };
 
 const resolverWithFiles = (mutation, { oneFields = [], manyFields = [], connectUser = false }) => (parent, args, ctx, info) => new Promise(async (resolve, reject) => {
-  for(let fieldName of oneFields) { // eslint-disable-line
+  for (let fieldName of oneFields) { // eslint-disable-line
     const [transformError, result] = await qatch(transformOneFileArg(args.data[fieldName], parent, ctx));
-    if(transformError) { reject(transformError); return; }
+    if (transformError) { reject(transformError); return; }
     args.data[fieldName] = result;
   }
-  for(let fieldName of manyFields) { // eslint-disable-line
+  for (let fieldName of manyFields) { // eslint-disable-line
     const [transformError, result] = await qatch(transformManyFilesArg(args.data[fieldName], parent, ctx));
-    if(transformError) { reject(transformError); return; }
+    if (transformError) { reject(transformError); return; }
     args.data[fieldName] = result;
   }
 
-  if(connectUser) {
+  if (connectUser) {
     args.data.user = {
       connect: { id: ctx.user.id },
     };
@@ -242,9 +260,9 @@ const resolverWithFiles = (mutation, { oneFields = [], manyFields = [], connectU
 
   const [dbError, doc] = await qatch(ctx.db.mutation[mutation](args, info));
 
-  if(dbError) {
+  if (dbError) {
     reject(dbError);
-  }else{
+  } else {
     resolve(doc);
   }
 });
