@@ -21,6 +21,20 @@ type iCompassDoc {
   title: String,
 }
 
+input FormSubmissionCreateInput{
+  data: Json!
+  formName: String!
+  formTitle: String!
+  fields: Json!
+}
+
+input FormSubmissionUpdateInput{
+  data: Json!
+  formName: String!
+  formTitle: String!
+  fields: Json!
+}
+
 input PostCreateInput {
   title: String!
   url: String
@@ -113,6 +127,9 @@ type Permission {
 type Query {
   iCompassDocs: [iCompassDoc]
   permissions: [Permission!]!
+  formSubmissions(where: FormSubmissionWhereInput, orderBy: FormSubmissionOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Post]!
+  formSubmission(where: FormSubmissionWhereUniqueInput!): FormSubmission
+  formSubmissionsConnection(where: FormSubmissionWhereInput, orderBy: FormSubmissionOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): FormSubmissionConnection!
 
   appSettings(where: AppSettingWhereInput, orderBy: AppSettingOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [AppSetting]!
   appSetting(where: AppSettingWhereUniqueInput!): AppSetting
@@ -165,6 +182,13 @@ type Mutation {
   updateTimelineItem(data: TimelineItemUpdateInput!, where: TimelineItemWhereUniqueInput!): TimelineItem
   createPost(data: PostCreateInput!): Post!
   updatePost(data: PostUpdateInput!, where: PostWhereUniqueInput!): Post
+
+  createFormSubmission(data: FormSubmissionCreateInput!): FormSubmission!
+  updateFormSubmission(data: FormSubmissionUpdateInput!, where: FormSubmissionWhereUniqueInput!): FormSubmission
+  deleteFormSubmission(where: FormSubmissionWhereUniqueInput!): FormSubmission
+  upsertFormSubmission(where: FormSubmissionWhereUniqueInput!, create: FormSubmissionCreateInput!, update: FormSubmissionUpdateInput!): FormSubmission!
+  updateManyFormSubmissions(data: FormSubmissionUpdateInput!, where: FormSubmissionWhereInput): BatchPayload!
+  deleteManyFormSubmissions(where: FormSubmissionWhereInput): BatchPayload!
 
   createAppSetting(data: AppSettingCreateInput!): AppSetting!
   updateAppSetting(data: AppSettingUpdateInput!, where: AppSettingWhereUniqueInput!): AppSetting

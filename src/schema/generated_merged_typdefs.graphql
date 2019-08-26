@@ -1,6 +1,9 @@
 type Query {
   iCompassDocs: [iCompassDoc]
   permissions: [Permission!]!
+  formSubmissions(where: FormSubmissionWhereInput, orderBy: FormSubmissionOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Post]!
+  formSubmission(where: FormSubmissionWhereUniqueInput!): FormSubmission
+  formSubmissionsConnection(where: FormSubmissionWhereInput, orderBy: FormSubmissionOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): FormSubmissionConnection!
   appSettings(where: AppSettingWhereInput, orderBy: AppSettingOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [AppSetting]!
   appSetting(where: AppSettingWhereUniqueInput!): AppSetting
   appSettingsConnection(where: AppSettingWhereInput, orderBy: AppSettingOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): AppSettingConnection!
@@ -42,6 +45,12 @@ type Mutation {
   updateTimelineItem(data: TimelineItemUpdateInput!, where: TimelineItemWhereUniqueInput!): TimelineItem
   createPost(data: PostCreateInput!): Post!
   updatePost(data: PostUpdateInput!, where: PostWhereUniqueInput!): Post
+  createFormSubmission(data: FormSubmissionCreateInput!): FormSubmission!
+  updateFormSubmission(data: FormSubmissionUpdateInput!, where: FormSubmissionWhereUniqueInput!): FormSubmission
+  deleteFormSubmission(where: FormSubmissionWhereUniqueInput!): FormSubmission
+  upsertFormSubmission(where: FormSubmissionWhereUniqueInput!, create: FormSubmissionCreateInput!, update: FormSubmissionUpdateInput!): FormSubmission!
+  updateManyFormSubmissions(data: FormSubmissionUpdateInput!, where: FormSubmissionWhereInput): BatchPayload!
+  deleteManyFormSubmissions(where: FormSubmissionWhereInput): BatchPayload!
   createAppSetting(data: AppSettingCreateInput!): AppSetting!
   updateAppSetting(data: AppSettingUpdateInput!, where: AppSettingWhereUniqueInput!): AppSetting
   deleteAppSetting(where: AppSettingWhereUniqueInput!): AppSetting
@@ -121,6 +130,20 @@ type User {
 type iCompassDoc {
   id: String!
   title: String
+}
+
+input FormSubmissionCreateInput {
+  data: Json!
+  formName: String!
+  formTitle: String!
+  fields: Json!
+}
+
+input FormSubmissionUpdateInput {
+  data: Json!
+  formName: String!
+  formTitle: String!
+  fields: Json!
 }
 
 input PostCreateInput {
@@ -286,6 +309,305 @@ input FileUpdateManyInput {
 input FileCreateManyInput {
   create: [FileCreateInput!]
   connect: [FileWhereUniqueInput!]
+}
+
+type Post implements Node {
+  id: ID!
+  title: String!
+  url: String
+  bodyHtml: String
+  bodyJson: Json
+  summary: String!
+  keywords: String!
+  options: Json!
+  uses: String!
+  coverImage: File
+  images(where: FileWhereInput, orderBy: FileOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [File!]
+  files(where: FileWhereInput, orderBy: FileOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [File!]
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  tags(where: TagWhereInput, orderBy: TagOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Tag!]
+  user: User!
+  roles(where: RoleWhereInput, orderBy: RoleOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Role!]
+  redirectUrl: String
+}
+
+input FormSubmissionWhereInput {
+  """
+  Logical AND on all given filters.
+  """
+  AND: [FormSubmissionWhereInput!]
+  """
+  Logical OR on all given filters.
+  """
+  OR: [FormSubmissionWhereInput!]
+  """
+  Logical NOT on all given filters combined by AND.
+  """
+  NOT: [FormSubmissionWhereInput!]
+  id: ID
+  """
+  All values that are not equal to given value.
+  """
+  id_not: ID
+  """
+  All values that are contained in given list.
+  """
+  id_in: [ID!]
+  """
+  All values that are not contained in given list.
+  """
+  id_not_in: [ID!]
+  """
+  All values less than the given value.
+  """
+  id_lt: ID
+  """
+  All values less than or equal the given value.
+  """
+  id_lte: ID
+  """
+  All values greater than the given value.
+  """
+  id_gt: ID
+  """
+  All values greater than or equal the given value.
+  """
+  id_gte: ID
+  """
+  All values containing the given string.
+  """
+  id_contains: ID
+  """
+  All values not containing the given string.
+  """
+  id_not_contains: ID
+  """
+  All values starting with the given string.
+  """
+  id_starts_with: ID
+  """
+  All values not starting with the given string.
+  """
+  id_not_starts_with: ID
+  """
+  All values ending with the given string.
+  """
+  id_ends_with: ID
+  """
+  All values not ending with the given string.
+  """
+  id_not_ends_with: ID
+  formName: String
+  """
+  All values that are not equal to given value.
+  """
+  formName_not: String
+  """
+  All values that are contained in given list.
+  """
+  formName_in: [String!]
+  """
+  All values that are not contained in given list.
+  """
+  formName_not_in: [String!]
+  """
+  All values less than the given value.
+  """
+  formName_lt: String
+  """
+  All values less than or equal the given value.
+  """
+  formName_lte: String
+  """
+  All values greater than the given value.
+  """
+  formName_gt: String
+  """
+  All values greater than or equal the given value.
+  """
+  formName_gte: String
+  """
+  All values containing the given string.
+  """
+  formName_contains: String
+  """
+  All values not containing the given string.
+  """
+  formName_not_contains: String
+  """
+  All values starting with the given string.
+  """
+  formName_starts_with: String
+  """
+  All values not starting with the given string.
+  """
+  formName_not_starts_with: String
+  """
+  All values ending with the given string.
+  """
+  formName_ends_with: String
+  """
+  All values not ending with the given string.
+  """
+  formName_not_ends_with: String
+  formTitle: String
+  """
+  All values that are not equal to given value.
+  """
+  formTitle_not: String
+  """
+  All values that are contained in given list.
+  """
+  formTitle_in: [String!]
+  """
+  All values that are not contained in given list.
+  """
+  formTitle_not_in: [String!]
+  """
+  All values less than the given value.
+  """
+  formTitle_lt: String
+  """
+  All values less than or equal the given value.
+  """
+  formTitle_lte: String
+  """
+  All values greater than the given value.
+  """
+  formTitle_gt: String
+  """
+  All values greater than or equal the given value.
+  """
+  formTitle_gte: String
+  """
+  All values containing the given string.
+  """
+  formTitle_contains: String
+  """
+  All values not containing the given string.
+  """
+  formTitle_not_contains: String
+  """
+  All values starting with the given string.
+  """
+  formTitle_starts_with: String
+  """
+  All values not starting with the given string.
+  """
+  formTitle_not_starts_with: String
+  """
+  All values ending with the given string.
+  """
+  formTitle_ends_with: String
+  """
+  All values not ending with the given string.
+  """
+  formTitle_not_ends_with: String
+  createdAt: DateTime
+  """
+  All values that are not equal to given value.
+  """
+  createdAt_not: DateTime
+  """
+  All values that are contained in given list.
+  """
+  createdAt_in: [DateTime!]
+  """
+  All values that are not contained in given list.
+  """
+  createdAt_not_in: [DateTime!]
+  """
+  All values less than the given value.
+  """
+  createdAt_lt: DateTime
+  """
+  All values less than or equal the given value.
+  """
+  createdAt_lte: DateTime
+  """
+  All values greater than the given value.
+  """
+  createdAt_gt: DateTime
+  """
+  All values greater than or equal the given value.
+  """
+  createdAt_gte: DateTime
+  updatedAt: DateTime
+  """
+  All values that are not equal to given value.
+  """
+  updatedAt_not: DateTime
+  """
+  All values that are contained in given list.
+  """
+  updatedAt_in: [DateTime!]
+  """
+  All values that are not contained in given list.
+  """
+  updatedAt_not_in: [DateTime!]
+  """
+  All values less than the given value.
+  """
+  updatedAt_lt: DateTime
+  """
+  All values less than or equal the given value.
+  """
+  updatedAt_lte: DateTime
+  """
+  All values greater than the given value.
+  """
+  updatedAt_gt: DateTime
+  """
+  All values greater than or equal the given value.
+  """
+  updatedAt_gte: DateTime
+}
+
+enum FormSubmissionOrderByInput {
+  id_ASC
+  id_DESC
+  data_ASC
+  data_DESC
+  formName_ASC
+  formName_DESC
+  formTitle_ASC
+  formTitle_DESC
+  fields_ASC
+  fields_DESC
+  createdAt_ASC
+  createdAt_DESC
+  updatedAt_ASC
+  updatedAt_DESC
+}
+
+type FormSubmission implements Node {
+  id: ID!
+  data: Json!
+  formName: String!
+  formTitle: String!
+  fields: Json!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+input FormSubmissionWhereUniqueInput {
+  id: ID
+}
+
+"""
+A connection to a list of items.
+"""
+type FormSubmissionConnection {
+  """
+  Information to aid in pagination.
+  """
+  pageInfo: PageInfo!
+  """
+  A list of edges.
+  """
+  edges: [FormSubmissionEdge]!
+  aggregate: AggregateFormSubmission!
 }
 
 type AppSetting implements Node {
@@ -2139,27 +2461,6 @@ enum UserOrderByInput {
   updatedAt_DESC
   createdAt_ASC
   createdAt_DESC
-}
-
-type Post implements Node {
-  id: ID!
-  title: String!
-  url: String
-  bodyHtml: String
-  bodyJson: Json
-  summary: String!
-  keywords: String!
-  options: Json!
-  uses: String!
-  coverImage: File
-  images(where: FileWhereInput, orderBy: FileOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [File!]
-  files(where: FileWhereInput, orderBy: FileOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [File!]
-  createdAt: DateTime!
-  updatedAt: DateTime!
-  tags(where: TagWhereInput, orderBy: TagOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Tag!]
-  user: User!
-  roles(where: RoleWhereInput, orderBy: RoleOrderByInput, skip: Int, after: String, before: String, first: Int, last: Int): [Role!]
-  redirectUrl: String
 }
 
 input PostWhereInput {
@@ -4047,6 +4348,13 @@ type TitleSuggestion {
   uses: String
 }
 
+type BatchPayload {
+  """
+  The number of nodes that have been affected by the Batch operation.
+  """
+  count: Long!
+}
+
 input AppSettingCreateInput {
   name: String!
   title: String!
@@ -4059,13 +4367,6 @@ input AppSettingUpdateInput {
   title: String
   description: String
   value: Json
-}
-
-type BatchPayload {
-  """
-  The number of nodes that have been affected by the Batch operation.
-  """
-  count: Long!
 }
 
 input MenuCreateInput {
@@ -4303,6 +4604,24 @@ type PageInfo {
   When paginating forwards, the cursor to continue.
   """
   endCursor: String
+}
+
+"""
+An edge in a connection.
+"""
+type FormSubmissionEdge {
+  """
+  The item at the end of the edge.
+  """
+  node: FormSubmission!
+  """
+  A cursor for use in pagination.
+  """
+  cursor: String!
+}
+
+type AggregateFormSubmission {
+  count: Int!
 }
 
 """

@@ -50,6 +50,16 @@ enum FileType {
   OTHER
 }
 
+type FormSubmission{
+  id: ID! @unique
+  data: Json!
+  formName: String!
+  formTitle: String!
+  fields: Json!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
 type File {
   id: ID! @unique
   uuid: String! @unique

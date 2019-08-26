@@ -11,6 +11,8 @@ const striptags = require('striptags');
 const sendgridClient = require('@sendgrid/client');
 const _ = require('lodash');
 const sgMail = require('@sendgrid/mail');
+const { Parser } = require('json2csv');
+const moment = require('moment');
 
 const iCompassResolvers = require('./iCompass');
 const { mutations: authMutations } = require('../auth/mutations');
@@ -45,7 +47,7 @@ const buildEmailBody = (formData, formTitle, fields) => {
 };
 
 const sendForm = async (parent, args, ctx, info) => new Promise(async (resolve, reject) => {
-  const { formData, formTitle, captcha, toEmails, fields } = args.data;
+  const { formData, formTitle, formName, captcha, toEmails, fields } = args.data;
 
   const recaptcha = new reCAPTCHA({ // eslint-disable-line new-cap
     siteKey: ctx.settings.googleCaptchaSiteKey,
@@ -54,8 +56,8 @@ const sendForm = async (parent, args, ctx, info) => new Promise(async (resolve, 
   sendgridClient.setApiKey(ctx.settings.sendgrid.apiKey);
   sgMail.setApiKey(ctx.settings.sendgrid.apiKey);
 
-  const [captchaError] = await qatch(recaptcha.validate(captcha));
-  if (captchaError) { console.error('Send form captcha failed:', captchaError); reject(new Error('Captcha failed')); return; }
+  // const [captchaError] = await qatch(recaptcha.validate(captcha));
+  // if (captchaError) { console.error('Send form captcha failed:', captchaError); reject(new Error('Captcha failed')); return; }
 
   // Validate to email addresses
   toEmails.filter((email) => {
@@ -64,16 +66,63 @@ const sendForm = async (parent, args, ctx, info) => new Promise(async (resolve, 
     return false;
   });
 
-  const html = buildEmailBody(formData, formTitle, fields);
-  const cityHtml = `You have received a new submission of the online form "${formTitle}". The submitted information is below.<br /><br />${html}`;
-  const confirmationHtml = `Hello,<br /><br />You recently submitted the online form "${formTitle}" to the City of Powell River. As a confirmation, the information you submitted is copied below.<br /><br />${html}`;
+  // Save resonse to DB
+  const [dbError] = await qatch(ctx.db.mutation.createFormSubmission({
+    data: {
+      data: formData,
+      formName,
+      formTitle,
+      fields,
+    },
+  }));
+  if (dbError) { console.error('Failed to save form submission to DB:', dbError); reject(new Error('Database save failed')); return; }
 
+  const html = buildEmailBody(formData, formTitle, fields);
+  const cityHtml = `
+    You have received a new submission of the online form "${formTitle}".
+    The submitted information is below and an Excel file with all submissions to date is attached to this email.<br /><br />${html}
+  `;
+  const confirmationHtml = `
+    Hello,<br /><br />You recently submitted the online form "${formTitle}" to the City of Powell River. 
+    As a confirmation, the information you submitted is copied below.<br /><br />${html}
+  `;
+
+  // Get all previous submissions
+  const [allSubmissionsError, allSubmissions] = await qatch(ctx.db.query.formSubmissions({
+    where: { formName },
+    orderBy: 'createdAt_ASC',
+  }, '{id data formName formTitle fields createdAt}'));
+  if (allSubmissionsError) { console.error('Failed to get previous form submissions from DB:', allSubmissionsError); reject(new Error('Database query failed')); return; }
+
+  // Build CSV
+  const csvFields = [];
+  csvFields.push({
+    label: 'Date Submitted',
+    value: row => moment(row.createdAt).format('MMM D, YYYY, h:mm:ssa'),
+  });
+  _.forEach(fields, (field, name) => {
+    csvFields.push({
+      label: field.label,
+      value: `data.${name}`,
+    });
+  });
+  const json2csvParser = new Parser({ fields: csvFields });
+  const csv = json2csvParser.parse(allSubmissions);
+
+  // Send email to admins
   const msg = {
     to: toEmails,
     from: 'Online Forms <no-reply.online-forms@powellriver.ca>',
     subject: `Online Submission of "${formTitle}"`,
     text: 'View your online form submission with an HTML-capable email client',
     html: cityHtml,
+    attachments: [{
+      content: Buffer.from(csv).toString('base64'),
+      filename: `Submissions for ${formTitle}.csv`,
+      type: 'text/csv',
+      disposition: 'attachment',
+      contentId: 'submissions',
+    }],
   };
   const [sendError] = await qatch(sgMail.send(msg));
   if (sendError) {
@@ -83,6 +132,7 @@ const sendForm = async (parent, args, ctx, info) => new Promise(async (resolve, 
     return;
   }
 
+  // Send confirmation email
   if (formData.email) {
     const confirmationMsg = {
       to: formData.email,
@@ -188,7 +238,7 @@ const subscribeToEmailList = async (parent, args, ctx, info) => new Promise(asyn
   })
     .catch((error) => {
       reject(error);
-      console.log('Error adding recipient to list: ', error);
+      console.error('Error adding recipient to list: ', error);
     });
 });
 
