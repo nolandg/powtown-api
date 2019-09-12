@@ -7,7 +7,8 @@ const buildFileUploadEndpoint = (settings) => {
     const id = shortid.generate();
 
     const key = `online-form-submissions/uploads/${id}/${file.name}`;
-    const [s3Error, s3FileInfo] = await to(uploadToS3(file.data, key, { settings }, { isPublic: false }));
+
+    const [s3Error, s3FileInfo] = await to(uploadToS3(file.data, key, { settings }, { isPublic: true }));
     if (s3Error) {
       console.error('Error uploading to S3: ', s3Error);
       resolve({ status: 500, response: { error: { message: 'Error uploading to S3.' } } });

@@ -90,8 +90,8 @@ const sendForm = async (parent, args, ctx, info) => new Promise(async (resolve, 
   sendgridClient.setApiKey(ctx.settings.sendgrid.apiKey);
   sgMail.setApiKey(ctx.settings.sendgrid.apiKey);
 
-  // const [captchaError] = await qatch(recaptcha.validate(captcha));
-  // if (captchaError) { console.error('Send form captcha failed:', captchaError); reject(new Error('Captcha failed')); return; }
+  const [captchaError] = await qatch(recaptcha.validate(captcha));
+  if (captchaError) { console.error('Send form captcha failed:', captchaError); reject(new Error('Captcha failed')); return; }
 
   // Validate to email addresses
   toEmails.filter((email) => {
