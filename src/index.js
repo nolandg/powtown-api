@@ -10,6 +10,9 @@ const postmarkTransport = require('nodemailer-postmark-transport');
 const userAgentParser = require('ua-parser-js');
 const fs = require('fs');
 const _ = require('lodash');
+const fileUpload = require('express-fileupload');
+const cors = require('cors');
+const buildFileUploadEndpoint = require('./buildFileUploadEndpoint');
 
 const { settings } = require('./utils.js');
 const { generatePermissionsMiddleware, getUser } = require('./auth');
@@ -138,6 +141,24 @@ server.applyMiddleware({
   },
 });
 
+app.use(
+  '/uploads/xhr-upload',
+  cors({
+    origin: settings.corsOrigin,
+    credentials: true,
+    allowedHeaders: ['Authorization', 'Origin', 'X-Requested-With', 'Content-Type', 'Accept'],
+  }),
+  fileUpload({
+    abortOnLimit: true,
+    responseOnLimit: 'File is too big.',
+    limits: {
+      fileSize: 50 * 1024 * 1024, // 50MB
+      files: 5,
+    },
+  }),
+  buildFileUploadEndpoint(settings),
+);
+
 const expressServer = app.listen({ port: 4000 }, () => console.log(`Server ready at http://localhost:4000${server.graphqlPath}`));
 
-expressServer.setTimeout(1000 * 60 * 3);
+expressServer.setTimeout(1000 * 60 * 5);

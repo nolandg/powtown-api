@@ -13,6 +13,7 @@ const _ = require('lodash');
 const sgMail = require('@sendgrid/mail');
 const { Parser } = require('json2csv');
 const moment = require('moment');
+// const fetch = require('node-fetch');
 
 const iCompassResolvers = require('./iCompass');
 const { mutations: authMutations } = require('../auth/mutations');
@@ -38,7 +39,20 @@ const buildEmailBody = (formData, formTitle, fields) => {
   let html = '';
 
   _.forEach(fields, (field, name) => {
-    html += `<b>${field.label}:</b><br /><span>${formData[name]}</span><br /><br />`;
+    const value = formData[name];
+    let rendered;
+
+    if (value === undefined) {
+      rendered = '< none >';
+    } else if (field.type === 'files') {
+      rendered = value.reduce((acc, file) => `${acc}<br /><a href="${file.url}">${file.name}</a>`, '');
+    } else {
+      rendered = value;
+    }
+
+    rendered = rendered.replace(/(\r\n|\n|\r)/gm, '<br />');
+
+    html += `<b>${field.label}:</b><br /><span>${rendered}</span><br /><br />`;
   });
 
   html += '----- End of submitted form information -----';
@@ -46,8 +60,28 @@ const buildEmailBody = (formData, formTitle, fields) => {
   return html;
 };
 
+// const filesToAttachments = async (files, fieldName) => {
+//   const promises = files.map((file, index) => {
+//     fetch(file.url)
+//       .then(res => res.buffer())
+//       .then(buffer => {
+//         return {
+//           content: Buffer.from(csv).toString('base64'),
+//           filename: `Submissions for ${formTitle}.csv`,
+//           type: 'text/csv',
+//           disposition: 'attachment',
+//           contentId: 'submissions',
+//         }
+//       });
+//   });
+// }
+
 const sendForm = async (parent, args, ctx, info) => new Promise(async (resolve, reject) => {
   const { formData, formTitle, formName, captcha, toEmails, fields } = args.data;
+
+  console.log('Start send for: ##############');
+  console.log('formData: ', formData);
+  console.log('fields: ', fields);
 
   const recaptcha = new reCAPTCHA({ // eslint-disable-line new-cap
     siteKey: ctx.settings.googleCaptchaSiteKey,
@@ -95,6 +129,7 @@ const sendForm = async (parent, args, ctx, info) => new Promise(async (resolve, 
   if (allSubmissionsError) { console.error('Failed to get previous form submissions from DB:', allSubmissionsError); reject(new Error('Database query failed')); return; }
 
   // Build CSV
+
   const csvFields = [];
   csvFields.push({
     label: 'Date Submitted',
@@ -103,7 +138,20 @@ const sendForm = async (parent, args, ctx, info) => new Promise(async (resolve, 
   _.forEach(fields, (field, name) => {
     csvFields.push({
       label: field.label,
-      value: `data.${name}`,
+      value: (row) => {
+        const value = row.data[name];
+
+        let rendered;
+        if (value === undefined) {
+          rendered = '< none >';
+        } else if (field.type === 'files') {
+          rendered = value.reduce((acc, file) => `${acc}${acc ? '\r\n' : ''}${file.name}: ${file.url}`, '');
+        } else {
+          rendered = value;
+        }
+
+        return rendered;
+      },
     });
   });
   const json2csvParser = new Parser({ fields: csvFields });

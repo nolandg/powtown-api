@@ -267,4 +267,4 @@ const resolverWithFiles = (mutation, { oneFields = [], manyFields = [], connectU
   }
 });
 
-module.exports = { resolverWithFiles, mutations: { uploadFile, resaveAllImages } };
+module.exports = { resolverWithFiles, mutations: { uploadFile, resaveAllImages }, uploadToS3 };
