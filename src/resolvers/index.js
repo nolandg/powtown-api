@@ -46,6 +46,8 @@ const buildEmailBody = (formData, formTitle, fields) => {
       rendered = '< none >';
     } else if (field.type === 'files') {
       rendered = value.reduce((acc, file) => `${acc}<br /><a href="${file.url}">${file.name}</a>`, '');
+    } else if (field.type === 'boolean') {
+      rendered = value ? 'True' : 'False';
     } else {
       rendered = value;
     }
@@ -146,6 +148,8 @@ const sendForm = async (parent, args, ctx, info) => new Promise(async (resolve, 
           rendered = '< none >';
         } else if (field.type === 'files') {
           rendered = value.reduce((acc, file) => `${acc}${acc ? '\r\n' : ''}${file.name}: ${file.url}`, '');
+        } else if (field.type === 'boolean') {
+          rendered = value ? 'True' : 'False';
         } else {
           rendered = value;
         }
