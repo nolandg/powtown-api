@@ -131,8 +131,8 @@ const search = async (parent, args, ctx, info) => new Promise(async (resolve, re
           coverImage: hit._source.coverImage,
         },
         highlight: {
-          title: hit.highlight ? hit.highlight.title : '',
-          body: hit.highlight ? hit.highlight.body : '',
+          title: hit.highlight ? hit.highlight.title : [''],
+          body: hit.highlight ? hit.highlight.body : [''],
         },
       })),
     },
