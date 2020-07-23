@@ -25,7 +25,7 @@ const indexName = 'powtown';
 
 const es = new elasticsearch.Client({
   apiVersion: '6.3',
-  host: 'localhost:9200',
+  host: 'localhost:7229',
   log: 'warning',
 });
 
@@ -35,15 +35,17 @@ const db = new Prisma({
 });
 
 
-const createNewState = () => db.mutation.createAppSetting({ data: {
-  name: stateRecordName,
-  title: 'Elasticsearch Worker State',
-  description: 'Stores state information for the worker that keeps elasticsearch in sync with Postgres DB.',
-  value: {
-    lastCheckForUpserts: moment('1970-01-01T00:00:00'),
-    lastCheckForDeletes: moment('1970-01-01T00:00:00'),
-  },
-} }, '{value}');
+const createNewState = () => db.mutation.createAppSetting({
+  data: {
+    name: stateRecordName,
+    title: 'Elasticsearch Worker State',
+    description: 'Stores state information for the worker that keeps elasticsearch in sync with Postgres DB.',
+    value: {
+      lastCheckForUpserts: moment('1970-01-01T00:00:00'),
+      lastCheckForDeletes: moment('1970-01-01T00:00:00'),
+    },
+  }
+}, '{value}');
 
 const resetState = async () => {
   console.log(chalk.yellow('Resetting state...'));
@@ -51,7 +53,7 @@ const resetState = async () => {
   await qatch(db.mutation.deleteAppSetting({ where: { name: stateRecordName } }));
   const [error] = await qatch(createNewState());
 
-  if(error) {
+  if (error) {
     console.error(chalk.red(error));
     console.error(chalk.red('✖️ Failed 😞'));
     return;
@@ -62,12 +64,12 @@ const resetState = async () => {
 
 const getState = async () => {
   let [error, result] = await qatch(db.query.appSetting({ where: { name: stateRecordName } }, '{value}'));
-  if(error) throw error;
+  if (error) throw error;
 
-  if(!result) {
+  if (!result) {
     console.log(chalk.yellow('No worker state found in database, creating new state...'));
     [error, result] = await qatch(createNewState());
-    if(error) throw error;
+    if (error) throw error;
   }
 
   const state = result.value;
@@ -83,7 +85,7 @@ const findNewUpsertedPosts = async ({ maxRows, state }) => {
     },
     '{id, title, url, bodyHtml, summary, keywords, uses, coverImage {location}, updatedAt}',
   ));
-  if(error) throw error;
+  if (error) throw error;
 
   return posts;
 };
@@ -108,15 +110,15 @@ const updateLastCheckForUpserts = async (date) => {
     data: { value: { lastCheckForUpserts: date } },
   }, '{value}'));
 
-  if(error) throw error;
+  if (error) throw error;
 };
 
 const indexNewUpserts = async ({ maxRows }) => new Promise(async (resolve, reject) => {
   const [stateError, state] = await qatch(getState());
-  if(stateError) { reject(stateError); return; }
+  if (stateError) { reject(stateError); return; }
 
   const posts = await findNewUpsertedPosts({ state, maxRows });
-  if(!posts || !posts.length) {
+  if (!posts || !posts.length) {
     console.log(chalk.blue('No new upserts found, nothing to do.'));
     resolve({ indexedCount: 0 });
     return;
@@ -146,10 +148,10 @@ const indexNewUpsertsJob = () => {
   indexNewUpserts({ maxRows }).then(
     (result) => {
       console.log(chalk.green(`✔️ Done. Indexed ${result.indexedCount} rows.`));
-      if(result.indexedCount === maxRows) {
+      if (result.indexedCount === maxRows) {
         console.log(chalk.blue('There may be more upserts to index, starting job again in 5 seconds...'));
         setTimeout(indexNewUpsertsJob, 5e3);
-      }else{
+      } else {
         console.log(chalk.magenta(`Starting again in ${intervalMinutes} minutes.`));
         setTimeout(indexNewUpsertsJob, intervalMinutes * 60 * 1000); // run again in N-minutes
       }
@@ -164,7 +166,7 @@ const indexNewUpsertsJob = () => {
 const deleteIndex = async () => {
   console.log(chalk.blue('Deleting index...'));
   const [error] = await qatch(es.indices.delete({ index: indexName }));
-  if(error) {
+  if (error) {
     console.log(chalk.yellow('Error deleting index, probably doesn\'t exist anyway.'));
   }
 };
@@ -238,7 +240,7 @@ const initIndex = async () => new Promise(async (resolve, reject) => {
       },
     },
   }));
-  if(error) { reject(error); return; }
+  if (error) { reject(error); return; }
 
   resolve();
 });
@@ -249,7 +251,7 @@ const clean = async () => new Promise(async (resolve, reject) => {
   await indexNewUpsertsJob();
 });
 
-if(options.clean) {
+if (options.clean) {
   clean().then((result) => {
     console.log(chalk.green('✔️ Done cleaning.'));
   }).catch((error) => {
@@ -258,11 +260,11 @@ if(options.clean) {
   });
 }
 
-if(options.resetState) {
+if (options.resetState) {
   resetState();
 }
 
-if(options.initIndex) {
+if (options.initIndex) {
   initIndex().then((result) => {
     console.log(chalk.green('✔️ Done creating index.'));
   }).catch((error) => {
@@ -271,7 +273,7 @@ if(options.initIndex) {
   });
 }
 
-if(options.startJobs) {
+if (options.startJobs) {
   console.log(chalk.blue('Starting jobs...'));
   indexNewUpsertsJob();
   // const upsertJob = new cron.CronJob('* */3 * * * *', indexNewUpsertsJob);

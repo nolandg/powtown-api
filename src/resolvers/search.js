@@ -4,7 +4,7 @@ const _ = require('lodash');
 
 const es = new elasticsearch.Client({
   apiVersion: '6.3',
-  host: 'localhost:9200',
+  host: 'localhost:7229',
   log: 'warning',
 });
 
