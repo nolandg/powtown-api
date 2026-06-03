@@ -33,7 +33,7 @@ services:
   elasticsearch:
     image: docker.elastic.co/elasticsearch/elasticsearch:6.4.2
     mem_limit: 3G
-    restart: always
+    restart: 'always'
     container_name: elasticsearch
     environment:
       - cluster.name=docker-cluster
